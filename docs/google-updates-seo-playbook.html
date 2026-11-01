@@ -1,0 +1,677 @@
+<title>Google Updates → SEO Writing Playbook (2022–2026)</title>
+<style>
+  :root{
+    --ink:#14171A; --paper:#FBFBF8; --accent:#1547B8; --accent-soft:#EDF1FA;
+    --dim:#5B6168; --rule:#E3E4DE; --amber:#9A6A00; --amber-soft:#FBF4E3;
+    --red:#8C2B23; --red-soft:#F9EEEC; --green:#2C6E49;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:Consolas,'SF Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.65}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 28px}
+  .col{max-width:70ch;margin:0 auto}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid #B9C6E8}
+  a:hover{border-bottom-color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+  h1,h2,h3,h4{font-family:var(--sans);line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+  h2{font-size:29px;font-weight:650;margin:0 0 14px}
+  h3{font-size:20px;font-weight:650;margin:34px 0 10px}
+  p{margin:0 0 16px}
+  ul,ol{margin:0 0 18px;padding-left:24px}
+  li{margin-bottom:7px}
+  strong{font-weight:700}
+  .eyebrow{font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  /* Header */
+  header{border-bottom:3px solid var(--ink);padding:56px 0 34px;margin-bottom:12px}
+  header h1{font-size:clamp(34px,5.4vw,56px);font-weight:700;margin:6px 0 14px;max-width:22ch}
+  .standfirst{font-size:19.5px;color:#33383D;max-width:62ch;margin-bottom:26px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:0;font-family:var(--sans);border-top:1px solid var(--rule)}
+  .meta-row div{padding:14px 30px 2px 0;margin-right:30px}
+  .meta-row .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .meta-row .l{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  /* TOC */
+  nav.toc{font-family:var(--sans);margin:26px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:4px 40px;font-size:14.5px}
+  nav.toc a{display:flex;gap:12px;padding:7px 4px;border-bottom:1px solid var(--rule);color:var(--ink)}
+  nav.toc a:hover{background:var(--accent-soft)}
+  nav.toc .id{font-family:var(--mono);color:var(--accent);font-size:13px;min-width:26px;padding-top:1px}
+  .toc-h{font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:34px 0 6px}
+  /* Sections */
+  section{padding:44px 0 10px;border-bottom:1px solid var(--rule)}
+  section:target{scroll-margin-top:20px}
+  .partmark{margin:60px 0 0;padding:26px 0 22px;border-top:3px solid var(--ink);border-bottom:none}
+  .partmark .eyebrow{color:var(--dim)}
+  .partmark h2{font-size:clamp(26px,3.6vw,38px);margin:0}
+  .partmark p{color:#33383D;font-size:18px;margin:10px 0 0;max-width:62ch}
+  /* Tables */
+  .tbl{overflow-x:auto;margin:22px 0 26px;border:1px solid var(--rule);background:#fff}
+  table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14px;line-height:1.45}
+  th{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;text-align:left;color:var(--dim);background:#F3F4EF;padding:10px 14px;border-bottom:2px solid var(--ink);white-space:nowrap}
+  td{padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+  td.d{font-family:var(--mono);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#33383D}
+  tr.hl td{background:var(--accent-soft)}
+  tr:last-child td{border-bottom:none}
+  .tbl.kill th{border-bottom-color:var(--red)}
+  .tbl.kill td:first-child{border-left:3px solid var(--red)}
+  /* Callouts */
+  .flag{background:var(--amber-soft);border-left:3px solid var(--amber);padding:12px 16px;margin:0 0 16px;font-size:15.5px}
+  .flag .tag,.contested-tag{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+  .keyfact{background:var(--accent-soft);border-left:3px solid var(--accent);padding:14px 18px;margin:0 0 18px}
+  .quote{border-left:3px solid var(--ink);padding:4px 0 4px 18px;margin:0 0 18px;font-style:italic;color:#2A2E33}
+  .quote .who{display:block;font-style:normal;font-family:var(--sans);font-size:13px;color:var(--dim);margin-top:6px}
+  /* Commandments */
+  ol.cmd{list-style:none;padding:0;counter-reset:c}
+  ol.cmd>li{counter-increment:c;position:relative;padding:16px 0 12px 62px;border-bottom:1px solid var(--rule);margin:0}
+  ol.cmd>li::before{content:counter(c,decimal-leading-zero);position:absolute;left:0;top:18px;font-family:var(--mono);font-size:21px;color:var(--accent);font-weight:700}
+  ol.cmd b{font-family:var(--sans);font-weight:650;display:block;font-size:16.5px;margin-bottom:3px}
+  /* Checklist */
+  .check{background:#fff;border:1px solid var(--rule);padding:22px 26px;margin:18px 0}
+  .check h4{margin:16px 0 8px;font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+  .check h4:first-child{margin-top:0}
+  .check ul{list-style:none;padding:0;margin:0}
+  .check li{padding:5px 0 5px 30px;position:relative;font-size:15.5px;border-bottom:1px dotted var(--rule)}
+  .check li::before{content:"";position:absolute;left:2px;top:9px;width:13px;height:13px;border:1.6px solid var(--dim);border-radius:2px}
+  /* misc */
+  .src{font-size:15px;color:#33383D}
+  footer{padding:36px 0 70px;font-family:var(--sans);font-size:13.5px;color:var(--dim)}
+  code{font-family:var(--mono);font-size:.88em;background:#EFF0EA;padding:1px 5px;border-radius:3px}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  @media (max-width:640px){body{font-size:16px}.meta-row div{padding-right:18px;margin-right:10px}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">Research reference &amp; playbook · Aug 2022 – Jul 2026</p>
+  <h1>Google's War on Unhelpful Content</h1>
+  <p class="standfirst">Every helpful-content, core, and spam update Google shipped in four years — what each one actually did, what survived adversarial fact-checking, and exactly how to write articles that live through it. Compiled July 7, 2026.</p>
+  <div class="meta-row">
+    <div><div class="n">37</div><div class="l">research agents</div></div>
+    <div><div class="n">~470</div><div class="l">sourced claims</div></div>
+    <div><div class="n">~130</div><div class="l">adversarially verified</div></div>
+    <div><div class="n">30+</div><div class="l">named updates dated</div></div>
+  </div>
+  <p style="font-family:var(--sans);font-size:14px;color:var(--dim);margin:18px 0 0">Unflagged statements = Google primary sources and/or 2+ independent outlets. <span class="contested-tag">⚠ Contested</span> = single-source / vendor-only / disputed — attributed, never asserted.</p>
+
+  <p class="toc-h">Part A — The Reference</p>
+  <nav class="toc">
+    <a href="#a1"><span class="id">A1</span>The big picture: 2022–2026 in five moves</a>
+    <a href="#a2"><span class="id">A2</span>Master timeline — every confirmed update</a>
+    <a href="#a3"><span class="id">A3</span>The Helpful Content era</a>
+    <a href="#a4"><span class="id">A4</span>March 2024: the merge + three spam policies</a>
+    <a href="#a5"><span class="id">A5</span>The parasite SEO saga</a>
+    <a href="#a6"><span class="id">A6</span>Scaled content + expired domain abuse</a>
+    <a href="#a7"><span class="id">A7</span>Spam updates + SpamBrain</a>
+    <a href="#a8"><span class="id">A8</span>E-E-A-T + the Quality Rater Guidelines</a>
+    <a href="#a9"><span class="id">A9</span>Google + AI content: the real policy</a>
+    <a href="#a10"><span class="id">A10</span>Inside the black box: leak + DOJ testimony</a>
+    <a href="#a11"><span class="id">A11</span>What actually ranks: recovery &amp; winners</a>
+    <a href="#a12"><span class="id">A12</span>AI Overviews, zero-click, and GEO</a>
+  </nav>
+  <p class="toc-h">Part B — The Writing Playbook</p>
+  <nav class="toc">
+    <a href="#b1"><span class="id">B1</span>The ten commandments</a>
+    <a href="#b2"><span class="id">B2</span>Before you write</a>
+    <a href="#b3"><span class="id">B3</span>Writing the article</a>
+    <a href="#b4"><span class="id">B4</span>Author + trust signals</a>
+    <a href="#b5"><span class="id">B5</span>Site-level hygiene</a>
+    <a href="#b6"><span class="id">B6</span>Writing for AI search</a>
+    <a href="#b7"><span class="id">B7</span>The kill-list</a>
+    <a href="#b8"><span class="id">B8</span>Pre-publish checklist</a>
+    <a href="#b9"><span class="id">B9</span>Honest flags: what stays contested</a>
+  </nav>
+  <p class="toc-h">Part C — Semantic SEO Writing Craft (deep dive #2)</p>
+  <nav class="toc">
+    <a href="#c0"><span class="id">C0</span>Grounded mechanism vs guru branding</a>
+    <a href="#c1"><span class="id">C1</span>The patent-grounded passage rules</a>
+    <a href="#c2"><span class="id">C2</span>The best-evidenced move: cite + quantify</a>
+    <a href="#c3"><span class="id">C3</span>Formatting as an extraction signal</a>
+    <a href="#c4"><span class="id">C4</span>Micro-semantics: survived vs didn't</a>
+    <a href="#c5"><span class="id">C5</span>Schema = plumbing, not strategy</a>
+  </nav>
+</header>
+
+<!-- ============ PART A ============ -->
+<section class="partmark" id="parta">
+  <p class="eyebrow">Part A</p><h2>The Reference</h2>
+  <p>The complete record: what Google announced, what it enforced, what the data showed, and where its story and the evidence diverge.</p>
+</section>
+
+<section id="a1"><div class="col">
+  <p class="eyebrow">A1 · The big picture</p>
+  <h2>Four years, one project</h2>
+  <p><strong>Kill content written for search engines; reward content written from real experience for real people — then extend that standard into AI search.</strong> Everything else is detail.</p>
+  <ol>
+    <li><strong>Aug 2022 — the Helpful Content Update launches.</strong> A continuously-running, sitewide ML classifier demoting whole domains with too much "search-engine-first" content. Google's phrase: content <em>"by people, for people."</em> (<a href="https://developers.google.com/search/blog/2022/08/helpful-content-update">Google, Aug 18 2022</a>)</li>
+    <li><strong>Sept 2023 — the HCU turns devastating.</strong> The third HCU crushes small and independent publishers — of the 130 hardest-hit sites Lily Ray tracked, <strong>129 were still declining</strong> months later. Recovery becomes the industry's open wound.</li>
+    <li><strong>March 2024 — the merge.</strong> The standalone classifier is retired into core ranking. Three named spam policies land the same day: <strong>scaled content abuse</strong>, <strong>site reputation abuse</strong> ("parasite SEO"), <strong>expired domain abuse</strong>. Google projects a 40% cut in low-quality, unoriginal content, later self-reports <strong>45%</strong>. (<a href="https://blog.google/products-and-platforms/products/search/google-search-update-march-2024/">Google</a>)</li>
+    <li><strong>2024–2025 — the enforcement era.</strong> Manual actions gut big-publisher affiliate sections (Forbes Advisor, CNN Underscored, WSJ Buy Side). Spam updates hit scaled AI content. Forums surge, then get unwound. AI Overviews launch and suppress clicks.</li>
+    <li><strong>2025–2026 — the primary-source era.</strong> Core updates progressively reward first-party, original, experience-backed content and punish aggregators, comparison farms, and scaled AI output. May 2026: spam policy explicitly covers <strong>manipulating AI Overviews / AI Mode responses</strong>. The EU opens a DMA investigation into the parasite-SEO policy (Nov 13, 2025 — unresolved as of July 2026).</li>
+  </ol>
+  <div class="keyfact"><strong>The one structural fact that changes everything:</strong> since March 2024 there is no "Helpful Content Update" to wait for or recover from. Helpfulness assessment runs continuously inside core ranking. Anyone talking about "the next HCU" in 2026 is out of date.</div>
+</div></section>
+
+<section id="a2">
+  <div class="col">
+  <p class="eyebrow">A2 · Master timeline</p>
+  <h2>Every confirmed update, Aug 2022 – Jul 2026</h2>
+  <p class="src">Source of truth for dates: the <a href="https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history">Google Search Status Dashboard</a>. Secondary blogs disagree by days; the dashboard wins.</p>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Update</th><th>Start</th><th>End</th><th>Days</th><th>What it did</th></tr>
+    <tr class="hl"><td><strong>Helpful Content Update #1</strong></td><td class="d">Aug 25 2022</td><td class="d">Sep 9 2022</td><td class="d">15</td><td>New sitewide classifier; English only. "People-first content."</td></tr>
+    <tr><td>Sept 2022 core</td><td class="d">Sep 12 2022</td><td class="d">Sep 26 2022</td><td class="d">14</td><td>Overlapped Product Reviews Update (Sep 20–26) — attribution chaos</td></tr>
+    <tr><td>Oct 2022 spam</td><td class="d">Oct 19 2022</td><td class="d">Oct 21 2022</td><td class="d">2</td><td>SpamBrain global pass</td></tr>
+    <tr><td><strong>HCU #2</strong></td><td class="d">Dec 5 2022</td><td class="d">Jan 12 2023</td><td class="d">38</td><td>New signals; classifier goes <strong>global, all languages</strong></td></tr>
+    <tr><td>Dec 2022 link spam</td><td class="d">Dec 14 2022</td><td class="d">Jan 12 2023</td><td class="d">29</td><td>First SpamBrain use vs. link spam (buyers + link sellers)</td></tr>
+    <tr><td>Dec 2022 QRG update</td><td class="d">Dec 15 2022</td><td class="d">—</td><td class="d">—</td><td><strong>E-A-T becomes E-E-A-T</strong> — "Experience" added</td></tr>
+    <tr><td>March 2023 core</td><td class="d">Mar 15 2023</td><td class="d">Mar 28 2023</td><td class="d">13</td><td>Broad; all content types incl. YMYL</td></tr>
+    <tr><td>April 2023 Reviews</td><td class="d">Apr 12 2023</td><td class="d">Apr 25 2023</td><td class="d">13</td><td>"Product Reviews"→"Reviews": expands to services, media, destinations</td></tr>
+    <tr><td>Aug 2023 core</td><td class="d">Aug 22 2023</td><td class="d">Sep 7 2023</td><td class="d">16</td><td>Reddit biggest winner (+64.7% visibility); Amazon/eBay/Etsy lost</td></tr>
+    <tr class="hl"><td><strong>HCU #3</strong></td><td class="d">Sep 14 2023</td><td class="d">Sep 28 2023</td><td class="d">14</td><td>The devastating one. "Personal or expert point of view" classifier; third-party-content warnings; small sites crushed</td></tr>
+    <tr><td>Oct 2023 spam</td><td class="d">Oct 4 2023</td><td class="d">Oct 19 2023</td><td class="d">15</td><td>Cloaking, hacked, auto-generated, scraped spam (TR/VI/ID/HI/ZH focus)</td></tr>
+    <tr><td>Oct 2023 core</td><td class="d">Oct 5 2023</td><td class="d">Oct 19 2023</td><td class="d">14</td><td>Ran concurrently with the spam update</td></tr>
+    <tr><td>~Oct 2023 "hidden gems"</td><td class="d">unannounced</td><td class="d">—</td><td class="d">—</td><td>Origin of the forum surge (Reddit +378%, Quora +332%, per Semrush data)</td></tr>
+    <tr><td>Nov 2023 core</td><td class="d">Nov 2 2023</td><td class="d">Nov 28 2023</td><td class="d">26</td><td>"Different core system than last month" — Google</td></tr>
+    <tr><td>Nov 2023 Reviews</td><td class="d">Nov 8 2023</td><td class="d">~Dec 7 2023</td><td class="d">29</td><td><strong>Last announced Reviews update</strong> — improvements now continuous</td></tr>
+    <tr><td>Nov 2023 QRG update</td><td class="d">Nov 16 2023</td><td class="d">—</td><td class="d">—</td><td>Needs Met scale simplified; forum guidance added</td></tr>
+    <tr class="hl"><td><strong>March 2024 core + spam policies</strong></td><td class="d">Mar 5 2024</td><td class="d">Apr 19 2024</td><td class="d">45</td><td>HCU merged into core. 3 new spam policies. 40%→45% low-quality reduction claim. Longest core rollout to date. Mass deindexings</td></tr>
+    <tr><td>March 2024 spam</td><td class="d">Mar 5 2024</td><td class="d">Mar 20 2024</td><td class="d">15</td><td>Concurrent enforcement component (scaled content + expired domains)</td></tr>
+    <tr><td>Site reputation abuse enforcement</td><td class="d">May 5–6 2024</td><td class="d">—</td><td class="d">—</td><td>Manual actions wave 1: CNN, USA Today, LA Times coupon sections</td></tr>
+    <tr class="hl"><td><strong>AI Overviews launch (US)</strong></td><td class="d">May 14 2024</td><td class="d">—</td><td class="d">—</td><td>Glue-on-pizza week; 100+ countries by Oct 2024, 200+ by May 2025</td></tr>
+    <tr><td>Content Warehouse API leak public</td><td class="d">~May 27 2024</td><td class="d">—</td><td class="d">—</td><td>Fishkin/King publish; 2,596 modules, 14,014 attributes</td></tr>
+    <tr><td>June 2024 spam</td><td class="d">Jun 20 2024</td><td class="d">Jun 27 2024</td><td class="d">7</td><td>Broad; no blog post, announced via X</td></tr>
+    <tr><td>Aug 2024 core</td><td class="d">Aug 15 2024</td><td class="d">Sep 3 2024</td><td class="d">19</td><td>Pitched as response to HCU-hit small creators; only ~22% of ~400 tracked sites saw a 20%+ lift</td></tr>
+    <tr><td>Nov 2024 core</td><td class="d">Nov 11 2024</td><td class="d">Dec 5 2024</td><td class="d">24</td><td>—</td></tr>
+    <tr class="hl"><td><strong>Site rep abuse tightened</strong></td><td class="d">Nov 19 2024</td><td class="d">—</td><td class="d">—</td><td>First-party oversight no longer exempts. Manual actions days before Black Friday (Forbes Advisor, CNN Underscored, WSJ Buy Side…)</td></tr>
+    <tr><td>Dec 2024 core</td><td class="d">Dec 12 2024</td><td class="d">Dec 18 2024</td><td class="d">6</td><td>Shortest recent core rollout; still volatile (Sensor ~8.5)</td></tr>
+    <tr><td>Dec 2024 spam</td><td class="d">Dec 19 2024</td><td class="d">Dec 26 2024</td><td class="d">7</td><td>Most aggressive 2024 spam update: scaled/AI content, doorways, no-authorship articles</td></tr>
+    <tr><td>Jan 2025 QRG update</td><td class="d">Jan 23 2025</td><td class="d">—</td><td class="d">—</td><td>+11 pages; 2024 spam policies integrated; <strong>unedited AI content = "Lowest" rating</strong></td></tr>
+    <tr><td>March 2025 core</td><td class="d">Mar 13 2025</td><td class="d">Mar 27 2025</td><td class="d">14</td><td>Forum pullback begins: Quora big loser (−22% UK visibility); Reddit largely spared</td></tr>
+    <tr><td>June 2025 core</td><td class="d">Jun 30 2025</td><td class="d">Jul 17 2025</td><td class="d">17</td><td>Big. First real partial HCU recoveries (surges ~Jul 6–9). 16% of new top-10 URLs weren't top-20 before — "biggest in 4 years" (Semrush)</td></tr>
+    <tr><td>Aug 2025 spam</td><td class="d">Aug 26 2025</td><td class="d">Sep 22 2025</td><td class="d">27</td><td>Only 2025 spam update. Scaled/AI content, cloaking. Explicitly NOT site rep abuse or link spam</td></tr>
+    <tr><td>Sept 2025 QRG update</td><td class="d">Sep 11 2025</td><td class="d">—</td><td class="d">—</td><td>First AI Overview rating examples; "YMYL Government, Civics &amp; Society"</td></tr>
+    <tr><td>⚠ Unconfirmed update</td><td class="d">~Oct 15–18 2025</td><td class="d">—</td><td class="d">~3</td><td>Tracker/analyst-detected only; Google never confirmed. Same themes: scaled AI content, templated local pages, thin affiliate roundups</td></tr>
+    <tr class="hl"><td><strong>EU DMA investigation opens</strong></td><td class="d">Nov 13 2025</td><td class="d">—</td><td class="d">—</td><td>Into the site reputation abuse policy; Google (Pandu Nayak) publishes same-day defense</td></tr>
+    <tr><td>Dec 2025 core</td><td class="d">Dec 11 2025</td><td class="d">Dec 29 2025</td><td class="d">18</td><td>Heavy early YMYL impact; mid-rollout "tremor" Dec 20 (Gabe); Quora decline accelerates; Haynes documents 4 recoveries</td></tr>
+    <tr><td>Feb 2026 Discover core</td><td class="d">Feb 5 2026</td><td class="d">Feb 27 2026</td><td class="d">21</td><td><strong>First-ever Discover-only update</strong>: anti-clickbait, locally relevant, page-experience/ad-load guidance</td></tr>
+    <tr><td>March 2026 spam</td><td class="d">Mar 24 2026</td><td class="d">Mar 25 2026</td><td class="d">&lt;1</td><td><strong>Fastest spam update ever</strong> (~19.5h). "Normal" per Google; not link spam / not site rep abuse</td></tr>
+    <tr class="hl"><td><strong>March 2026 core</strong></td><td class="d">Mar 27 2026</td><td class="d">Apr 8 2026</td><td class="d">12</td><td>Most volatile per SERP trackers (20.5% of top-3 held position; 24.1% of top-10 fell out of top 100). ⚠ Gabe disputes: "March was meh." First-party / official-source correction; YouTube −567 SISTRIX pts; Reddit, Quora, Instagram, X down</td></tr>
+    <tr><td>May 2026 core</td><td class="d">May 21 2026</td><td class="d">Jun 2 2026</td><td class="d">12</td><td>"May is big" — Gabe. Continued first-party tilt; tighter observed link between AI-citability and rankings</td></tr>
+    <tr class="hl"><td><strong>Spam policy → generative AI</strong></td><td class="d">May 15–16 2026</td><td class="d">—</td><td class="d">—</td><td>Policies explicitly extended to <strong>manipulating AI Overviews / AI Mode responses</strong></td></tr>
+    <tr><td>June 2026 spam</td><td class="d">Jun 24 2026</td><td class="d">Jun 26 2026</td><td class="d">2</td><td>No new policies; not site rep abuse / link spam</td></tr>
+  </table></div>
+  <div class="col"><p class="src">Also in the record: Feb 2022 Page Experience desktop rollout; three 2022 Product Reviews Updates (Mar, Jul, Sep); April 2026 <strong>back-button-hijacking</strong> policy (announced ~Apr 13–23, enforced Jun 15, 2026); April 2026 doc change — user spam reports can now directly trigger manual actions.</p></div>
+</section>
+
+<section id="a3"><div class="col">
+  <p class="eyebrow">A3 · Aug 2022 – Sept 2023</p>
+  <h2>The Helpful Content era</h2>
+  <p><strong>What the HCU was.</strong> A continuously-running ML classifier producing a <strong>sitewide</strong> signal: if a relatively high proportion of a site's content was judged "search-engine-first," <em>all</em> content on the site — including genuinely good pages — became less likely to rank. Google's own words: "any content — not just unhelpful content — on sites determined to have relatively high amounts of unhelpful content overall is less likely to perform well." (<a href="https://developers.google.com/search/blog/2022/08/helpful-content-update">Google</a>; later docs softened this slightly.)</p>
+  <h3>Google's own red-flag list (still the canonical anti-checklist)</h3>
+  <ul>
+    <li>Content made primarily to attract search traffic, not for an existing/intended audience</li>
+    <li>Mass-producing content across many topics hoping some ranks</li>
+    <li>Heavy automation without value added</li>
+    <li>Summarizing what others say without adding anything</li>
+    <li>Trend-chasing outside your site's actual focus</li>
+    <li>Writing to a word count "because you've heard Google prefers it" — <em>no word-count factor exists</em></li>
+    <li>Covering niche topics without real expertise</li>
+    <li>Promising answers to questions that have no answer (fake release dates, etc.)</li>
+  </ul>
+  <div class="flag"><span class="tag">Reality check</span> — The August 2022 "big bang" never happened. Search Engine Land's critical recap found measurable impact concentrated in ringtone, coding, and lyrics sites, and read the launch as functioning more like a PR campaign than a seismic event (<a href="https://searchengineland.com/googles-helpful-content-update-a-critical-recap-387884">SEL</a>). The real damage came later.</div>
+  <p><strong>Dec 2022 (HCU #2):</strong> same classifier, new signals, expanded to <strong>all languages</strong>. Less volatile than the original.</p>
+  <h3>Sept 2023 (HCU #3) — the one that mattered</h3>
+  <ul>
+    <li>Improved classifier aimed at recognizing "content created from a personal or expert point of view."</li>
+    <li><strong>Language shift:</strong> "written by people, for people" → "created for people." Google deleted "written by people" — widely read as accommodating AI-assisted content — and added the <strong>Who / How / Why</strong> framework (§B4).</li>
+    <li><strong>Third-party content warning:</strong> unrelated/unsupervised content on your domain can drag sitewide signals; Google recommended blocking it from indexing. The seed of the parasite-SEO policy.</li>
+    <li><strong>New freshness-gaming questions:</strong> "Are you changing the date of pages to make them seem fresh when the content has not substantially changed?" and "Are you adding a lot of new content or removing older content primarily because you believe it will help your search rankings… by somehow making your site seem 'fresh'? <em>(No, it won't.)</em>"</li>
+  </ul>
+  <p><strong>The aftermath:</strong> HouseFresh fell from ~4,000 to ~200 daily Google visitors (−91–95%) across the HCU and March-2024 hits and became the movement's case study (<a href="https://housefresh.com/how-google-decimated-housefresh/">"How Google is killing independent sites like ours"</a>). Lily Ray: 129 of the 130 hardest-hit sites still declining months later. Digitaloft: 32% of 671 travel publishers lost &gt;90% of traffic. Glenn Gabe tracked ~400 hit sites for years — recovery data in §A11.</p>
+  <div class="quote">"Some things take much longer to be reassessed (sometimes months, at the moment), and some bigger effects require another update cycle."<span class="who">— John Mueller, Google, on HCU recovery</span></div>
+</div></section>
+
+<section id="a4"><div class="col">
+  <p class="eyebrow">A4 · March 5 – April 19, 2024</p>
+  <h2>The merge + three spam policies</h2>
+  <p>The pivotal event of the whole period. Announced <strong>March 5, 2024</strong>; the core update rolled out <strong>45 days</strong> — the longest to date; Google called it its largest and most complex core update, touching multiple core systems at once. (<a href="https://developers.google.com/search/blog/2024/03/core-update-spam-policies">Google</a>)</p>
+  <p><strong>1 · The HCU is dead; long live helpfulness.</strong> The standalone classifier was retired; helpfulness is now assessed by "a variety of signals and approaches" inside core ranking, shifting from purely sitewide toward more page-level evaluation. No more separate HCU announcements — ever.</p>
+  <p><strong>2 · The numbers.</strong> Google projected a <strong>40%</strong> reduction in low-quality, unoriginal content; after rollout it appended to its own post: "You'll now see <strong>45%</strong> less low-quality, unoriginal content in search results versus the 40% improvement we expected." Both figures are Google's own — the 45% is self-reported and never independently audited. Cite as "Google claims."</p>
+  <p><strong>3 · Three new spam policies, one day:</strong></p>
+  <div class="tbl"><table>
+    <tr><th>Policy</th><th>Definition</th><th>Enforcement</th></tr>
+    <tr><td><strong>Scaled content abuse</strong></td><td>"Many pages generated for the primary purpose of manipulating Search rankings and not helping users" — <strong>regardless of whether produced by automation, humans, or a combination</strong></td><td>Immediate (algorithmic + manual)</td></tr>
+    <tr><td><strong>Site reputation abuse</strong></td><td>Third-party pages published to exploit the host site's ranking signals ("parasite SEO")</td><td>Delayed to <strong>May 5, 2024</strong> — two months' notice</td></tr>
+    <tr><td><strong>Expired domain abuse</strong></td><td>Buying lapsed domains and repurposing them with low-value content to exploit residual signals</td><td>Immediate</td></tr>
+  </table></div>
+  <p><strong>4 · The bloodbath.</strong> Manual actions began within a day or two of the announcement.</p>
+  <div class="flag"><span class="tag">⚠ Vendor study</span> — Originality.ai (single vendor, self-interested methodology, widely cited): ~1,446 of ~79,000 monetized sites (~1.9%) received manual actions, cumulatively losing an estimated 20M+ monthly visits; in a 175-site deindexed sample, 151 had detectable AI content and ~30% were "pure AI." Directional only — AI-detection tooling is itself contested.</div>
+  <p><strong>5 · Winners / losers.</strong> Reddit (+1,000+ visibility pts across 2024) and Amazon (+531) won big per tracker data (proprietary indices); losers concentrated among ad/affiliate-monetized informational sites (travel, gaming, lyrics, pets, reviews), frequently −80% or worse. Gabe's 380-site HCU cohort saw <strong>zero recoveries</strong> during the rollout; some worsened (one reached −97%).</p>
+</div></section>
+
+<section id="a5"><div class="col">
+  <p class="eyebrow">A5 · Site reputation abuse</p>
+  <h2>The parasite SEO saga</h2>
+  <p><strong>Definition (Google, verbatim):</strong> "Site reputation abuse is the practice of publishing third-party pages on a site in an attempt to abuse search rankings by taking advantage of the host site's ranking signals." (<a href="https://developers.google.com/search/docs/essentials/spam-policies">spam policies</a>)</p>
+  <p><strong>Explicitly NOT violations:</strong> wire services/syndication, forums/UGC, opinion columns, properly-disclosed native advertising aimed at readers, <strong>properly qualified affiliate content</strong>, merchant-sourced coupons. Google's own violation examples: payday-loan reviews on an educational site, casino pages on a medical site, white-label coupons on news sites.</p>
+  <h3>Timeline</h3>
+  <ul>
+    <li><strong>Mar 5, 2024</strong> — announced, two months' notice.</li>
+    <li><strong>May 5–7, 2024</strong> — Wave 1 manual actions: coupon/promo sections at CNN, USA Today, LA Times, Fortune, Daily Mail, Outlook India, TimesUnion, Post and Courier, SFGATE.</li>
+    <li><strong>Sullivan, May 2024:</strong> "we're only doing manual actions right now. The algorithmic component will indeed come… but that's not live yet."</li>
+    <li><strong>Sept 25, 2024</strong> — Forbes Advisor hit (Gabe: visibility lost on ~1.7M queries — this <em>predates</em> the November wave; sources often conflate the two).</li>
+    <li><strong>Nov 19, 2024 — the loophole closes:</strong> policy applies "regardless of whether there is first-party involvement or oversight of the content." Manual actions landed days before Black Friday with <strong>no grace period</strong>: Forbes Advisor, CNN Underscored, WSJ Buy Side, Fortune Recommends, Time Stamped, USA Today's Reviewed, Newsweek Vault, US News 360 Reviews. Sistrix: cumulative lost traffic value ≥ <strong>$7.5M</strong>.</li>
+    <li><strong>Lily Ray's documented criticism:</strong> manual actions hit fully first-party, staff-written content simply for containing affiliate links; reconsideration requests rejected despite demonstrated in-house authorship. "Pretty wild how Google waited until days before Black Friday &amp; Cyber Monday."</li>
+    <li><strong>Jan / Mar 2025 clarifications:</strong> merely <em>having</em> third-party content isn't a violation; robots.txt-blocking is insufficient; moving flagged content to a subdirectory/subdomain won't fix a manual action; a genuinely new domain might — but relocations can trigger <em>harsher</em> penalties.</li>
+    <li><strong>Nov 13, 2025</strong> — <strong>European Commission opens a formal DMA investigation</strong> (FRAND access): does the policy unfairly demote publishers monetizing via commercial-partner content? Fines possible up to 10% of Alphabet's global turnover. Same day, Google Search chief scientist Pandu Nayak publishes <a href="https://blog.google/company-news/inside-google/company-announcements/defending-search-users-from-parasite-seo-spam/">"Defending Search users from 'Parasite SEO' spam"</a>, calling the probe "misguided."</li>
+    <li><strong>May 6–8, 2026</strong> — Google offers the EU remedies for news domains; Commission: "simply not strong enough." <strong>Unresolved as of July 2026.</strong></li>
+  </ul>
+  <div class="keyfact"><strong>Enforcement status, July 2026: still manual-actions only.</strong> Every spam update through June 2026 (Aug 2025, Mar 2026, Jun 2026) was explicitly confirmed by Google — via Barry Schwartz's direct queries — as NOT targeting site reputation abuse. Blogs claiming "algorithmic enforcement is live" contradict the primary record.</div>
+  <p><strong>Documented enforcement problems (Gabe):</strong> inconsistent globally (many non-US violators untouched); gameable (one subdomain re-ranked for 277K queries after briefly removing its noindex tag); slow and US-centric.</p>
+</div></section>
+
+<section id="a6"><div class="col">
+  <p class="eyebrow">A6 · Scaled content + expired domains</p>
+  <h2>The most misunderstood policy</h2>
+  <p><strong>Scaled content abuse is method-agnostic:</strong> "no matter whether content is produced through automation, human efforts, or some combination." The violation is <em>mass production for rankings without user value</em> — not AI use. Google's five example patterns:</p>
+  <ol>
+    <li>GenAI/tools mass-producing pages with no value</li>
+    <li>Scraping feeds/SERPs/content and republishing with automated tweaks (synonymizing, translating, obfuscating)</li>
+    <li>Stitching content from multiple pages without adding value</li>
+    <li>Multiple sites created to hide the scaled nature</li>
+    <li>Pages that make little sense to readers but contain search keywords</li>
+  </ol>
+  <p><strong>The manual-action wording site owners see</strong> (Search Console): <em>"The site appears to use aggressive spam techniques such as scaled content abuse, cloaking, and/or other repeated or egregious violations of Google's spam policies."</em></p>
+  <h3>Canonical case studies</h3>
+  <ul>
+    <li><strong>The Hairpin</strong> (expired domain abuse): defunct culture blog's domain bought by a Serbian domain investor (reportedly owns 2,000+ expired domains), turned into an AI farm with fake bylines → deindexed. (<a href="https://futurism.com/the-byte/hairpin-domain-ai-content">Futurism</a>)</li>
+    <li><strong>Sports Illustrated / AdVon</strong> (Nov 2023): AI product reviews under fake AI-generated author bylines and headshots; content pulled, partnership ended. The precursor scandal for the site-reputation policy.</li>
+    <li><strong>Byword / Causal "SEO heist"</strong> (Nov 2023): 1,800 AI articles cloned from Exceljet, 3.6M visits, page-1 for 13K keywords — then collapse below the pre-campaign baseline. <span class="contested-tag">⚠</span> exact before/after visit figures are single-tool estimates; the collapse itself is well documented.</li>
+    <li><strong>NationalToday.com</strong>: 850K+ AI local-news URLs → scaled-content manual action → fully deindexed; its ChatGPT citations dropped with it (Gabe: "When Mount AI crumbles, ChatGPT follows").</li>
+    <li><strong>Semrush accusation</strong> (May 2024, <span class="contested-tag">⚠</span> third-party accusation, no confirmed action): ~390K of ~450K top pages targeting other brands' names — the pattern isn't limited to spammy AI farms.</li>
+    <li><strong>Gabe's Dec 2024 spam-update case studies:</strong> a site mining every People-Also-Ask query into headings across hundreds of anonymous posts; a site with ~5M hidden-section URLs; 140–160K programmatic doorway URLs with 100%-probability AI text. His summary: <strong>"spamming will work until it doesn't."</strong></li>
+  </ul>
+  <div class="keyfact"><strong>Dividing line for programmatic SEO:</strong> each page must answer a genuinely distinct query with real data differentiation. Templated variable-swaps at scale = the named violation, human-written or not.</div>
+</div></section>
+
+<section id="a7"><div class="col">
+  <p class="eyebrow">A7 · Spam updates</p>
+  <h2>SpamBrain and the enforcement cadence</h2>
+  <p><strong>What a "spam update" is:</strong> Google's spam-detection systems — SpamBrain, its AI spam system, built 2018, named publicly April 2022 — are improved "from time-to-time"; notable improvements get logged as spam updates. Distinct from core updates (relevance/quality reassessment).</p>
+  <p><strong>SpamBrain's track record</strong> (Google's own webspam reports): 2021 — 6× more spam sites detected vs 2020, 70% cut in hacked spam. 2022 — 5× more vs 2021 (200× vs 2018), 50× more link-spam sites, 10× better hacked-site detection, &gt;99% of Search visits spam-free.</p>
+  <p><strong>Cadence:</strong> 9 named updates in 2023 → 7 in 2024 (3 spam) → only 4 in 2025 (3 core + 1 spam) → 2026 through July: 2 spam + 2 core + 1 Discover. Aug 2025's spam update (27 days) reinforced scaled-content enforcement; March 2026's ran in under 20 hours — the fastest ever.</p>
+  <div class="quote">"Sites that violate our policies may rank lower in results or not appear in results at all… Making changes may help a site improve if our automated systems learn <strong>over a period of months</strong> that the site complies with our spam policies."<span class="who">— Google's standing spam-update boilerplate. Months — not days.</span></div>
+</div></section>
+
+<section id="a8"><div class="col">
+  <p class="eyebrow">A8 · E-E-A-T + QRG</p>
+  <h2>E-E-A-T and the Quality Rater Guidelines</h2>
+  <p><strong>What E-E-A-T actually is:</strong> Experience, Expertise, Authoritativeness, Trustworthiness — a framework used by ~16,000 contracted human raters to judge whether Google's ranking <em>experiments</em> work. Rater scores do <strong>not</strong> feed directly into rankings.</p>
+  <div class="quote">"It's not a ranking factor… we don't have some E-E-A-T ranking score we use. Not a thing."<span class="who">— Danny Sullivan, Feb 2024 · but also (2019): "We do use a variety of signals as a proxy to tell if content seems to match E-A-T." No score — real proxy signals.</span></div>
+  <p><strong>The hierarchy (Google verbatim):</strong> "Of these aspects, <strong>trust is most important</strong>. The others contribute to trust, but content doesn't necessarily have to demonstrate all of them." A forum post with genuine first-hand experience can be high-quality with zero formal credentials.</p>
+  <p><strong>"Experience" was added Dec 15, 2022</strong> — content produced with first-hand experience (actually used the product, actually visited the place). It's the E the whole post-HCU era rewards hardest.</p>
+  <h3>QRG update history</h3>
+  <ul>
+    <li><strong>Dec 15, 2022</strong> — E-E-A-T added</li>
+    <li><strong>Nov 16, 2023</strong> — Needs Met simplified; forum/short-video guidance</li>
+    <li><strong>Mar 5, 2024</strong> — 168→170pp; spam-policy alignment; "multiple or significant factual inaccuracies" = untrustworthy</li>
+    <li><strong>Jan 23, 2025</strong> — 170→181pp; the three 2024 spam policies integrated; <strong>content "auto or AI generated… with little to no effort, little to no originality, and little to no added value" = Lowest rating — even when attributed</strong></li>
+    <li><strong>Sep 11, 2025</strong> — 181→182pp; first AI Overview rating examples; "YMYL Government, Civics &amp; Society" (elections, voting, institutions)</li>
+  </ul>
+  <div class="flag"><span class="tag">⚠ No 2026 QRG update exists</span> — as of July 2026, September 2025 is the latest confirmed revision. Blogs advertising "2026 Quality Rater Guidelines changes" are rehashing 2025.</div>
+  <p><strong>Telling detail (Marie Haynes):</strong> the guidelines now say "paraphrased" <strong>25 times, up from 3</strong>. Originality enforcement in one number.</p>
+  <p><strong>YMYL</strong> (health, finance, safety, civics): Google's systems "give even more weight to content that aligns with strong E-E-A-T" here — and every core update 2024–2026 hit YMYL verticals hardest and earliest.</p>
+  <p><strong>Debunked tactics (Google-confirmed misconceptions):</strong> author bios as a direct ranking input, "expert reviewed" badges, contact-info stuffing. Cosmetic signals do nothing; fabricated experts are exactly what the Jan 2025 QRG targets. <span class="contested-tag">⚠</span> Also refuse vendor numbers like "E-E-A-T = 8% of ranking weight" — the circulating "study" failed verification completely (anonymous make-money-online blog, no real methodology).</p>
+</div></section>
+
+<section id="a9"><div class="col">
+  <p class="eyebrow">A9 · AI content</p>
+  <h2>Google + AI content: the real policy</h2>
+  <h3>Three phases</h3>
+  <ol>
+    <li><strong>Hostile (April 1, 2022):</strong> Mueller — AI content is "essentially the same as if you're just shuffling words around… they would see it as spam."</li>
+    <li><strong>The reversal (Feb 8, 2023):</strong> <a href="https://developers.google.com/search/blog/2023/02/google-search-and-ai-content">"Google Search's guidance about AI-generated content"</a> — "appropriate use of AI or automation is not against our guidelines"; Google rewards "high-quality content, <strong>however it is produced</strong>." Awkward timing: weeks after the CNET scandal (77 AI finance articles, errors in 41).</li>
+    <li><strong>Operationalized (Mar 2024 →):</strong> scaled content abuse makes production method irrelevant; <em>intent + value</em> is the test. Jan 2025 QRG: unedited AI = Lowest. Sullivan (Apr 2025): "We didn't say" quality AI content is fine across the board; scaled content is "going to be an issue" no matter how it's made. <strong>May 15–16, 2026:</strong> spam policy extended to "attempts to manipulate generative AI responses in Google Search."</li>
+  </ol>
+  <h3>What the evidence actually shows</h3>
+  <ul>
+    <li><strong>Ahrefs (Jul 2025, 600K pages):</strong> correlation between %-AI-content and ranking = <strong>0.011</strong> — effectively zero. 4.6% of top-20 pages pure AI, 13.5% pure human, 81.9% mixed. <em>No blanket AI penalty exists.</em></li>
+    <li><strong>Semrush (2026, 42K posts):</strong> human-written content hit #1 <strong>80% vs 9%</strong> for pure AI — an 8× gap at position 1. (Correlational. And 72% of surveyed SEOs <em>believed</em> AI content performs equally — contradicted by the same dataset.)</li>
+    <li><strong>The reconciliation:</strong> AI% doesn't predict rankings; <em>unedited, valueless, scaled</em> AI predicts death. SEL's 16-month experiment (20 zero-authority domains, 2,000 raw AI articles): 71% indexed in 36 days, 28% touched top-100 in month 1, <strong>3% remained by month 3</strong>, 1,381 total clicks in 16 months. AI-drafted content with substantive human editing, original data, and expert attribution performed within ~4% of fully human content <span class="contested-tag">⚠ same study's parallel finding</span>.</li>
+    <li><strong>Lily Ray (through May 2026, 220+ AI-platform customer sites):</strong> 54% lost 30%+ of peak traffic; 22% lost 75%+. Her 8 high-risk templates: comparison pages, glossary/"what-is" farms, "best X for Y" listicles, self-promotional listicles, competitor-alternatives pages, programmatic location pages, FAQ farms, off-topic scale. Gabe's name for the arc: <strong>"Mount AI"</strong> — steep AI-fueled growth, then collapse once quality signals accumulate.</li>
+    <li><span class="contested-tag">⚠ Counterpoint on file:</span> Ahrefs also found AI-using sites grew ~5pts faster YoY (29.1% vs 24.2%) — survivorship-bias-prone, but the evidence isn't unanimous.</li>
+    <li><strong>Disclosure mechanics (Google docs, Dec 2025):</strong> AI-generated <em>images</em> need IPTC <code>DigitalSourceType: TrainedAlgorithmicMedia</code> metadata; AI-generated product data must be labeled. SynthID watermarking rolled into Search/Chrome at I/O 2026 (100B+ items tagged), with the EU AI Act's disclosure rules (Aug 2, 2026) looming.</li>
+  </ul>
+  <div class="quote">"Write like blogging is alive."<span class="who">— John Mueller, Dec 19, 2025, endorsing the description of most SEO content as "digital mulch"</span></div>
+</div></section>
+
+<section id="a10"><div class="col">
+  <p class="eyebrow">A10 · The black box</p>
+  <h2>The API leak + DOJ testimony</h2>
+  <p><strong>The leak.</strong> March 27, 2024: Google's <code>yoshi-code-bot</code> accidentally published ~2,500 pages of internal Content Warehouse API docs (2,596 modules, 14,014 attributes) to public GitHub; removed May 7. Erfan Azimi passed them to Rand Fishkin (May 5), who brought in Mike King; both published May 27–28, 2024.</p>
+  <div class="flag"><span class="tag">Correction the fact-check forced</span> — <strong>Google never confirmed authenticity.</strong> Its May 29 statement only cautioned against "out-of-context, outdated, or incomplete information" — a non-denial. Claims that Google "confirmed the docs are real" are wrong.</div>
+  <p><strong>Content-relevant attributes found</strong> (names + descriptions only — no weights, no proof of live production use):</p>
+  <ul>
+    <li><code>siteAuthority</code> (under "Compressed Quality Signals") — despite years of "no site authority score" denials. King's word: "gaslighting."</li>
+    <li><strong>NavBoost</strong> click signals: <code>goodClicks</code>, <code>badClicks</code>, <code>lastLongestClicks</code>, <code>unsquashedClicks</code>; ~13 months rolling click data.</li>
+    <li><code>contentEffort</code> — "LLM-based effort estimation for article pages" <span class="contested-tag">⚠ HCU-mechanism link is analyst speculation</span></li>
+    <li><code>OriginalContentScore</code> — originality scored even for short content · <code>titlematchScore</code> · date attributes <code>bylineDate</code>/<code>syntacticDate</code>/<code>semanticDate</code> (keep dates consistent everywhere) · <code>hostAge</code> — "to sandbox fresh spam" · <code>smallPersonalSite</code> (direction unknown — do NOT claim it demotes or boosts small sites) · <code>siteFocusScore</code>/<code>siteRadius</code> (topical focus) · "EWOK" rater-platform references · a Panda-style domain-level quality modifier fed by links + NavBoost queries.</li>
+  </ul>
+  <p><strong>The stronger evidence: sworn DOJ testimony</strong> (Pandu Nayak, Oct 2023; Eric Lehman). NavBoost narrows tens of thousands of candidates to a few hundred using historical click data; "Navboost is not a machine learning system. It's just a big table" of ~13 months of clicks; 100+ raw signals. Trial exhibits: "we may use 'clicks' as a stand-in for 'user-interactions'"; "We do not understand documents. We fake it… we watch how people react to documents and memorize their responses." Critics' inference — not Google's admission: click-fed ranking structurally favors sites that already have traffic and brand recognition.</p>
+  <p><strong>Skeptic camp (keep this honest):</strong> field names ≠ live ranking factors; some docs referenced stale tech (WebKit); "Google tracking something is not evidence Google uses it." Fishkin: "E-E-A-T is 80% propaganda, 20% substance" — which Haynes and Gabe dispute, pointing to rater/author variables hard-coded in the pipeline.</p>
+  <div class="flag"><span class="tag">⚠ "Information gain"</span> — Real Google patent (US12013887B2, filed 2018, granted June 2024): scoring how much <em>new</em> information a document adds vs. what the user already saw — but scoped to conversational/assistant contexts. 2026 vendor blogs crowning it "the #1 ranking signal" with precise percentages (+15–25% / −30–50% / −60–80%) could not be verified; one vendor admitted the figures are uncited "community analyses." The <em>concept</em> — add something the SERP doesn't already have — is nonetheless the most consistent winner-pattern of 2025–2026, and Gabe called it the defining trait separating March 2026 winners from losers.</div>
+</div></section>
+
+<section id="a11"><div class="col">
+  <p class="eyebrow">A11 · Outcomes</p>
+  <h2>What actually ranks: recovery data, the forum arc, winners</h2>
+  <h3>Recovery is real but rare and partial</h3>
+  <ul>
+    <li><strong>Gabe, ~400 HCU-hit sites after Aug 2024 core: 22% saw a 20%+ lift; 13% dropped further; full recovery "an anomaly"</strong> (recovered sites regained roughly a third of lost traffic).</li>
+    <li>Google's own words: Sullivan — recovery not guaranteed, some sites "might never recover"; Mueller — holistic evaluation, "no fixed way."</li>
+    <li><strong>June 2025 core = the first real HCU recovery window</strong> (surges from ~Jul 6–9, 2025, for sites that "stayed in their lane and built topical trust") — still mostly partial. HouseFresh's own recovery came ~Oct 2025, two years after the hit.</li>
+    <li><strong>Marie Haynes' four documented Dec 2025 recoveries</strong> shared: fixed real customer-trust problems, added original photography/video, added firsthand-experience content, noindexed weak YMYL pages, improved UX. Her timeline: "a year or more of hard work," not guaranteed.</li>
+    <li><strong>What correlates with ranking</strong> (Semrush 2024, 300K positions; correlation ≠ causation, the study says so itself): text relevance (in 90.6% of top-10s) and content quality (76.9%) lead; backlinks secondary but persistent (#1 pages average 200+ referring domains).</li>
+  </ul>
+  <h3>The forum arc — a full boom/bust inside four years</h3>
+  <ul>
+    <li>~Oct 2023 "hidden gems": Reddit +378%, Quora +332% (Semrush data); 88% of 97 tracked forums grew &gt;100% YoY.</li>
+    <li>Reddit: +1,328% visibility (Jul 2023 → mid-2024), ~#68 → top-5 US domains; peaked <strong>#2 in Aug 2025</strong>; ~#4 by Mar 2026. Aided by the ~$60M/yr Google–Reddit data licensing deal (early 2024).</li>
+    <li>Reversal: Mar 2025 core (Quora −22% UK visibility; niche forums hit), Dec 2025 (Quora accelerates down), <strong>Mar 2026 (Reddit −64.2 SISTRIX pts; YouTube −567 pts — largest platform drop in SISTRIX history; Instagram/X down)</strong>. "Just be a forum and you'll rank" is a closed chapter.</li>
+    <li><strong>March 2026 = the "first-party, official-source correction" (Lily Ray):</strong> aggregators down (NerdWallet −15.9%, CreditKarma −34.2%, MotleyFool −32.1%, TripAdvisor, Indeed, WebMD, even MedlinePlus.gov); primary sources up (IRS.gov, StudentAid.gov, NIH.gov, Cancer.org +34.3%, GoodRx +54.5%, Amazon, AmEx, Netflix, Spotify). <span class="contested-tag">⚠ honest dispute:</span> SERP trackers called March 2026 the most volatile ever (Sensor 9.5/10); Gabe's 3,000-domain view: "March was meh, but May is big."</li>
+  </ul>
+  <h3>The brand-vs-small-site debate — genuinely unresolved</h3>
+  <p>Google denies brand bias (Sullivan: "the core of it isn't whether you're big or small"). Counter-evidence: HouseFresh, Ray's 129/130, big-publisher tactics ranking for years (Forbes into pet insurance; SI/AdVon fake authors), DOJ click-signal exhibits. Now with courts and regulators: Chegg suit (Feb 2025), EU antitrust complaint over AI Overviews (Jun 30, 2025), Penske Media suit (Sep 2025), EU DMA probe (Nov 2025). And note <strong>HubSpot's ~81% collapse</strong> (14.8M → 2.8M monthly visits, Jan 2024 → Jan 2025) from off-topic content at scale — big brands are not immune when they violate topical focus.</p>
+</div></section>
+
+<section id="a12"><div class="col">
+  <p class="eyebrow">A12 · AI search</p>
+  <h2>AI Overviews, zero-click, and GEO</h2>
+  <p><strong>Rollout:</strong> SGE announced May 10, 2023 → <strong>AI Overviews US-wide May 14, 2024</strong> (glue-on-pizza week; guardrails added) → 100+ countries Oct 2024 → AI Mode Mar 2025 → <strong>AI Mode default with Gemini 3.5 Flash, 1B+ monthly users, I/O May 19, 2026</strong>. Prevalence: ~48% of tracked queries by Feb 2026 (BrightEdge; up from ~31% — trackers range 15–60% by methodology). Healthcare queries ~88%; comparison queries trigger AIOs ~95% of the time; transactional only ~5–8%.</p>
+  <h3>The click suppression is real; the exact number is method-dependent</h3>
+  <ul>
+    <li><strong>Pew (Jul 2025; 900 adults, 68,879 searches):</strong> result clicks 8% with AI summary vs 15% without; only 1% clicked links <em>inside</em> summaries; 26% of AIO sessions ended entirely. Google: "flawed… skewed queryset" — dispute unresolved.</li>
+    <li><strong>Ahrefs:</strong> #1-position CTR −34.5% (Apr 2025) → −58% (Dec 2025).</li>
+    <li><strong>Seer Interactive — three vintages; cite the vintage or look wrong:</strong> 1.41%→0.64% (Feb 2025); −61%, cited brands +35% vs non-cited (Nov 2025); partial recovery to ~2.4% by Feb 2026 — still ~37–38% below non-AIO baseline; citation worth ~+120% clicks (Apr 2026). Seer's own causality caveat: strong brands may get both citations <em>and</em> clicks.</li>
+    <li><strong>Zero-click:</strong> SparkToro/Similarweb — 68.0% of US searches end without a click (Jan–Apr 2026), up from 60.4% in 2024. <span class="contested-tag">⚠</span> the circulating "56%→69%" Similarweb stat is <strong>news queries only</strong>; Datos even shows the all-query rate <em>falling</em> in early 2026 — direction contested, definitions differ.</li>
+  </ul>
+  <div class="keyfact">Three independent methodologies converge on <strong>~47–65% CTR decline when an AI Overview is present</strong>. Cite the convergence — never one number as gospel.</div>
+  <h3>Citation mechanics</h3>
+  <ul>
+    <li>Top-10 ranking → AIO citation link is weakening: 76% of cited pages were top-10 (mid-2025) → <strong>38%</strong> (2026), the rest split across positions 11–100 and beyond (Ahrefs). Cause: <strong>query fan-out</strong> — one query decomposed into potentially "hundreds of searches." Niche subtopic pages get cited without ranking for the head term. (BrightEdge measures overlap even lower, ~17%.)</li>
+    <li>Word count doesn't matter for citation: r = 0.04; 53.4% of cited pages are under 1,000 words (Ahrefs, 174K pages).</li>
+    <li>40–60% of AI-cited sources churn month-to-month — AI visibility is far less durable than rankings.</li>
+    <li>AIOs average ~1,200px tall (Feb 2026, +15% YoY) — taller than a desktop viewport; organic can sit entirely below the fold.</li>
+  </ul>
+  <h3>GEO — what's real vs. myth</h3>
+  <ul>
+    <li><strong>The founding research</strong> (Princeton/Georgia Tech/IIT Delhi, arXiv Nov 2023 → KDD 2024; GEO-BENCH, 10K queries): adding <strong>statistics, expert quotations, and inline source citations</strong> lifted generative-engine visibility up to ~40% (citations: +115% for rank-5 pages). <span class="contested-tag">⚠ known limits:</span> prompts permitted fabricated data; top-5-only competitive pool — treat percentages as directional. And the "2.1× for 3+ stats per 300 words" figure circulating online is a <strong>vendor's internal number (GenOptima), not the academic study</strong>.</li>
+    <li><strong>Brand mentions beat backlinks for AI visibility</strong> (Ahrefs, 75K brands): web mentions correlate 0.664 vs backlinks 0.218; top-quartile brands average 169 AIO mentions vs 14 for the next quartile; <strong>YouTube mentions are the strongest cross-platform signal (~0.737)</strong>.</li>
+    <li><strong>Format findings</strong> (Semrush 10M+ keywords; vendor-tier confidence): 3-table comparison pages +25.7% citations; 8-list-section how-tos +26.9%; ≤10-word sentences on shortlist pages +18.8%; 61% of AIOs use unordered lists; 44.2% of LLM citations pull from the first 30% of a document.</li>
+    <li><strong>Google's official position</strong> (<a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">AI optimization guide</a>, May 2026): AEO/GEO "is still SEO." No llms.txt (Search ignores it), no chunking, no AI-specific writing style, no special schema, no fake brand mentions. "There are no additional requirements to appear in AI Overviews or AI Mode." Its #1 recommendation: "unique, non-commodity content" with "a unique point of view or first-hand review." <span class="contested-tag">⚠ live disagreement:</span> Aleyda Solis and other practitioners still recommend passage-level chunk optimization; Google explicitly denies it's needed.</li>
+    <li><strong>Opt-out controls:</strong> <code>nosnippet</code> / <code>data-nosnippet</code> / <code>max-snippet</code> block AIO use but also kill regular snippets; a dedicated Search Console AI opt-out toggle was piloting with UK publishers as of June 2026.</li>
+    <li><strong>Never:</strong> hidden prompt-injection instructions for AI summarizers — flagged by Microsoft as a security threat (Feb 2026; 50+ examples across 31 companies).</li>
+  </ul>
+</div></section>
+
+<!-- ============ PART B ============ -->
+<section class="partmark" id="partb">
+  <p class="eyebrow">Part B</p><h2>The Writing Playbook</h2>
+  <p>How to write articles that survive everything in Part A. Every rule traces to a verified source. This is the payoff.</p>
+</section>
+
+<section id="b1"><div class="col">
+  <p class="eyebrow">B1 · Non-negotiables</p>
+  <h2>The ten commandments</h2>
+  <ol class="cmd">
+    <li><b>Write for a named audience that would want this even without Google.</b> Google's first test: "Do you have an existing or intended audience… that would find the content useful if they came directly to you?" If the honest answer is "no, this exists to catch search traffic," it's the exact content every update since 2022 targets.</li>
+    <li><b>Add information the SERP doesn't already have.</b> Original data, first-hand testing, expert interviews, proprietary numbers, a genuinely new argument. "Simply summarizing what others have to say without adding much value" is a verbatim Google red flag — and information gain is the most consistent winner-pattern of 2025–2026.</li>
+    <li><b>Prove first-hand experience, don't claim it.</b> Original photos/video of the thing in use, test results with numbers and dates, screenshots, "we bought it / we went there / we ran it." Recovered sites in every documented case study added <em>demonstrated</em> experience. "You can't fake real firsthand experience" (Lily Ray).</li>
+    <li><b>Real named author, real bio, linked About/author page.</b> The Who of Who/How/Why. Not because bios are a ranking factor (they're not) — because fabricated authors are the documented pattern in penalized sites, and legible authorship is what raters are told to find.</li>
+    <li><b>Match search intent exactly; answer first.</b> H1/title/meta aligned to one intent; the direct answer in the first 40–75 words of the page and of each section. Serves readers, featured snippets, and AI Overview extraction simultaneously.</li>
+    <li><b>No word-count targets, ever.</b> Google, verbatim: "Are you writing to a particular word count because you've heard… Google has a preferred word count? (No, we don't.)" The test: does the reader leave "feeling they've learned enough… to achieve their goal"? Short and complete beats long and padded — 53.4% of AI-cited pages are under 1,000 words.</li>
+    <li><b>Never mass-produce thin variations — by AI or by hand.</b> Scaled content abuse is method-agnostic. Templated token-swap pages, PAA-mining farms, glossary/FAQ farms, programmatic city pages, self-promotional listicles: all documented kill-patterns.</li>
+    <li><b>Stay in your lane.</b> Topical focus is real (siteFocusScore/siteRadius in the leak; every recovery case narrowed scope; HubSpot's 81% collapse came from off-topic scale). Trend-chasing outside your site's purpose is a named red flag.</li>
+    <li><b>Don't fake freshness.</b> Changing dates without substantive changes is a named red flag ("No, it won't"). Real updates re-verify facts and add new material — with consistent dates across byline, URL, and schema (the leak scores date consistency).</li>
+    <li><b>If you use AI: a human expert edits, adds original value, and takes responsibility.</b> Disclose meaningful automation (the How), fact-check everything (Jan 2025 QRG gives unedited AI "Lowest" — even when attributed), never publish raw output. Edited-AI-plus-original-data performed within ~4% of fully human; raw AI died by month 3.</li>
+  </ol>
+</div></section>
+
+<section id="b2"><div class="col">
+  <p class="eyebrow">B2 · Brief stage</p>
+  <h2>Before you write</h2>
+  <ul>
+    <li><strong>Pick topics your audience would ask you directly</strong> — not just keyword-tool gaps. Then check the SERP: if the top 10 already answer it identically, you need an angle they don't have, or you're writing commodity content.</li>
+    <li><strong>Bake information gain into the brief:</strong> name the proprietary data source, the test you'll run, the expert you'll quote, or the framework you'll introduce <em>before drafting</em>. Backlinko's operationalization: ~10–40% genuinely new material vs. the SERP consensus. Mine first-party sources — support tickets, sales calls, product analytics, your own results.</li>
+    <li><strong>Classify the intent</strong> (informational / commercial / transactional / comparison) and let it set the format: comparison → table-led; how-to → numbered steps; explainer → answer-first + depth; transactional → short and direct. Know your AIO exposure: informational/comparison queries are ~36–95% AIO-covered (clicks suppressed); transactional ~5–8% (relatively safe).</li>
+    <li><strong>Decide the E-E-A-T load:</strong> YMYL topic (health/money/safety/civics) = credentialed author or expert reviewer, primary-source citations, no shortcuts. Non-YMYL = genuine experience can carry it.</li>
+  </ul>
+</div></section>
+
+<section id="b3"><div class="col">
+  <p class="eyebrow">B3 · Drafting</p>
+  <h2>Writing the article</h2>
+  <ul>
+    <li><strong>Structure:</strong> descriptive (not clickbait) title that summarizes honestly; question-phrased or descriptive H2/H3s; a 40–60 word direct, self-contained answer immediately under each heading, <em>then</em> depth. Front-load: ~44% of LLM citations pull from the first 30% of a document.</li>
+    <li><strong>Make each section extractable:</strong> any H2 block should read complete out of context — no "as mentioned above." That's what gets cited in AI answers.</li>
+    <li><strong>Use the three research-backed enrichers</strong> (Princeton GEO study + practitioner consensus): specific inline <strong>statistics</strong> with sources ("X grew 34% in 2025, per Y" — never "X grew a lot"), <strong>expert quotations</strong> from named people, and <strong>inline citations</strong> to primary sources. Up to ~40% generative-visibility lift in the founding study — and it's simply what trustworthy writing looks like.</li>
+    <li><strong>Format for the content type:</strong> tables for comparisons and specs (cited ~4× more than prose for data queries), numbered lists for processes, short sentences (~10–18 words) in list-style content.</li>
+    <li><strong>Write plainly, like a person.</strong> Google says no AI-specific style is needed; Mueller: "Write like blogging is alive." No robotic chunking, no keyword stuffing, no exaggerated headings.</li>
+    <li><strong>Show the work:</strong> methodology notes ("we tested 8 versions over 14 hours"), original images with real provenance, dates on data points. The hardest-to-fake experience signal and the recurring trait of documented recoveries.</li>
+    <li><strong>Cite primary sources</strong> — Google's docs/dashboard, the actual study, the actual filing — not blogs quoting blogs. Attribute contested numbers to source and date. Factual errors are a named untrustworthiness trigger in the QRG.</li>
+    <li><strong>Internal links:</strong> 2–5 contextual links per 1,000 words, descriptive anchors, early placement, pillar-and-cluster structure. <span class="contested-tag">⚠</span> the numbers are industry rules of thumb, not Google thresholds — the principle is real.</li>
+  </ul>
+</div></section>
+
+<section id="b4"><div class="col">
+  <p class="eyebrow">B4 · Trust pass</p>
+  <h2>Author + trust signals — the Who / How / Why</h2>
+  <p>Before publishing, the page must answer Google's own three questions:</p>
+  <ul>
+    <li><strong>Who:</strong> byline visible; byline links to a real author page with background relevant to <em>this</em> topic; consistent authors per topic area.</li>
+    <li><strong>How:</strong> if automation/AI materially contributed, disclose it with how and why ("we used AI to aggregate the 400 data points; all analysis and testing is ours"). AI images carry <code>TrainedAlgorithmicMedia</code> IPTC metadata; AI product data labeled.</li>
+    <li><strong>Why:</strong> created primarily to help people who'd want it directly. Google, verbatim: "If the 'why' is primarily to attract search engine visits, that's not aligned with what our systems seek to reward."</li>
+  </ul>
+  <p>Plus site-level trust plumbing: real About page, contact info, sourcing standards, corrections policy, no fake badges. For YMYL: a named credentialed reviewer and citations to primary/scientific consensus.</p>
+</div></section>
+
+<section id="b5"><div class="col">
+  <p class="eyebrow">B5 · Site context</p>
+  <h2>Site-level hygiene</h2>
+  <p>The sitewide legacy of the HCU survives inside core: <strong>your worst content drags your best.</strong></p>
+  <ul>
+    <li><strong>Prune.</strong> Audit for pages with no traffic, no links, no business value, no audience: consolidate overlaps, refresh decayed winners, noindex borderline cases (reversible — monitor ~90 days), delete the hopeless. Documented results: Seer +23% YoY after removing 14K URLs; a programmatic site +160% visits after deleting ~3.4M pages; Belkins 3K→10K monthly visits after pruning two-thirds of the site.</li>
+    <li><strong>Refresh triggers:</strong> ~20–40% click decline over 8–12 weeks = investigate and substantively update <span class="contested-tag">⚠ industry threshold, not Google's</span>. Freshness is query-dependent (QDF) — it matters for pricing/product/news queries, far less for stable topics.</li>
+    <li><strong>Kill the parasite risk:</strong> no third-party "partner" content riding your domain authority — first-party oversight is NOT a defense (Nov 19, 2024). Properly qualified affiliate content is explicitly fine; white-label coupon/review sections are not.</li>
+    <li><strong>Watch ad load and UX:</strong> recovered sites reduced intrusive ads; the Feb 2026 Discover update explicitly warns on ad-heavy/autoplay pages; page experience is assessed "across many aspects."</li>
+    <li><strong>Plan for slow recovery:</strong> compliance is re-learned "over a period of months"; core-update recovery may need the next update; only ~22% of HCU-hit sites ever saw a meaningful lift. The cheapest fix is not getting hit.</li>
+  </ul>
+</div></section>
+
+<section id="b6"><div class="col">
+  <p class="eyebrow">B6 · The 2026 layer</p>
+  <h2>Writing for AI search</h2>
+  <ul>
+    <li><strong>One article, one discipline.</strong> Google: AEO/GEO "is still SEO." No llms.txt, no chunking, no special schema, no AI-specific rewrite. Skip vendors selling those.</li>
+    <li><strong>Optimize what's real:</strong> answer-first extractable sections, inline stats/quotes/citations, tables and lists, front-loaded value, freshness where the query deserves it — and <em>rank at all</em> (still the strongest single predictor of citation, even as fan-out weakens it; build subtopic cluster pages to catch fanned-out queries).</li>
+    <li><strong>Build brand mentions, especially YouTube.</strong> For AI visibility, unlinked brand mentions correlate ~3× stronger than backlinks; YouTube mentions are the strongest single signal in the 75K-brand dataset. Earned coverage &gt; link-building for this layer.</li>
+    <li><strong>Reset the KPI conversation:</strong> on informational/comparison topics, AIO presence caps CTR ~37–58% below baseline even when you win. Measure AI citations and brand impressions alongside clicks; put brand names and takeaways where a skimmed summary still transmits them; design monetization that survives fewer clicks (email capture, brand recall, direct visits).</li>
+    <li><strong>Never</strong> hide instructions for AI summarizers in your pages — prompt injection is a flagged security threat, not a growth hack.</li>
+  </ul>
+</div></section>
+
+<section id="b7">
+  <div class="col">
+  <p class="eyebrow">B7 · Never do these</p>
+  <h2>The kill-list — documented penalty patterns</h2>
+  </div>
+  <div class="tbl kill"><table>
+    <tr><th>Pattern</th><th>What happens</th><th>Receipt</th></tr>
+    <tr><td>Raw AI at scale, no editing</td><td>"Mount AI": rank → collapse/deindex</td><td>Causal (3.6M visits → below baseline), NationalToday (850K URLs deindexed), 16-month experiment (3% survival)</td></tr>
+    <tr><td>Templated variation farms (any production method)</td><td>Scaled content abuse manual action</td><td>Gabe's Dec 2024 case studies; Search Console "aggressive spam techniques" wording</td></tr>
+    <tr><td>Third-party content on your authority</td><td>Site reputation abuse manual action; no real content-level recovery path</td><td>Forbes Advisor (~1.7M queries), CNN Underscored, WSJ Buy Side</td></tr>
+    <tr><td>Buying expired domains for their authority</td><td>Expired domain abuse; deindexing</td><td>The Hairpin</td></tr>
+    <tr><td>Fake authors, fake credentials, reviews of untouched products</td><td>Lowest QRG rating; scandal risk</td><td>Sports Illustrated / AdVon; Jan 2025 QRG</td></tr>
+    <tr><td>Date-faking / cosmetic freshness</td><td>Named red flag; "No, it won't"</td><td>Google's own question list</td></tr>
+    <tr><td>Self-promotional "#1" listicles at scale</td><td>30–50% visibility drops</td><td>Lily Ray, early-2026 cohort</td></tr>
+    <tr><td>Off-topic content empires</td><td>Sitewide collapse regardless of brand size</td><td>HubSpot −81%</td></tr>
+    <tr><td>Forum/UGC-mimicry as a strategy</td><td>The 2023 boom is fully unwound</td><td>Quora/Reddit/YouTube declines 2025–2026</td></tr>
+    <tr><td>Prompt injection for AI summaries</td><td>Security-threat flag</td><td>Microsoft, Feb 2026</td></tr>
+  </table></div>
+</section>
+
+<section id="b8"><div class="col">
+  <p class="eyebrow">B8 · Print this</p>
+  <h2>Pre-publish checklist</h2>
+  <div class="check">
+    <h4>The reader test</h4>
+    <ul>
+      <li>A named audience would want this from us directly</li>
+      <li>Reader leaves with their goal achieved — wouldn't need to search again</li>
+      <li>Bookmark/share-worthy; wouldn't embarrass us in print</li>
+    </ul>
+    <h4>Originality</h4>
+    <ul>
+      <li>Contains something the current top-10 doesn't (data / test / quote / analysis)</li>
+      <li>Not a summary or paraphrase of other coverage (the QRG now says "paraphrased" 25×)</li>
+      <li>First-hand experience demonstrated with artifacts (photos / screenshots / numbers)</li>
+    </ul>
+    <h4>Intent + structure</h4>
+    <ul>
+      <li>Title = descriptive honest summary, no shock bait; H1/title/meta target one intent</li>
+      <li>Direct answer in first 40–75 words of the page and each major section</li>
+      <li>Sections self-contained; tables/lists where the data wants them</li>
+      <li>2–5 contextual internal links per 1,000 words into the topic cluster</li>
+    </ul>
+    <h4>Trust</h4>
+    <ul>
+      <li>Real byline → real author page; expert reviewer for YMYL</li>
+      <li>Every stat has a source; contested claims attributed, not asserted</li>
+      <li>No easily-verified factual errors; dates consistent (byline / URL / schema)</li>
+      <li>AI assistance (if material) disclosed; nothing published unedited</li>
+    </ul>
+    <h4>Site context</h4>
+    <ul>
+      <li>On-topic for the site's stated purpose</li>
+      <li>Not one of N near-identical siblings</li>
+      <li>No third-party / parasite content nearby; ad load sane</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="b9"><div class="col">
+  <p class="eyebrow">B9 · Intellectual honesty</p>
+  <h2>What stays contested — refuse to state these as fact</h2>
+  <ul>
+    <li>Whether Google structurally favors big brands (Google denies; substantial circumstantial evidence; now before courts and regulators).</li>
+    <li>"Information gain is the #1 2026 ranking signal" and all precise impact percentages (vendor inference layered on a real patent).</li>
+    <li>Exact AIO CTR damage (three credible methodologies, 47–65%; Google disputes the highest-profile study).</li>
+    <li>Zero-click direction in 2026 (Similarweb up vs Datos down — definitions differ).</li>
+    <li>Whether March 2026 was "the most volatile update ever" (trackers say yes; Gabe says no).</li>
+    <li>Any "E-E-A-T ranking weight" percentage (the circulating study failed verification).</li>
+    <li>The <code>smallPersonalSite</code> attribute's direction, <code>contentEffort</code>'s role, and all leak-attribute weights (names ≠ mechanics).</li>
+    <li>90-day noindex windows, 2–5 links/1,000 words, 20–40% decay thresholds (useful industry heuristics; not Google rules).</li>
+  </ul>
+  <h3>Sources most worth bookmarking</h3>
+  <p class="src"><strong>Google primary:</strong> <a href="https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history">Search Status Dashboard</a> · <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content">Creating helpful, reliable, people-first content</a> · <a href="https://developers.google.com/search/docs/essentials/spam-policies">Spam policies</a> · <a href="https://developers.google.com/search/docs/appearance/core-updates">Core updates doc</a> · <a href="https://developers.google.com/search/blog/2023/02/google-search-and-ai-content">AI content guidance</a> · <a href="https://developers.google.com/search/docs/fundamentals/using-gen-ai-content">Gen-AI content doc</a> · <a href="https://developers.google.com/search/docs/fundamentals/ai-optimization-guide">AI optimization guide</a> · <a href="https://developers.google.com/search/blog/2024/03/core-update-spam-policies">March 2024 announcement</a> · <a href="https://developers.google.com/search/blog/2024/11/site-reputation-abuse">Site reputation abuse update</a></p>
+  <p class="src"><strong>Analysts who were right most often:</strong> Barry Schwartz (Search Engine Roundtable / SEL) · Glenn Gabe (gsqi.com) · Lily Ray (Amsive / Substack) · Marie Haynes · Aleyda Solis. <strong>Data:</strong> Ahrefs (AI content, AIO citations, brand correlation) · Semrush (ranking factors, AIO studies) · Seer Interactive (CTR vintages) · Pew Research (Jul 2025) · SparkToro (zero-click). <strong>Leak/trial:</strong> SparkToro + iPullRank analyses; SEL's DOJ-exhibit coverage.</p>
+</div></section>
+
+<!-- ============ PART C ============ -->
+<section class="partmark" id="partc">
+  <p class="eyebrow">Part C · Deep dive #2</p><h2>Semantic SEO Writing Craft</h2>
+  <p>How to write at the sentence, entity, and passage level — separating what Google's patents and independent studies actually document from what the "semantic SEO" course industry merely sells. 12 more research agents, 259+ evidence-tiered claims.</p>
+</section>
+
+<section id="c0"><div class="col">
+  <p class="eyebrow">C0 · The honest split</p>
+  <h2>Grounded mechanism vs guru branding</h2>
+  <p>Semantic SEO as a <strong>description of how search works</strong> is largely true. Semantic SEO as a <strong>branded methodology sold in courses</strong> is mostly unverified marketing sitting on top of that true description. We adopted the mechanisms, not the vocabulary.</p>
+  <div class="keyfact"><strong>The killer evidence against "one true formula":</strong> SearchPilot's real on-page split-tests show identical changes producing <em>opposite</em> results on different sites — exact-match titles once caused an 11% traffic <em>drop</em>. John Mueller on "topical authority," verbatim on Reddit: "This… Don't worry about it." And Google explicitly denies that publishing frequency is a ranking factor.</p>
+  <h3>Grounded — Google-confirmed / patent / independently tested</h3>
+  <ul>
+    <li>Entity understanding + Knowledge Graph (20 yrs of Bill Slawski patent analysis)</li>
+    <li>Entity salience — real, documented Google Cloud NLP API (testable)</li>
+    <li><strong>Passage ranking</strong> — officially announced 2020, ~7% of queries</li>
+    <li>Sitewide quality signal Q* — confirmed under oath in DOJ v. Google (static, site-level, PageRank-fed)</li>
+    <li><code>siteFocusScore</code> / <code>siteRadius</code> exist in the 2024 leak (existence yes; weight/usage no)</li>
+    <li>Comprehensive, original, insightful content is rewarded — Google's own Helpful Content doc</li>
+  </ul>
+  <h3>Branding — invented / unverified / contradicted</h3>
+  <ul>
+    <li>Any "Topical Authority = Coverage × Historical Data" formula (Koray's own construct)</li>
+    <li>"Cost of retrieval," "contextual vectors" as measurable levers (not Google terms)</li>
+    <li><strong>Publishing momentum as a ranking signal — Google explicitly denies it</strong></li>
+    <li>Course case-study numbers — self-reported, non-blinded, never independently replicated. The one quasi-study everyone cites (Graphite) is vendor-funded, 12 domains, admits dropping the worst 5% as "noise"</li>
+  </ul>
+</div></section>
+
+<section id="c1"><div class="col">
+  <p class="eyebrow">C1 · The real payoff</p>
+  <h2>The patent-grounded passage rules</h2>
+  <p>These come from Google's actual answer-passage-scoring and extraction patents — they decide whether a section gets pulled into a featured snippet or AI Overview. All are now live in the writer.</p>
+  <ul>
+    <li><strong>Entity as grammatical subject.</strong> Open every H2/H3 with the section's entity as the subject of the first sentence, then verb, then answer. "A furnace blows cold air when the pilot fails" — never "It can be caused by…". No pronoun openers. <em>(entity salience; passage ranking)</em></li>
+    <li><strong>No contrastive openers on answer sentences.</strong> Never start an answer with "However / But / Conversely." Patent <strong>US9940367B1</strong> literally lowers the score of passages that open this way. Affirmative fact first; contrast later.</li>
+    <li><strong>No question-phrased answer sentences.</strong> The question goes in the heading; the sentence under it is a flat declarative answer. <em>(US9940367B1)</em></li>
+    <li><strong>Don't split a fact across a heading/paragraph break.</strong> Documented penalty. Keep claim + support in one block.</li>
+    <li><strong>Verb-centric relations.</strong> "Ibuprofen reduces inflammation" beats "the anti-inflammatory properties of ibuprofen." Google's extraction is SRL/verb-driven <em>(US10482384B1)</em>.</li>
+    <li><strong>Hearst-pattern definitions.</strong> "[Entity] is a [category] that [distinguishing function]" — most machine-parseable is-a phrasing.</li>
+    <li><strong>Self-contained sentences.</strong> Zyppy's 54-study meta-analysis ranks this the #1 extractability factor after position.</li>
+  </ul>
+</div></section>
+
+<section id="c2"><div class="col">
+  <p class="eyebrow">C2 · Best-evidenced move</p>
+  <h2>Cite + quantify — in the sentence</h2>
+  <p>The <strong>Princeton GEO study</strong> (peer-reviewed, KDD 2024) is the strongest evidence in the whole field: adding <strong>statistics, direct quotations, and inline source citations</strong> each produced <strong>30–40% gains</strong> in AI-answer citation. Semrush's 300K-URL study agrees (quotations +37%, statistics +22%) and found <strong>promotional tone is the single strongest NEGATIVE signal (−26%)</strong>.</p>
+  <ul>
+    <li>Attach a specific statistic, named source, or direct quote to every major claim — in the body sentence, not just a link. "The EPA estimates AC repair averages $350" beats "costs vary."</li>
+    <li>Name the source inline ("according to…") — roughly 2× citation odds vs. the same fact unattributed.</li>
+    <li>Prefer specific numbers/dates/proper nouns. Cited content skews proper-noun-dense (~20% vs. 5–8% baseline).</li>
+    <li>Front-load the single strongest claim in the <strong>first 30%</strong> of the piece — citation frequency drops after the first third. (Though ~53% of paragraph-level citations pull from the <em>middle</em> sentence, so no weak filler in paragraph bodies.)</li>
+    <li>Keep tone neutral and analytical, never promotional.</li>
+  </ul>
+  <div class="flag"><span class="tag">⚠ Honest caveat</span> — the "40–60 word answer" figure is a practitioner heuristic (Portent/Semrush), NOT a Google threshold. Ahrefs' 174K-page study found word count has ~0 correlation with citation. Write to the need, then stop.</div>
+</div></section>
+
+<section id="c3"><div class="col">
+  <p class="eyebrow">C3 · Extraction signals</p>
+  <h2>Formatting the parser can read</h2>
+  <ul>
+    <li><strong>Real HTML tables</strong> for comparisons. Google's table-extraction patents (US9286290B2, US8914419B2) type each cell by its <strong>header</strong> — vague headers ("Value", "Data") make cells semantically unusable. Keep cells short (Portent: 89% of extracted cells are ≤25 chars). Never render a table as an image.</li>
+    <li><strong>Genuine ordered lists</strong> ("Step 1, Step 2") for procedures — Google has a dedicated step-modal detector that boosts list-structured how-tos. Start each step with an imperative verb.</li>
+    <li>Introduce every list/table with a framing sentence ending in a colon — the extractor treats it as the label.</li>
+    <li>Given-new order: start sentences with the known entity, put the new fact in the end (stress) position.</li>
+    <li>Nest headings properly (H2 &gt; H3) with specific labels — the heading-vector mechanism boosts deep, specifically-labeled passages.</li>
+    <li>Don't hide key facts in JS tabs/accordions absent from static HTML — invisible to extraction.</li>
+  </ul>
+</div></section>
+
+<section id="c4"><div class="col">
+  <p class="eyebrow">C4 · Micro-semantics</p>
+  <h2>What survived verification, what didn't</h2>
+  <p><strong>Survived (some grounding):</strong> entity-as-subject (SRL + Entity-Grid coherence); short single-clause sentences for clean parses (US9471559B2); resolve pronouns to explicit names past 1–2 sentences (coreference NLP); one canonical entity name per passage (RAG "retrieval noise"); domain-disambiguating verb choice for polysemous entities (WSD, US8594996B2).</p>
+  <p><strong>Did NOT survive — do not treat as ranking factors:</strong> tense-consistency and article (a/the) rules (no evidence at any tier); word-order claims justified by phrase-based-indexing patents (those are bag-of-words — only BERT-era positional encoding makes word order real); "avoid hedging modals" (house-style, not ranking).</p>
+  <div class="flag"><span class="tag">Balance warning</span> — one triple-style sentence per key claim. HubSpot and Search Engine Land both warn that converting <em>every</em> sentence into rigid triples reads mechanical and risks the scaled-content signature. Vary sentence rhythm (mix 8- and 25-word sentences) — predictable rhythm is what flags "templated AI writing," a separate axis from predictable ideas.</div>
+</div></section>
+
+<section id="c5"><div class="col">
+  <p class="eyebrow">C5 · Structured data</p>
+  <h2>Schema is plumbing, not content strategy</h2>
+  <ul>
+    <li><strong>Google-primary, unambiguous:</strong> structured data does NOT affect ranking (Mueller, repeatedly). It affects rich-result <strong>eligibility</strong> only. A schema manual action costs eligibility, not rank.</li>
+    <li><strong>No AI-specific schema exists.</strong> Google: "no special schema.org structured data you need to add" for AI Overviews/AI Mode. No AIPage type, no LLMOptimized property. Inventing "AI schema" is cargo cult.</li>
+    <li>Vendor "schema = +73% AI citations" claims are marketing; the rigorous test (Ahrefs, N=1,885) found insignificant-to-negative effect from schema alone.</li>
+    <li>FAQ rich results restricted to gov/health (Aug 2023); HowTo rich result dead (Sept 2023); FAQ reportedly gone entirely (~May 2026, practitioner-reported).</li>
+    <li><strong>Actually implement:</strong> Article schema (auto from CMS), author <code>Person</code> + <code>sameAs</code> to 2–4 real profiles (the one property Google ties to a real function — entity disambiguation), Organization <code>logo</code>/<code>url</code>, JSON-LD. Never put review/star schema on your own business/testimonials (ineligible since 2019). Every schema value must also appear in visible prose.</li>
+  </ul>
+  <div class="keyfact"><strong>What changed in the writer:</strong> rules 11–15 (entity-as-subject, no contrastive/question openers, verb-centric, cite+quantify, neutral tone) now shape every generation; the scorer penalizes contrastive/pronoun openers and rewards inline sources; the pipeline plans a central entity + attribute matrix before writing. Deliberately <em>not</em> added: publishing-momentum, cost-of-retrieval, "topical authority score," schema-as-ranking-hack — all failed verification.</div>
+</div></section>
+
+<footer><div class="col">
+  Compiled July 7, 2026 · Parts A–B: 37 agents, ~470 claims. Part C: 14 more agents, 259+ evidence-tiered claims separating patent-documented mechanism from guru marketing.<br>
+  Corrections already baked in: EU probe opened Nov 13 (not 12), 2025 · Google never confirmed leak authenticity · the 45% figure IS Google's own · Wirecutter did not gain post-enforcement · Mueller's AI-spam remark was April 1, 2022. Full markdown source with per-claim citations available alongside this page.
+</div></footer>
+</div>

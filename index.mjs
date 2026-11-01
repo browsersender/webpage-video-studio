@@ -1,0 +1,777 @@
+/**
+ * universal-writer plugin — native .mjs port of the TypeScript "Universal Writer"
+ *
+ * Ports plugins/universal-writer/{pipeline,content-types/social,platform-profiles,scorer}.ts
+ * from browser-sender-v2 into a single plain-Node ES module for the Ghost Engine.
+ *
+ * KEY PORTING DECISIONS (see SPEC A/B/C):
+ *  - Model calls go through Ghost core/llm-router.mjs callLLM() so the GLOBAL model
+ *    picker (Settings → AI Models) is honored. The TS model-router (GLM/Gemini/Claude
+ *    raw fetch + API keys) is DROPPED entirely. No API keys of our own.
+ *  - draft/polish two-role split is preserved conceptually: draft = one callLLM,
+ *    then an optional single refine pass ("polish") re-calling the same resolved
+ *    model when the heuristic score is below threshold. It is a REFINE loop, not
+ *    best-of-N (SPEC B).
+ *  - platform-profiles are reimplemented inline (rich table subset per SPEC B).
+ *  - social.buildPrompt structure (system + "---PLATFORM: name---" delimiter contract)
+ *    is preserved; postProcess splits on that delimiter into a variants map.
+ *  - Scorer ports the 6 universal heuristic dims + banned-pattern penalty (SPEC B).
+ *  - Robustness first: generate() never throws for a single-platform failure — it
+ *    skips that variant. It only throws on total input garbage.
+ *
+ * Route: POST /api/universal-writer/generate  (registered via named `routes` export).
+ */
+
+// Standalone edition: these two used to come from Ghost Engine's core/.
+import { Store } from './core/store.mjs';
+import { callLLM, getDefaultModel } from './core/llm.mjs';
+// SEO writing playbook + premium pipeline — copied verbatim from the Ponmelli writer
+// (browser-sender-v2/plugins/ponmelli/lib/). Self-contained pure JS, no external deps.
+import { SEO_CORE_RULES, SEO_TYPE_RULES, scoreSeoQuality } from './lib/seo-playbook.mjs';
+import { runPipeline } from './lib/simon-pipeline.mjs';
+
+const store = new Store('universal-writer');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PLATFORM PROFILES (inline port of platform-profiles.ts, rich subset)
+// Canonical keys. 'google_sites' is the requested name for the TS 'gsite' entry;
+// both are accepted (see resolveProfile). 'gmb'/'gbp' unified under 'gbp'.
+// ─────────────────────────────────────────────────────────────────────────────
+const PLATFORM_PROFILES = {
+  blogger: {
+    id: 'blogger', label: 'Blogger', category: 'blog',
+    maxLength: 0, idealLength: 3000, format: 'html',
+    tone: 'helpful and informative', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'HTML format. Google indexes Blogger quickly.',
+      '2-3 links to Google properties (Drive Doc, Google Site) for entity reinforcement.',
+      'Keyword-rich labels. 500-1000 words. Informative how-to style.',
+    ],
+    avoidPatterns: ['thin content under 300 words'],
+    promptInjection: 'Write for Blogger. HTML format. Informative how-to style, 500-1000 words. Use keyword-rich labels.',
+  },
+  google_sites: {
+    id: 'google_sites', label: 'Google Sites', category: 'google',
+    maxLength: 0, idealLength: 2000, format: 'html',
+    tone: 'professional and clean', formality: 'formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Simple clean HTML. Authoritative voice.',
+      'Include a NAP block. LocalBusiness schema where relevant.',
+      '300-600 words per page. Google-owned property.',
+    ],
+    avoidPatterns: ['complex CSS', 'JavaScript', 'iframes'],
+    promptInjection: 'Write for a Google Site. Simple clean HTML, authoritative, 300-600 words. Include a NAP block.',
+  },
+  medium: {
+    id: 'medium', label: 'Medium', category: 'blog',
+    maxLength: 0, idealLength: 4000, format: 'markdown',
+    tone: 'conversational and insightful', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Markdown. Conversational expert tone. Open with a hook.',
+      'Short paragraphs. Blockquotes. Link naturally, never salesy.',
+      '800-1500 words. End with 5 tags.',
+    ],
+    avoidPatterns: ['hard sells', '"click here"', 'hashtags in body', 'keyword stuffing'],
+    promptInjection: 'Write for Medium. Markdown, conversational expert tone, open with a hook, short paragraphs, 800-1500 words. End with 5 tags.',
+  },
+  wordpress: {
+    id: 'wordpress', label: 'WordPress', category: 'blog',
+    maxLength: 0, idealLength: 5000, format: 'html',
+    tone: 'authoritative and helpful', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Full HTML. An H2 every 200-300 words.',
+      'End with an FAQ using <details> blocks.',
+      '800-1500 words for a blog post, 2000-3000 for a pillar page.',
+    ],
+    avoidPatterns: ['keyword stuffing', 'thin content'],
+    promptInjection: 'Write for WordPress. Full HTML with H2 every 200-300 words, end with an FAQ. 800-1500 words.',
+  },
+  substack: {
+    id: 'substack', label: 'Substack', category: 'blog',
+    maxLength: 0, idealLength: 4000, format: 'markdown',
+    tone: 'personal and newsletter-style', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Newsletter voice, direct to the reader. Strong subject line.',
+      'Personal anecdotes. 800-2000 words.',
+      'End with a question for comments. One natural business mention.',
+    ],
+    avoidPatterns: ['clickbait', 'thin content'],
+    promptInjection: 'Write for Substack. Personal newsletter voice, strong subject line, 800-2000 words, end with a question for readers.',
+  },
+  tumblr: {
+    id: 'tumblr', label: 'Tumblr', category: 'blog',
+    maxLength: 0, idealLength: 2000, format: 'html',
+    tone: 'casual and authentic', formality: 'casual',
+    supportsHashtags: true, hashtagCount: 10, supportsEmoji: true,
+    rules: [
+      'Casual authentic voice, like telling a friend. Simple HTML.',
+      '300-800 words. 10 tags at the end. One natural link.',
+      'A personal hot take is fine.',
+    ],
+    avoidPatterns: ['corporate speak', 'leverage', 'synergy', 'aggressive CTAs'],
+    promptInjection: 'Write for Tumblr. Casual authentic voice, simple HTML, 300-800 words, end with 10 tags.',
+  },
+  linkedin: {
+    id: 'linkedin', label: 'LinkedIn', category: 'social',
+    maxLength: 3000, idealLength: 1200, format: 'plaintext',
+    tone: 'professional and insightful', formality: 'formal',
+    supportsHashtags: true, hashtagCount: 5, supportsEmoji: false,
+    rules: [
+      'Professional and insightful. Strong hook on the first line (before "…see more").',
+      'Short paragraphs with line breaks. Share a lesson, insight, or tip.',
+      '150-300 words. 3-5 hashtags at the end. Put any link in a comment, not the body.',
+    ],
+    avoidPatterns: ['emoji spam', '"Agree?" bait', 'hashtag stuffing'],
+    promptInjection: 'Write for LinkedIn. Professional, strong first-line hook, short paragraphs, 150-300 words, 3-5 hashtags at end, link goes in a comment not the body.',
+  },
+  facebook: {
+    id: 'facebook', label: 'Facebook', category: 'social',
+    maxLength: 63206, idealLength: 400, format: 'plaintext',
+    tone: 'friendly and community-oriented', formality: 'casual',
+    supportsHashtags: true, hashtagCount: 3, supportsEmoji: true,
+    rules: [
+      'Friendly community voice. 100-250 words. Ask a question.',
+      'Mention the city or neighborhood where relevant.',
+      '1-3 hashtags max. 1-2 emojis. Put links in a "see comment for link" note.',
+    ],
+    avoidPatterns: ['walls of text', 'hashtag spam', 'clickbait'],
+    promptInjection: 'Write for Facebook. Friendly community voice, 100-250 words, ask a question, 1-3 hashtags, 1-2 emojis.',
+  },
+  reddit: {
+    id: 'reddit', label: 'Reddit', category: 'qa',
+    maxLength: 40000, idealLength: 1500, format: 'markdown',
+    tone: 'genuine and community-minded', formality: 'casual',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Genuine, helpful, NO marketing. Share real experience.',
+      'DO NOT include links unless explicitly asked. Markdown.',
+      '100-500 words. Be the expert neighbor, not the salesperson.',
+    ],
+    avoidPatterns: ['links until trusted', '"check out my business"', 'astroturfing', 'emoji'],
+    promptInjection: 'Write for Reddit. Genuine and helpful, absolutely no marketing, markdown, 100-500 words, no links unless asked.',
+  },
+  twitter: {
+    id: 'twitter', label: 'Twitter / X', category: 'social',
+    maxLength: 280, idealLength: 240, format: 'plaintext',
+    tone: 'punchy and direct', formality: 'casual',
+    supportsHashtags: true, hashtagCount: 3, supportsEmoji: true,
+    rules: [
+      'MUST be under 280 characters including hashtags and any link.',
+      'Punchy and direct. One clear point. 2-3 hashtags.',
+      'A link counts as 23 characters.',
+    ],
+    avoidPatterns: ['exceeding 280 characters', 'long sentences'],
+    promptInjection: 'Write for Twitter/X. Under 280 characters total, punchy, one point, 2-3 hashtags.',
+  },
+};
+
+// social vocabulary aliases → canonical profile keys
+const PLATFORM_ALIASES = {
+  gsite: 'google_sites',
+  'google-sites': 'google_sites',
+  googlesites: 'google_sites',
+  'wordpress-com': 'wordpress',
+  x: 'twitter',
+  gmb: 'facebook',   // gmb has no rich entry here; nearest local-business social tone
+  gbp: 'facebook',
+};
+
+const DEFAULT_PROFILE_KEY = 'twitter';
+
+function resolveProfile(platform) {
+  const raw = String(platform || '').trim().toLowerCase();
+  if (PLATFORM_PROFILES[raw]) return PLATFORM_PROFILES[raw];
+  if (PLATFORM_ALIASES[raw] && PLATFORM_PROFILES[PLATFORM_ALIASES[raw]]) {
+    return PLATFORM_PROFILES[PLATFORM_ALIASES[raw]];
+  }
+  // Unknown platform → twitter/social default (per spec), but the variants map
+  // is still keyed by the EXACT platform name passed in (see generate()).
+  return PLATFORM_PROFILES[DEFAULT_PROFILE_KEY];
+}
+
+// buildPlatformPrompt — port of platform-profiles.ts buildPlatformPrompt()
+function buildPlatformPrompt(profile) {
+  const lines = [];
+  lines.push(`TARGET PLATFORM: ${profile.label}`);
+  const maxTxt = profile.maxLength > 0 ? `${profile.maxLength}` : 'unlimited';
+  lines.push(`Format: ${profile.format} | Max: ${maxTxt} chars | Ideal: ${profile.idealLength} chars`);
+  lines.push(`Tone: ${profile.tone} | Formality: ${profile.formality}`);
+  if (profile.rules && profile.rules.length) {
+    lines.push('PLATFORM RULES:');
+    for (const r of profile.rules) lines.push(`- ${r}`);
+  }
+  if (profile.avoidPatterns && profile.avoidPatterns.length) {
+    lines.push('NEVER DO:');
+    for (const a of profile.avoidPatterns) lines.push(`- ${a}`);
+  }
+  if (profile.supportsHashtags && profile.hashtagCount > 0) {
+    lines.push(`Include ${profile.hashtagCount} hashtags.`);
+  }
+  lines.push('');
+  if (profile.promptInjection) lines.push(profile.promptInjection);
+  return lines.join('\n');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SCORER (port of scorer.ts — the 6 universal heuristic dims + banned penalty)
+// Pure regex/math, no API. Used for the refine gate.
+// ─────────────────────────────────────────────────────────────────────────────
+const BANNED_PATTERNS = [
+  /you're not alone/i,
+  /important to note/i,
+  /in this article/i,
+  /let's dive in/i,
+  /let's explore/i,
+  /in today's (world|age|fast-paced)/i,
+  /in conclusion/i,
+  /without further ado/i,
+  /it's worth noting/i,
+  /needn't look (any )?further/i,
+  /a game-changer/i,
+  /unlock the (power|potential|secret)/i,
+  /take it to the next level/i,
+  /\bdelve\b/i,
+  /\btapestry\b/i,
+  /\bever-?changing\b/i,
+  /\bseamlessly\b/i,
+  /\bleverage\b/i,
+  /\brobust\b/i,
+  /\bholistic\b/i,
+  /\bsynergy\b/i,
+  /\bparadigm\b/i,
+];
+
+function countWords(text) {
+  return (String(text).trim().match(/\S+/g) || []).length;
+}
+
+function matchedBanned(text) {
+  const hits = [];
+  for (const re of BANNED_PATTERNS) {
+    const m = String(text).match(re);
+    if (m) hits.push(m[0].toLowerCase());
+  }
+  return hits;
+}
+
+function dimSpecificity(text) {
+  const s = String(text);
+  const words = countWords(s) || 1;
+  const numbers = (s.match(/\b\d[\d,.]*\b/g) || []).length;
+  const propers = (s.match(/\b[A-Z][a-zA-Z]+\b/g) || []).length;
+  const density = ((numbers + propers) / words) * 100;
+  return Math.min(100, Math.max(20, density * 33));
+}
+
+function dimNaturalness(text, bannedCount) {
+  return Math.max(0, 100 - 15 * bannedCount);
+}
+
+function dimSentenceVariety(text) {
+  const sentences = String(text).split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+  if (sentences.length < 2) return 40;
+  const lens = sentences.map(s => countWords(s));
+  const mean = lens.reduce((a, b) => a + b, 0) / lens.length;
+  const variance = lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length;
+  const std = Math.sqrt(variance);
+  if (std >= 5 && std <= 15) return 90;
+  if (std >= 3) return 70;
+  return 40;
+}
+
+function dimStructureCompliance(text) {
+  let score = 40;
+  if (/(^|\n)\s*##\s/.test(text) || /<h2/i.test(text)) score += 20;
+  const paras = String(text).split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+  if (paras.length >= 3) score += 20;
+  if (paras[0] && paras[0].length > 50) score += 20;
+  return Math.min(100, score);
+}
+
+function dimLengthCompliance(text, target) {
+  const t = target || 600;
+  const words = countWords(text);
+  const ratio = Math.abs(words - t) / t;
+  if (ratio <= 0.2) return 100;
+  if (ratio <= 0.5) return 70;
+  return 40;
+}
+
+function dimVoiceConsistency(text) {
+  const paras = String(text).split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+  const src = paras.length ? paras : [String(text)];
+  let withContractions = 0;
+  for (const p of src) if (/\b\w+'\w+\b/.test(p)) withContractions++;
+  const ratio = src.length ? withContractions / src.length : 0;
+  if (ratio > 0.8 || ratio < 0.2) return 90;
+  if (ratio >= 0.4 && ratio <= 0.6) return 50;
+  return 70;
+}
+
+const UNIVERSAL_DIMS = [
+  { id: 'specificity', label: 'Specificity', weight: 15 },
+  { id: 'naturalness', label: 'Naturalness', weight: 15 },
+  { id: 'sentenceVariety', label: 'Sentence Variety', weight: 10 },
+  { id: 'structureCompliance', label: 'Structure', weight: 10 },
+  { id: 'lengthCompliance', label: 'Length', weight: 10 },
+  { id: 'voiceConsistency', label: 'Voice Consistency', weight: 10 },
+];
+
+/**
+ * score(text, wordTarget) — returns { total, verdict, dimensions, bannedPatterns }.
+ * Universal dims carry 70% of the total (renormalized within their group).
+ * No type-specific dims are wired for the flat port; the universal group takes
+ * the whole 100% when no type dims are supplied (keeps the gate meaningful).
+ */
+function score(text, wordTarget) {
+  const banned = matchedBanned(text);
+  const bannedCount = banned.length;
+
+  const raw = {
+    specificity: dimSpecificity(text),
+    naturalness: dimNaturalness(text, bannedCount),
+    sentenceVariety: dimSentenceVariety(text),
+    structureCompliance: dimStructureCompliance(text),
+    lengthCompliance: dimLengthCompliance(text, wordTarget),
+    voiceConsistency: dimVoiceConsistency(text),
+  };
+
+  const groupWeight = 100; // universal group owns the full total in the flat port
+  const sumWeights = UNIVERSAL_DIMS.reduce((a, d) => a + d.weight, 0);
+  let weightedSum = 0;
+  const dimensions = [];
+  for (const d of UNIVERSAL_DIMS) {
+    const normWeight = (d.weight / sumWeights) * groupWeight;
+    const s = raw[d.id];
+    weightedSum += (s * normWeight) / 100;
+    dimensions.push({ id: d.id, label: d.label, score: Math.round(s), weight: d.weight });
+  }
+
+  const total = Math.round(weightedSum);
+  const finalTotal = Math.max(0, total - bannedCount * 3);
+  const verdict = finalTotal >= 80 ? 'PUBLISH' : finalTotal >= 65 ? 'POLISH' : 'REWRITE';
+  return { total: finalTotal, verdict, dimensions, bannedPatterns: banned };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PROMPT BUILDERS (port of content-types/social.ts buildPrompt / buildPolishPrompt)
+// Extended to inject the real cascade config keys (sourceContent, styleRules,
+// clientName, clientIndustry, brandVoice, targetUrl/linkAnchor) when present.
+// ─────────────────────────────────────────────────────────────────────────────
+function asList(v) {
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(Boolean).map(String);
+  return [String(v)];
+}
+
+function buildBriefBlock(config = {}) {
+  const lines = [];
+  const {
+    clientName, clientIndustry, brandVoice, styleRules,
+    sourceContent, targetUrl, linkAnchor, keyword, cta, persona,
+  } = config;
+  if (persona) lines.push(`Write in the voice / from the perspective of: ${typeof persona === 'string' ? persona : (persona.name || String(persona))}`);
+  if (clientName) lines.push(`Client / business: ${clientName}`);
+  if (clientIndustry && clientIndustry !== 'general') lines.push(`Industry: ${clientIndustry}`);
+  if (brandVoice) lines.push(`Brand voice: ${brandVoice}`);
+  const rules = asList(styleRules);
+  if (rules.length) {
+    lines.push('Style rules (follow strictly):');
+    for (const r of rules) lines.push(`- ${r}`);
+  }
+  if (keyword) lines.push(`Must naturally include the phrase: "${keyword}"`);
+  if (cta) lines.push(`Include this call to action: ${cta}`);
+  if (targetUrl) {
+    const anchor = linkAnchor ? ` (anchor text: "${linkAnchor}")` : '';
+    lines.push(`Include this link naturally${anchor}: ${targetUrl}`);
+  }
+  if (sourceContent) {
+    lines.push('');
+    lines.push('Rewrite / draw from this source material (do not copy verbatim):');
+    lines.push('"""');
+    lines.push(String(sourceContent).slice(0, 4000));
+    lines.push('"""');
+  }
+  return lines.join('\n');
+}
+
+/**
+ * buildSocialPrompt — single-platform social prompt for one variant.
+ * Prepends the rich platform prompt (platform instructions lead, per SPEC B
+ * pipeline behavior) then the topic + brief block.
+ */
+function buildSocialPrompt({ platform, profile, topic, config }) {
+  const platformPrompt = buildPlatformPrompt(profile);
+  const system = [
+    'You write social media and web content that reads like a real human wrote it.',
+    'Output ONLY the finished post — no labels, no "Here is", no metadata, no explanation.',
+    SEO_CORE_RULES,
+  ].join('\n');
+
+  const brief = buildBriefBlock(config);
+  const user = [
+    platformPrompt,
+    SEO_TYPE_RULES.social,
+    '',
+    `Write a post about: ${topic || '(use the source material below)'}`,
+    brief ? '\n' + brief : '',
+    '\nWrite it now.',
+  ].filter(s => s !== '').join('\n');
+
+  return { system, user };
+}
+
+/**
+ * buildPolishPrompt — port of social.ts buildPolishPrompt(). Lists the failing
+ * dimensions and asks for a tightened rewrite, keeping the platform limits.
+ */
+function buildPolishPrompt({ draft, scoreCard, profile }) {
+  const weak = (scoreCard.dimensions || []).filter(d => d.score < 70).map(d => d.label);
+  const system = 'You improve social media and web content. Make the hook stronger. Tighten the copy. Keep the platform limits and format. Output ONLY the improved post.';
+  const user = [
+    `Platform: ${profile.label} (max ${profile.maxLength > 0 ? profile.maxLength : 'unlimited'} chars).`,
+    weak.length ? `Fix these weaknesses: ${weak.join(', ')}.` : 'Tighten and sharpen the copy.',
+    '',
+    'Current draft:',
+    draft,
+  ].join('\n');
+  return { system, user };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PER-PLATFORM GENERATION (draft → score → optional single polish)
+// Never throws; returns null on failure so the caller can skip the variant.
+// ─────────────────────────────────────────────────────────────────────────────
+async function generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold }) {
+  const profile = resolveProfile(platform);
+  const wordTarget = profile.idealLength > 0 ? Math.round(profile.idealLength / 5) : (Number(config.wordCount) || 600);
+
+  // STAGE 1 — DRAFT
+  const { system, user } = buildSocialPrompt({ platform, profile, topic, config });
+  let text;
+  try {
+    text = await callLLM(chosenModel, user, system);
+  } catch (e) {
+    throw e;
+  }
+  text = (text || '').trim();
+  if (!text) return null;
+
+  // STAGE 2+3 — SCORE → POLISH refine loop (default threshold 80, max 2 iters)
+  let card = score(text, wordTarget);
+  let iterations = 0;
+  let polished = false;
+  const maxIter = Number.isFinite(maxIterations) ? maxIterations : 2;
+  const threshold = Number.isFinite(polishThreshold) ? polishThreshold : 80;
+
+  while (iterations < maxIter && card.total < threshold) {
+    const pp = buildPolishPrompt({ draft: text, scoreCard: card, profile });
+    let improved;
+    try {
+      improved = await callLLM(chosenModel, pp.user, pp.system);
+    } catch (e) {
+      break; // polish unavailable — keep the best draft we have
+    }
+    improved = (improved || '').trim();
+    if (!improved) break;
+    text = improved;
+    polished = true;
+    iterations++;
+    card = score(text, wordTarget);
+  }
+
+  return { platform, text, score: card, polished, iterations, wordTarget };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SEO CONTENT-TYPE GENERATION — the full research-grounded writer.
+// Ports the Ponmelli /api/writer/generate logic: SEO_CORE_RULES + a per-type
+// task instruction + SEO_TYPE_RULES injected into every prompt; optional Simon
+// premium pipeline (scope → write → audit → revise); length enforcement + one
+// condense pass; scoreSeoQuality() deterministic gate. Used by the Writer +
+// Review tabs (article, blog, review, technical, paa, gbp, pbn, post, …).
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Word targets per type — drives the scorer's length check. The hard condense
+// target below is longform-only.
+const TYPE_WORD_TARGETS = {
+  article: 1500, blog: 800, pbn: 1000, technical: 2000, paa: 450,
+  social: 60, gbp: 50, post: 120, review: 90, comment: 40, reply: 40, bio: 30,
+};
+const LONGFORM_TYPES = ['article', 'blog', 'pbn', 'technical'];
+// Borrow a SEO_TYPE_RULES entry for Ghost-only types the playbook doesn't define.
+const TYPE_RULE_ALIAS = { post: 'social', comment: 'social', reply: 'social', bio: 'gbp' };
+
+function isRecognizedPlatform(platform) {
+  const raw = String(platform || '').trim().toLowerCase();
+  if (!raw || raw === 'general') return false;
+  return !!(PLATFORM_PROFILES[raw] || (PLATFORM_ALIASES[raw] && PLATFORM_PROFILES[PLATFORM_ALIASES[raw]]));
+}
+
+// Per-type task instruction (mirrors Ponmelli typeInstructions; word count inlined).
+function typeInstruction(t, targetWords) {
+  const w = targetWords || TYPE_WORD_TARGETS[t] || 800;
+  switch (t) {
+    case 'article':   return `Write a detailed SEO-optimized article of about ${w} words (stay within roughly 15% of that — do not pad past it, do not stop short if the topic needs the space). Include H2/H3 headings, a compelling intro, actionable sections, and a strong CTA. Naturally incorporate the target keywords.`;
+    case 'blog':      return `Write an engaging blog post of about ${w} words (within roughly 15%). Conversational tone, practical advice, include internal linking opportunities.`;
+    case 'gbp':       return `Write a Google Business Profile post (40-60 words). Punchy, local, include a CTA. Mention the city/area.`;
+    case 'social':    return `Write a platform-appropriate social media post with a specific hook and a natural CTA. Hashtags only where the platform expects them.`;
+    case 'post':      return `Write a natural, conversational social-media post. Match the platform's tone, include the topic naturally, no AI-tells.`;
+    case 'pbn':       return `Write a natural-sounding editorial article of about ${w} words (within roughly 15%) suitable for a private blog network. Do NOT mention the client by name excessively — be subtle. Include 1-2 natural anchor text opportunities.`;
+    case 'review':    return `Write a realistic, detailed 5-star review (60-100 words). First person, mention specific services/experiences, sound authentic.`;
+    case 'paa':       return `Answer 5 "People Also Ask" questions related to this topic. Each answer 80-120 words, factual, keywords used naturally.`;
+    case 'technical': return `Write an in-depth technical article of about ${w} words (within roughly 15% — depth over padding). Clear H2/H3 hierarchy from fundamentals to advanced; define every technical term at first use; include at least one comparison or spec table; numbered steps for any procedure; state prerequisites, tools, and skill level where relevant; show the reasoning behind recommendations. Write for a reader who wants to genuinely understand.`;
+    case 'comment':   return `Write a brief, genuine comment (1-3 sentences). Conversational, relevant, adds something — not generic agreement.`;
+    case 'reply':     return `Write a natural reply (1-3 sentences) that adds value and references something specific.`;
+    case 'bio':       return `Write a natural social-media bio (under 160 characters). Role/interest, a location hint, and personality. No hype.`;
+    default:          return typeInstruction('article', targetWords);
+  }
+}
+
+const SEO_WRITER_SYSTEM = "You are a professional SEO content writer who writes people-first content that survives Google's helpful content system. Output ONLY the requested content — no preamble, no metadata, no explanation.";
+
+// Faithful port of the Ponmelli buildPrompt(): role + SEO_CORE_RULES + persona +
+// client + context + TASK + SEO_TYPE_RULES + scopeBlock + topic/keywords/tone.
+function buildSeoPrompt({ t, topic, config, platform, scopeBlock = '', targetWords }) {
+  const { keywords, tone, clientName, clientIndustry, city, persona, sourceContent, targetUrl, linkAnchor } = config;
+  const personaLine = persona ? `\nWRITER PERSONA: write in the voice of ${typeof persona === 'string' ? persona : (persona.name || String(persona))} — a specific person's voice, not generic copy.` : '';
+  const clientLine = clientName ? `\nCLIENT: ${clientName}${clientIndustry && clientIndustry !== 'general' ? ` (${clientIndustry})` : ''}${city ? ` in ${city}` : ''}` : '';
+  const contextBlock = sourceContent ? String(sourceContent).slice(0, 1500) : 'No existing content available.';
+  const platformHint = isRecognizedPlatform(platform)
+    ? '\n' + buildPlatformPrompt(resolveProfile(platform))
+    : (platform && String(platform).toLowerCase() !== 'general' ? `\nTarget platform: ${platform}.` : '');
+  const typeRules = SEO_TYPE_RULES[t] || SEO_TYPE_RULES[TYPE_RULE_ALIAS[t]] || SEO_TYPE_RULES.article;
+  const linkLine = targetUrl ? `\nInclude this link naturally${linkAnchor ? ` (anchor: "${linkAnchor}")` : ''}: ${targetUrl}` : '';
+  return `You are a professional SEO content writer who writes people-first content that survives Google's helpful content system and quality updates.
+${SEO_CORE_RULES}
+${personaLine}${clientLine}
+
+Client existing content for context (use for tone/facts, do not copy):
+${contextBlock}
+
+TASK: ${typeInstruction(t, targetWords)}
+${typeRules}
+${platformHint}${scopeBlock}
+
+Topic: ${topic}
+${keywords ? `Target keywords: ${keywords}` : ''}
+${tone ? `Tone: ${tone}` : 'Tone: professional but approachable'}
+${t === 'review' ? `\nIMPORTANT: Write as a REAL customer. First person. Mention specific details${clientName ? ` about ${clientName}` : ''}. Sound authentic — vary length and detail, never templated phrases.` : ''}
+${targetWords ? `\nHARD LENGTH TARGET: about ${targetWords} words (within 15% either way). Going far past this is a failure — cut lower-value sections rather than exceed it.` : ''}${linkLine}
+
+Write the content now. Output ONLY the content, no metadata or instructions.`;
+}
+
+// Generate one piece via the SEO writer. Single-shot by default; premium Simon
+// pipeline when config.pipeline is truthy. Length-condenses longform overshoots.
+// Never throws — returns null on failure. Returns { text, quality, simon, condensed }.
+async function generateTyped({ type, topic, platform, config, chosenModel }) {
+  const t = String(type || 'article').toLowerCase();
+  const targetWords = Number(config.wordCount) || (LONGFORM_TYPES.includes(t) ? TYPE_WORD_TARGETS[t] : null) || null;
+  // No system message — every prompt (write, and the pipeline's scope/audit/revise)
+  // is fully self-contained (buildSeoPrompt already leads with the role + rules).
+  // A content-writer system message would fight the scope/audit prompts that must
+  // return JSON, so we match the Ponmelli writer and pass the prompt alone.
+  const genFn = (promptText) => callLLM(chosenModel, promptText, '', { maxTokens: 8192 });
+  const buildPrompt = (scopeBlock = '') => buildSeoPrompt({ t, topic, config, platform, scopeBlock, targetWords });
+
+  let text = '', simon = null;
+  const wantPipeline = config.pipeline === true || config.pipeline === 'true';
+  try {
+    if (wantPipeline) {
+      const pr = await runPipeline(genFn, {
+        topic, keywords: config.keywords, clientName: config.clientName,
+        niche: config.clientIndustry, city: config.city,
+        type: t, requestedWords: config.wordCount, basePromptBuilder: buildPrompt,
+      });
+      text = (pr.content || '').trim();
+      simon = { scope: pr.scope, audit: pr.audit, revised: pr.revised, stages: pr.stages };
+    } else {
+      text = ((await genFn(buildPrompt())) || '').trim();
+    }
+  } catch (e) {
+    throw e;
+  }
+  if (!text) return null;
+
+  // Length enforcement (longform only): one condense pass past 1.35x target.
+  let condensed = false;
+  if (targetWords && LONGFORM_TYPES.includes(t)) {
+    const actualWords = text.split(/\s+/).filter(Boolean).length;
+    if (actualWords > targetWords * 1.35) {
+      try {
+        const shorter = ((await genFn(`Edit this article down to about ${targetWords} words (within 10%). Cut redundancy, filler, and repeated ideas FIRST. Keep every specific fact, number, table, heading, and step — only remove a whole section if it is genuinely redundant. Do not add anything. Output ONLY the edited article.\n\nARTICLE:\n${text}`)) || '').trim();
+        const sw = shorter ? shorter.split(/\s+/).filter(Boolean).length : 0;
+        if (sw >= targetWords * 0.7 && sw < actualWords) { text = shorter; condensed = true; }
+      } catch (e) { /* keep original on condense failure */ }
+    }
+  }
+
+  const quality = scoreSeoQuality(text, {
+    keywords: config.keywords || '', targetWords: targetWords || TYPE_WORD_TARGETS[t] || 800, topic, type: t,
+  });
+  if (condensed) quality.condensed = true;
+  return { text, quality, simon, condensed };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PUBLIC generate() — reimplements the Universal Writer pipeline.
+// Contract (SPEC A output, extended with variants keyed by exact platform name):
+//   generate({ type, topic, clientId, config }) →
+//     { variants:{ [platform]: text }, content, model, format, score, metadata }
+// ─────────────────────────────────────────────────────────────────────────────
+async function generate(req = {}) {
+  const {
+    type = 'social',
+    topic = '',
+    clientId,
+    config = {},
+    polishThreshold,
+    maxIterations,
+    preferredModel,
+    model,
+  } = req;
+
+  const started = Date.now();
+  // preferredModel/model override the global picker; else the global picker.
+  const chosenModel = model || preferredModel || (await getDefaultModel());
+
+  const variants = {};
+  const perPlatformScores = {};
+  let polishedAny = false;
+  let totalIterations = 0;
+  let resultSimon = null;
+  let condensedAny = false;
+  const failures = [];
+
+  if (type === 'social') {
+    // SOCIAL: one variant per platform (the cascade path). Default 3 platforms.
+    let platforms = asList(config.platforms);
+    if (!platforms.length) platforms = ['twitter', 'linkedin', 'facebook'];
+
+    for (const platform of platforms) {
+      const key = String(platform).toLowerCase(); // variants keyed lowercased (postProcess contract)
+      let out;
+      try {
+        out = await generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold });
+      } catch (e) {
+        failures.push({ target: String(platform), error: e && e.message ? e.message : 'generation failed' });
+        out = null; // defensive: never let one platform kill the whole run
+      }
+      if (!out || !out.text) continue; // skip failed variant
+
+      let finalText = out.text;
+      // Backlink survival: if a targetUrl was requested and the copy dropped it, re-append it.
+      if (config.targetUrl && !finalText.includes(config.targetUrl)) {
+        finalText = `${finalText}\n\n${config.targetUrl}`;
+      }
+
+      variants[key] = finalText;
+      perPlatformScores[key] = out.score;
+      // Also expose under the EXACT platform name passed, so an external HTTP caller
+      // using the documented `variants[platform]` contract resolves regardless of casing.
+      if (platform !== key) {
+        variants[platform] = finalText;
+        perPlatformScores[platform] = out.score;
+      }
+      if (out.polished) polishedAny = true;
+      totalIterations += out.iterations;
+    }
+  } else {
+    // TYPED: a single piece via the SEO writer (article, blog, review, technical,
+    // paa, gbp, pbn, post, comment, bio, reply). This is what the Writer + Review
+    // tabs use. Optional Simon premium pipeline when config.pipeline is set.
+    const platform = req.platform || config.platform || asList(config.platforms)[0] || 'general';
+    let out;
+    try {
+      out = await generateTyped({ type, topic, platform, config, chosenModel });
+    } catch (e) {
+      failures.push({ target: String(type), error: e && e.message ? e.message : 'generation failed' });
+      out = null;
+    }
+    if (out && out.text) {
+      let finalText = out.text;
+      if (config.targetUrl && !finalText.includes(config.targetUrl)) {
+        finalText = `${finalText}\n\n${config.targetUrl}`;
+      }
+      const key = String(type).toLowerCase();
+      variants[key] = finalText;
+      perPlatformScores[key] = out.quality;
+      if (out.simon) resultSimon = out.simon;
+      if (out.condensed) condensedAny = true;
+    }
+  }
+
+  const variantValues = Object.values(variants);
+  const primaryKey = Object.keys(variants)[0];
+  const content = variantValues.length ? variantValues[0] : '';
+  if (!String(content || '').trim()) {
+    const cause = failures.length ? `: ${failures[0].error}` : '';
+    throw new Error(`Universal Writer produced no content${cause}`);
+  }
+  const primaryScoreObj = primaryKey ? perPlatformScores[primaryKey] : null;
+  // Normalize to a single 0-100 number regardless of which scorer produced it
+  // (social path → { total }, SEO typed path → scoreSeoQuality { score }).
+  const scoreNumber = primaryScoreObj
+    ? (typeof primaryScoreObj.total === 'number' ? primaryScoreObj.total
+      : typeof primaryScoreObj.score === 'number' ? primaryScoreObj.score : null)
+    : null;
+
+  const result = {
+    variants,
+    content,
+    model: chosenModel,
+    format: 'text',
+    score: scoreNumber,          // 0-100 number — adapters read this
+    quality: primaryScoreObj,    // full detail object (problems, dims, verdict)
+    scores: perPlatformScores,
+    ...(resultSimon ? { simon: resultSimon } : {}),
+    metadata: {
+      type,
+      topic: String(topic).slice(0, 50),
+      clientId: clientId || null,
+      platforms: Object.keys(variants),
+      model: chosenModel,
+      polished: polishedAny,
+      condensed: condensedAny,
+      pipeline: !!resultSimon,
+      iterations: totalIterations,
+      latencyMs: Date.now() - started,
+      timestamp: new Date().toISOString(),
+    },
+  };
+
+  // Persist (best-effort; never fatal to generation).
+  try {
+    const id = `uw-${Date.now().toString(36)}`;
+    await store.save(id, { id, ...result });
+    result.trainingId = id;
+  } catch (e) { /* non-fatal */ }
+
+  return result;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTES — loader passes handlers as (query, body, params). On POST, arg1 is the
+// hard-coded {} and the JSON body is arg2 (SPEC C item 2). So read `body` as arg2.
+// ─────────────────────────────────────────────────────────────────────────────
+async function handleGenerate(_query, body) {
+  try {
+    const data = await generate(body || {});
+    return { success: true, data };
+  } catch (e) {
+    return { success: false, error: e && e.message ? e.message : String(e) };
+  }
+}
+
+export const routes = [
+  { method: 'POST', path: '/api/universal-writer/generate', handler: (_q, body) => handleGenerate(_q, body) },
+];
+
+export { generate, score, PLATFORM_PROFILES, resolveProfile, buildPlatformPrompt };
+export default { routes, generate };

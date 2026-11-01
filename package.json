@@ -1,0 +1,16 @@
+{
+  "name": "seo-universal-writer",
+  "version": "1.0.0",
+  "description": "Standalone SEO Universal Writer cloned from the Ghost Engine plugin, with the July 2026 SEO writing playbook built in.",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": { "seo-writer": "cli.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "write": "node cli.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
