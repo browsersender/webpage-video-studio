@@ -168,6 +168,81 @@ const PLATFORM_PROFILES = {
     avoidPatterns: ['exceeding 280 characters', 'long sentences'],
     promptInjection: 'Write for Twitter/X. Under 280 characters total, punchy, one point, 2-3 hashtags.',
   },
+  // SEO link-building platforms, ported from platform-profiles.ts (standalone SEO edition).
+  gbp: {
+    id: 'gbp', label: 'Google Business Profile', category: 'gbp',
+    maxLength: 1500, idealLength: 750, format: 'plaintext',
+    tone: 'professional and local', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Three post types: Update, Offer, Event.',
+      'Max 1500 chars but 750 is ideal (shows without "Read more").',
+      'No links in the first line (Google sometimes hides them).',
+      'Include service keywords naturally and a city or neighborhood reference.',
+      'For Offers: include CTA button text.',
+      'Never mention competitor names. Never edit business info through posts.',
+    ],
+    avoidPatterns: ['links in the first sentence', 'competitor mentions', 'business info edits'],
+    promptInjection: 'Write for Google Business Profile. 300-750 chars. Professional local voice. Mention the service keyword and the city or neighborhood naturally. No links in the first line. Include a soft CTA.',
+  },
+  google_doc: {
+    id: 'google_doc', label: 'Google Doc', category: 'google',
+    maxLength: 0, idealLength: 3000, format: 'markdown',
+    tone: 'informative and detailed', formality: 'formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Write as a document: proper headings, sections, formatting.',
+      'Include NAP prominently.',
+      'Include links to the Google Site, Sheet and Slides.',
+      'Keyword-rich but reads like a real business document (company profile or service guide).',
+    ],
+    avoidPatterns: [],
+    promptInjection: 'Write for a Google Doc. Formal document style: heading, sections, proper paragraphs, like a company profile or service guide. Include NAP. Link to other Drive properties. 500-1000 words.',
+  },
+  quora: {
+    id: 'quora', label: 'Quora', category: 'qa',
+    maxLength: 0, idealLength: 2000, format: 'markdown',
+    tone: 'expert and helpful', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Answer the question directly in the first sentence.',
+      'Establish credibility: "As a [role] with [X] years experience..."',
+      'Provide genuine value, not a pitch. Quora downranks salesy answers aggressively.',
+      'One link maximum, placed naturally mid-answer.',
+      'Bold key points; use lists for steps.',
+    ],
+    avoidPatterns: ['"Visit our website at..."', 'a link in the first paragraph', 'generic answers'],
+    promptInjection: 'Write for Quora. Answer the question directly first, then establish expertise. 200-500 words of genuinely helpful content. ONE link placed naturally in the middle, never at the start. Bold key takeaways. No sales pitch.',
+  },
+  pinterest: {
+    id: 'pinterest', label: 'Pinterest', category: 'social',
+    maxLength: 500, idealLength: 300, format: 'plaintext',
+    tone: 'helpful and inspirational', formality: 'semi-formal',
+    supportsHashtags: true, hashtagCount: 5, supportsEmoji: false,
+    rules: [
+      'Pin title is critical: keyword-rich, 60-100 chars.',
+      'Description: 200-500 chars with keywords naturally placed.',
+      'Must include the destination link (it is the traffic source).',
+      'Describe what the reader will learn or get by clicking.',
+    ],
+    avoidPatterns: ['generic descriptions', 'a missing destination link'],
+    promptInjection: 'Write for Pinterest. Pin title (60-100 chars, keyword-rich), then a description (200-400 chars) saying what they will learn, with the keyword. 3-5 hashtags. Always include the destination URL.',
+  },
+  pbn: {
+    id: 'pbn', label: 'PBN Domain', category: 'pbn',
+    maxLength: 0, idealLength: 2500, format: 'html',
+    tone: 'informative and natural', formality: 'semi-formal',
+    supportsHashtags: false, hashtagCount: 0, supportsEmoji: false,
+    rules: [
+      'Must pass as a legitimate blog post on an independent site.',
+      'Natural topic, not obviously written to place a backlink.',
+      'Money link with the given anchor text goes in a middle paragraph (not first or last). Max 2 money links.',
+      'Include 1-2 outbound links to real authority sources (Wikipedia, .gov, .edu).',
+      'Varied sentence structure; no AI patterns.',
+    ],
+    avoidPatterns: ['"In this article we will discuss"', 'a link in the first paragraph', 'a link in the last paragraph', 'obvious keyword stuffing'],
+    promptInjection: 'Write for a PBN blog. Must pass as a legitimate independent post related to the target keyword but NOT obviously a link-building article. Place the money link (anchor text + URL) naturally in the 2nd or 3rd paragraph. Include 1 authority outbound link. 400-800 words.',
+  },
 };
 
 // social vocabulary aliases → canonical profile keys
@@ -177,8 +252,10 @@ const PLATFORM_ALIASES = {
   googlesites: 'google_sites',
   'wordpress-com': 'wordpress',
   x: 'twitter',
-  gmb: 'facebook',   // gmb has no rich entry here; nearest local-business social tone
-  gbp: 'facebook',
+  gmb: 'gbp',
+  'google-business-profile': 'gbp',
+  'google-doc': 'google_doc',
+  gdoc: 'google_doc',
 };
 
 const DEFAULT_PROFILE_KEY = 'twitter';
@@ -538,7 +615,7 @@ const SEO_WRITER_SYSTEM = "You are a professional SEO content writer who writes 
 // Faithful port of the Ponmelli buildPrompt(): role + SEO_CORE_RULES + persona +
 // client + context + TASK + SEO_TYPE_RULES + scopeBlock + topic/keywords/tone.
 function buildSeoPrompt({ t, topic, config, platform, scopeBlock = '', targetWords }) {
-  const { keywords, tone, clientName, clientIndustry, city, persona, sourceContent, targetUrl, linkAnchor } = config;
+  const { keywords, tone, clientName, clientIndustry, city, persona, sourceContent, targetUrl, linkAnchor, brandVoice, cta, styleRules } = config;
   const personaLine = persona ? `\nWRITER PERSONA: write in the voice of ${typeof persona === 'string' ? persona : (persona.name || String(persona))} — a specific person's voice, not generic copy.` : '';
   const clientLine = clientName ? `\nCLIENT: ${clientName}${clientIndustry && clientIndustry !== 'general' ? ` (${clientIndustry})` : ''}${city ? ` in ${city}` : ''}` : '';
   const contextBlock = sourceContent ? String(sourceContent).slice(0, 1500) : 'No existing content available.';
@@ -547,6 +624,12 @@ function buildSeoPrompt({ t, topic, config, platform, scopeBlock = '', targetWor
     : (platform && String(platform).toLowerCase() !== 'general' ? `\nTarget platform: ${platform}.` : '');
   const typeRules = SEO_TYPE_RULES[t] || SEO_TYPE_RULES[TYPE_RULE_ALIAS[t]] || SEO_TYPE_RULES.article;
   const linkLine = targetUrl ? `\nInclude this link naturally${linkAnchor ? ` (anchor: "${linkAnchor}")` : ''}: ${targetUrl}` : '';
+  const styleList = asList(styleRules);
+  const voiceLines = [
+    brandVoice ? `Brand voice: ${brandVoice}` : '',
+    styleList.length ? `Style rules (follow strictly):\n${styleList.map(r => `- ${r}`).join('\n')}` : '',
+    cta ? `Include this call to action: ${cta}` : '',
+  ].filter(Boolean).join('\n');
   return `You are a professional SEO content writer who writes people-first content that survives Google's helpful content system and quality updates.
 ${SEO_CORE_RULES}
 ${personaLine}${clientLine}
@@ -561,6 +644,7 @@ ${platformHint}${scopeBlock}
 Topic: ${topic}
 ${keywords ? `Target keywords: ${keywords}` : ''}
 ${tone ? `Tone: ${tone}` : 'Tone: professional but approachable'}
+${voiceLines}
 ${t === 'review' ? `\nIMPORTANT: Write as a REAL customer. First person. Mention specific details${clientName ? ` about ${clientName}` : ''}. Sound authentic — vary length and detail, never templated phrases.` : ''}
 ${targetWords ? `\nHARD LENGTH TARGET: about ${targetWords} words (within 15% either way). Going far past this is a failure — cut lower-value sections rather than exceed it.` : ''}${linkLine}
 
