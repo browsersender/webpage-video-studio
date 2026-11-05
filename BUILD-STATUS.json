@@ -1,6 +1,6 @@
 {
   "project": "Webpage Video Studio",
-  "updatedAt": "2026-11-05T05:39:00.484227+00:00",
+  "updatedAt": "2026-11-05T05:39:27.723483+00:00",
   "owner": "This chat",
   "machine": "FIRSTPLACEBRIAN",
   "ownerPath": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\webpage-video-studio",
@@ -139,10 +139,13 @@
   },
   "publication": {
     "github": {
+      "checkedAt": "2026-11-05T05:39:27.723483+00:00",
       "url": "https://github.com/browsersender/webpage-video-studio",
-      "visibility": "private",
-      "state": "source-prepared-for-publication",
-      "remoteReadback": "Recorded in the owner roadmap tracker after push"
+      "private": true,
+      "branch": "main",
+      "sourceCommit": "2169dac6a2e1a18462b0212b1bf79146dd843a05",
+      "remoteCommit": "2169dac6a2e1a18462b0212b1bf79146dd843a05",
+      "status": "published-source-readback-verified"
     },
     "liveSites": "not changed",
     "youtube": "not uploaded"
