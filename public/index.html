@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Turn a webpage into a reviewed, branded video package.">
+  <title>Webpage Video Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Studio navigation">
+      <a class="wordmark" href="#brands" data-route-link="brands" aria-label="Webpage Video Studio home">
+        <span class="wordmark-mark" aria-hidden="true">WV</span>
+        <span><strong>Webpage</strong><small>Video Studio</small></span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Main workflow">
+        <button class="nav-item" type="button" data-screen-target="brands">
+          <span class="nav-step" aria-hidden="true">1</span>
+          <span><strong>Brands</strong><small>Look &amp; destinations</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="pages">
+          <span class="nav-step" aria-hidden="true">2</span>
+          <span><strong>Pages</strong><small>Bring in content</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="studio">
+          <span class="nav-step" aria-hidden="true">3</span>
+          <span><strong>Studio</strong><small>Script &amp; scenes</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="queue">
+          <span class="nav-step" aria-hidden="true">4</span>
+          <span><strong>Queue</strong><small>Run &amp; recover</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="delivery">
+          <span class="nav-step" aria-hidden="true">5</span>
+          <span><strong>Delivery</strong><small>Preview &amp; publish</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="settings">
+          <span class="nav-step" aria-hidden="true">6</span>
+          <span><strong>Settings</strong><small>Readiness &amp; limits</small></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status" id="sidebar-status">
+        <span class="status-dot" data-connection-dot aria-hidden="true"></span>
+        <span><strong data-connection-label>Connecting</strong><small data-readiness-summary>Checking this computer…</small></span>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local production workspace</p>
+          <p class="topbar-title" data-current-screen>Brands</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-note" data-last-synced>Not synced yet</span>
+          <button class="button button-quiet button-small" type="button" data-action="refresh-state">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v6h-6"/></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <main id="workspace" class="workspace" tabindex="-1">
+        <div id="app-alert" class="app-alert" role="alert" hidden>
+          <div><strong data-alert-title>Something needs attention</strong><p data-alert-message></p></div>
+          <button class="icon-button" type="button" data-action="dismiss-alert" aria-label="Dismiss message">×</button>
+        </div>
+
+        <section class="screen" id="screen-brands" data-screen="brands" aria-labelledby="brands-title">
+          <div class="screen-heading">
+            <div>
+              <p class="eyebrow">Foundation</p>
+              <h1 id="brands-title" tabindex="-1">Set up each brand once.</h1>
+              <p class="lede">Keep its look, call to action, channel, and website together so every page uses the right identity.</p>
+            </div>
+            <button class="button button-primary" type="button" data-action="new-brand">Add a brand</button>
+          </div>
+
+          <div class="metric-strip" aria-label="Brand overview">
+            <div><span data-brand-count>0</span><small>Brands</small></div>
+            <div><span data-ready-brand-count>0</span><small>Ready for delivery</small></div>
+            <div><span data-page-count>0</span><small>Imported pages</small></div>
+          </div>
+
+          <div class="split-layout">
+            <section class="panel collection-panel" aria-labelledby="brand-list-title">
+              <div class="panel-heading">
+                <div><p class="kicker">Your library</p><h2 id="brand-list-title">Brands</h2></div>
+                <span class="count-pill" data-brand-list-count>0 total</span>
+              </div>
+              <div id="brand-list" class="card-list" aria-live="polite"></div>
+            </section>
+
+            <section class="panel form-panel" aria-labelledby="brand-form-title">
+              <div class="panel-heading">
+                <div><p class="kicker" data-brand-form-kicker>New profile</p><h2 id="brand-form-title">Brand details</h2></div>
+                <button class="text-button" type="button" data-action="reset-brand-form">Clear</button>
+              </div>
+              <form id="brand-form" novalidate>
+                <input type="hidden" name="id">
+                <input type="hidden" name="logoPath">
+                <div class="form-grid two-columns">
+                  <label class="field field-span-2">Brand name <span aria-hidden="true">*</span>
+                    <input name="name" autocomplete="organization" required maxlength="120" placeholder="A Roofing Company">
+                  </label>
+                  <label class="field">Website
+                    <input name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com">
+                  </label>
+                  <label class="field">Video length
+                    <span class="input-with-suffix"><input name="durationSeconds" type="number" min="10" max="300" step="1" value="60"><span>seconds</span></span>
+                  </label>
+                  <fieldset class="field color-fieldset field-span-2">
+                    <legend>Brand colors</legend>
+                    <label><span>Primary</span><span class="color-input"><input name="primary" type="color" value="#17313b"><input name="primaryText" value="#17313B" maxlength="7" aria-label="Primary color hex value"></span></label>
+                    <label><span>Accent</span><span class="color-input"><input name="accent" type="color" value="#0f766e"><input name="accentText" value="#0F766E" maxlength="7" aria-label="Accent color hex value"></span></label>
+                  </fieldset>
+                  <label class="field field-span-2">Call to action <span aria-hidden="true">*</span>
+                    <textarea name="cta" rows="3" required maxlength="400" placeholder="Call today for a free roof inspection."></textarea>
+                  </label>
+                  <label class="field field-span-2">Visual direction
+                    <textarea name="visualStyle" rows="3" maxlength="500" placeholder="Warm natural light, clear close-ups, trustworthy local team."></textarea>
+                  </label>
+                </div>
+
+                <fieldset class="form-section">
+                  <legend>Logo</legend>
+                  <div class="upload-row">
+                    <div class="logo-preview" data-logo-preview aria-label="No logo uploaded"><span aria-hidden="true">Logo</span></div>
+                    <div>
+                      <label class="button button-secondary file-button">Choose image
+                        <input id="brand-logo" name="logo" type="file" accept="image/png,image/jpeg">
+                      </label>
+                      <p class="field-help" data-logo-status>PNG or JPEG, up to 5 MiB. Uploads only when you choose Save.</p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                  <legend>Reference photos</legend>
+                  <label class="field">Choose photos<input name="referencePhotos" type="file" accept="image/png,image/jpeg" multiple></label>
+                  <p class="field-help" data-reference-status>No reference photos saved.</p>
+                  <p class="field-help">Up to five PNG/JPEG photos, 5 MiB each. New selections replace the saved reference set when you save. They guide generated imagery; your logo is added separately.</p>
+                  <label><input type="checkbox" name="clearReferences"> Remove saved reference photos from this brand</label>
+                </fieldset>
+                <fieldset class="form-section">
+                  <legend>Delivery destination</legend>
+                  <div class="form-grid two-columns">
+                    <label class="field">YouTube channel ID
+                      <input name="channelId" autocomplete="off" placeholder="Required before publishing">
+                    </label>
+                    <label class="field">Default visibility
+                      <select name="visibility">
+                        <option value="private">Private</option>
+                        <option value="unlisted">Unlisted</option>
+                        <option value="public">Public</option>
+                      </select>
+                    </label>
+                    <label class="field field-span-2">YouTube credential environment name
+                      <input name="youtubeCredentialEnv" autocomplete="off" spellcheck="false" placeholder="Example: ROOFING_YOUTUBE_CREDENTIAL">
+                      <span class="field-help">Store only the environment variable name here. The credential itself stays outside this app.</span>
+                    </label>
+                    <label class="field">Website type
+                      <select name="siteType">
+                        <option value="">Not connected</option>
+                        <option value="static">Static website</option>
+                        <option value="wildlife">Wildlife source copy</option>
+                        <option value="wordpress">WordPress / Oxygen</option>
+                        <option value="squarespace">Squarespace</option>
+                      </select>
+                    </label>
+                    <div aria-hidden="true"></div>
+                    <div class="form-grid two-columns field-span-2" data-site-fields="static" hidden>
+                      <label class="field">Owned source root
+                        <input name="siteSourceRoot" spellcheck="false" placeholder="Absolute path to the owned source copy">
+                      </label>
+                      <label class="field">Page file
+                        <input name="siteSourceFile" spellcheck="false" placeholder="Relative HTML file path">
+                      </label>
+                      <label class="field field-span-2">Expected source SHA-256
+                        <input name="siteExpectedSourceHash" spellcheck="false" placeholder="Required before applying a change">
+                      </label>
+                    </div>
+                    <div class="form-grid two-columns field-span-2" data-site-fields="wildlife" hidden>
+                      <label class="field">Owned source root
+                        <input name="wildlifeSourceRoot" spellcheck="false" placeholder="Absolute path to the owned source copy">
+                      </label>
+                      <label class="field">Canonical page path
+                        <input name="wildlifePagePath" spellcheck="false" placeholder="/services/example-page/">
+                      </label>
+                      <label class="field">Registry SHA-256
+                        <input name="wildlifeRegistrySha256" spellcheck="false" placeholder="Expected registry fingerprint">
+                      </label>
+                      <label class="field">Generator SHA-256
+                        <input name="wildlifeGeneratorSha256" spellcheck="false" placeholder="Expected generator fingerprint">
+                      </label>
+                    </div>
+                    <div class="form-grid two-columns field-span-2" data-site-fields="wordpress" hidden>
+                      <label class="field">Content owner
+                        <select name="wordpressContentOwner"><option value="wordpress">WordPress core</option><option value="oxygen">Oxygen builder (export only)</option></select>
+                      </label>
+                      <label class="field">Authorization scheme
+                        <select name="wordpressAuthScheme"><option value="Bearer">Bearer</option><option value="Basic">Basic</option></select>
+                      </label>
+                      <label class="field">Site base URL
+                        <input name="siteBaseUrl" type="url" inputmode="url" placeholder="https://example.com">
+                      </label>
+                      <label class="field">WordPress page ID
+                        <input name="sitePageId" inputmode="numeric" placeholder="123">
+                      </label>
+                      <label class="field">Matching page URL
+                        <input name="wordpressPageUrl" type="url" inputmode="url" placeholder="https://example.com/service/">
+                      </label>
+                      <label class="field">Expected content SHA-256
+                        <input name="wordpressExpectedSourceHash" spellcheck="false" placeholder="Required before applying a change">
+                      </label>
+                      <label class="field field-span-2"><span><input type="checkbox" name="wordpressCompanionQualified"> The Studio companion 1.0.0 is installed and authorized for this page</span><span class="field-help">Direct updates require the included WordPress companion. The app checks its response and refuses stale content. Oxygen pages use embed export.</span></label>
+                    </div>
+                    <div class="form-grid two-columns field-span-2" data-site-fields="squarespace" hidden>
+                      <label class="field">Site base URL
+                        <input name="squarespaceBaseUrl" type="url" inputmode="url" placeholder="https://example.com">
+                      </label>
+                      <label class="field">Matching page URL
+                        <input name="squarespacePageUrl" type="url" inputmode="url" placeholder="https://example.com/service/">
+                      </label>
+                      <p class="field-help field-span-2">Squarespace page content is export-only until an owner-qualified write route exists.</p>
+                    </div>
+                    <label class="field field-span-2">Website credential environment name
+                      <input name="siteCredentialEnv" autocomplete="off" spellcheck="false" placeholder="Example: ROOFING_SITE_CREDENTIAL">
+                    </label>
+                  </div>
+                  <p class="field-help">Saving these details never uploads or changes a website.</p>
+                </fieldset>
+
+                <div class="form-message" data-form-message="brand" role="alert" hidden></div>
+                <div class="form-actions">
+                  <button class="button button-primary" type="submit" data-submit-label>Save brand</button>
+                  <button class="button button-quiet" type="button" data-action="reset-brand-form">Cancel</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-pages" data-screen="pages" aria-labelledby="pages-title" hidden>
+          <div class="screen-heading">
+            <div>
+              <p class="eyebrow">Source intake</p>
+              <h1 id="pages-title" tabindex="-1">Bring in the page you want to explain.</h1>
+              <p class="lede">Use a public URL, paste page HTML, or bring in a Writer result. Importing never starts video work.</p>
+            </div>
+          </div>
+
+          <div class="split-layout pages-layout">
+            <section class="panel form-panel" aria-labelledby="import-title">
+              <div class="panel-heading"><div><p class="kicker">New source</p><h2 id="import-title">Import a page</h2></div></div>
+              <form id="page-form" novalidate>
+                <label class="field">Brand <span aria-hidden="true">*</span>
+                  <select name="brandId" required data-brand-options><option value="">Choose a brand</option></select>
+                </label>
+                <fieldset class="segmented-field">
+                  <legend>Source type</legend>
+                  <div class="segmented-control">
+                    <label><input type="radio" name="type" value="url" checked><span>Web address</span></label>
+                    <label><input type="radio" name="type" value="html"><span>Page HTML</span></label>
+                    <label><input type="radio" name="type" value="writer"><span>Writer JSON</span></label>
+                  </div>
+                </fieldset>
+                <div data-import-fields="url">
+                  <label class="field">Page URL <span aria-hidden="true">*</span>
+                    <input name="url" type="url" inputmode="url" placeholder="https://example.com/service-page">
+                  </label>
+                </div>
+                <div data-import-fields="html" hidden>
+                  <label class="field">Page title
+                    <input name="htmlTitle" maxlength="200" placeholder="Roof repair in Dallas">
+                  </label>
+                  <label class="field">HTML <span aria-hidden="true">*</span>
+                    <textarea name="html" rows="10" spellcheck="false" placeholder="Paste the page HTML here. It is treated as content, never run."></textarea>
+                  </label>
+                </div>
+                <div data-import-fields="writer" hidden>
+                  <label class="field">Page title
+                    <input name="writerTitle" maxlength="200" placeholder="Optional override">
+                  </label>
+                  <label class="field">Writer result <span aria-hidden="true">*</span>
+                    <textarea name="writer" rows="10" spellcheck="false" placeholder='Paste a complete JSON result, for example {"title":"…","content":"…"}'></textarea>
+                  </label>
+                </div>
+                <div class="form-message" data-form-message="page" role="alert" hidden></div>
+                <div class="form-actions">
+                  <button class="button button-primary" type="submit">Import page</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel collection-panel" aria-labelledby="page-library-title">
+              <div class="panel-heading panel-heading-wrap">
+                <div><p class="kicker">Source library</p><h2 id="page-library-title">Imported pages</h2></div>
+                <div class="search-field"><label for="page-search">Search pages</label><input id="page-search" type="search" placeholder="Title, URL, or brand" data-page-search></div>
+              </div>
+              <div class="bulk-bar" data-page-bulk-bar hidden>
+                <span><strong data-selected-page-count>0</strong> selected</span>
+                <label>Video style
+                  <select data-batch-mode>
+                    <option value="still-motion">Still images with motion</option>
+                    <option value="moving-scene">Moving scenes</option>
+                    <option value="mixed">Mixed</option>
+                  </select>
+                </label>
+                <button class="button button-primary button-small" type="button" data-action="create-jobs">Create studio jobs</button>
+              </div>
+              <p class="sr-only" aria-live="polite" data-page-filter-status></p>
+              <div id="page-list" class="table-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-studio" data-screen="studio" aria-labelledby="studio-title" hidden>
+          <div class="screen-heading studio-heading">
+            <div>
+              <p class="eyebrow">Script &amp; scene review</p>
+              <h1 id="studio-title" tabindex="-1">Shape the story before making media.</h1>
+              <p class="lede">Every scene stays tied to the page snapshot and brand version shown here.</p>
+            </div>
+            <label class="compact-select">Current job
+              <select data-job-picker><option value="">Choose a job</option></select>
+            </label>
+          </div>
+          <div id="studio-content"></div>
+        </section>
+
+        <section class="screen" id="screen-queue" data-screen="queue" aria-labelledby="queue-title" hidden>
+          <div class="screen-heading">
+            <div>
+              <p class="eyebrow">Production</p>
+              <h1 id="queue-title" tabindex="-1">Keep every job moving safely.</h1>
+              <p class="lede">Resume known work, cancel what you no longer need, and stop on uncertain outcomes instead of making duplicates.</p>
+            </div>
+            <button class="button button-secondary" type="button" data-action="refresh-state">Check now</button>
+          </div>
+          <div class="filter-tabs" role="group" aria-label="Filter queue">
+            <button type="button" data-job-filter="all" aria-pressed="true">All <span data-filter-count="all">0</span></button>
+            <button type="button" data-job-filter="active" aria-pressed="false">In progress <span data-filter-count="active">0</span></button>
+            <button type="button" data-job-filter="attention" aria-pressed="false">Needs attention <span data-filter-count="attention">0</span></button>
+            <button type="button" data-job-filter="complete" aria-pressed="false">Ready <span data-filter-count="complete">0</span></button>
+          </div>
+          <p class="sr-only" aria-live="polite" data-queue-filter-status></p>
+          <div id="queue-list" class="queue-list"></div>
+        </section>
+
+        <section class="screen" id="screen-delivery" data-screen="delivery" aria-labelledby="delivery-title" hidden>
+          <div class="screen-heading studio-heading">
+            <div>
+              <p class="eyebrow">Package &amp; placement</p>
+              <h1 id="delivery-title" tabindex="-1">Preview once. Deliver deliberately.</h1>
+              <p class="lede">Downloads, YouTube, and website placement stay separate so one failure never discards a finished video.</p>
+            </div>
+            <label class="compact-select">Completed job
+              <select data-delivery-job-picker><option value="">Choose a job</option></select>
+            </label>
+          </div>
+          <div id="delivery-content"></div>
+        </section>
+
+        <section class="screen" id="screen-settings" data-screen="settings" aria-labelledby="settings-title" hidden>
+          <div class="screen-heading">
+            <div>
+              <p class="eyebrow">Local setup</p>
+              <h1 id="settings-title" tabindex="-1">Know what this computer can do.</h1>
+              <p class="lede">Readiness checks are passive. They never generate media, start jobs, or contact a publishing destination.</p>
+            </div>
+          </div>
+          <div id="capability-grid" class="capability-grid" aria-live="polite"></div>
+          <section class="panel settings-panel" aria-labelledby="limits-title">
+            <div class="panel-heading"><div><p class="kicker">Safety limits</p><h2 id="limits-title">Storage and workload</h2></div></div>
+            <form id="settings-form" novalidate>
+              <div class="form-grid two-columns">
+                <label class="field field-span-2">Production media folder
+                  <input name="mediaRoot" placeholder="Choose a verified SOLA_MEDIA location">
+                  <span class="field-help">The server verifies the volume before production. Test folders do not count as production storage.</span>
+                </label>
+                <label class="field">Total media limit
+                  <span class="input-with-suffix"><input name="maxMediaGiB" type="number" min="0.25" max="1024" step="0.25"><span>GiB</span></span>
+                </label>
+                <label class="field">Limit per job
+                  <span class="input-with-suffix"><input name="maxJobMiB" type="number" min="32" max="4096" step="1"><span>MiB</span></span>
+                </label>
+                <label class="field">Jobs at one time
+                  <input name="concurrency" type="number" min="1" max="1" step="1" readonly>
+                  <span class="field-help">This build processes one job at a time.</span>
+                </label>
+                <label class="field">Allowance held in reserve
+                  <span class="input-with-suffix"><input name="reservePercent" type="number" min="10" max="90" step="1"><span>%</span></span>
+                </label>
+                <label class="field">Keep completed media
+                  <span class="input-with-suffix"><input name="retentionDays" type="number" min="1" max="365" step="1"><span>days</span></span>
+                </label>
+                <div aria-hidden="true"></div>
+                <label class="field">FFmpeg command or path
+                  <input name="ffmpegPath" autocomplete="off" spellcheck="false" placeholder="ffmpeg">
+                </label>
+                <label class="field">FFprobe command or path
+                  <input name="ffprobePath" autocomplete="off" spellcheck="false" placeholder="ffprobe">
+                </label>
+              </div>
+              <fieldset class="form-section">
+                <legend>Local creative provider</legend>
+                <p class="field-help">These fields select the installed Codex subscription route and Chrome capture tool. They never store an API key.</p>
+                <div class="form-grid two-columns" style="margin-top:16px">
+                  <label class="field">Codex command or path
+                    <input name="codexPath" autocomplete="off" spellcheck="false" placeholder="Auto-detect Codex">
+                  </label>
+                  <label class="field">Codex home folder
+                    <input name="codexHome" autocomplete="off" spellcheck="false" placeholder="Use the signed-in default">
+                  </label>
+                  <label class="field">Chrome path
+                    <input name="chromePath" autocomplete="off" spellcheck="false" placeholder="Auto-detect Chrome">
+                  </label>
+                  <label class="field">Planning model
+                    <input name="codexModel" autocomplete="off" spellcheck="false" placeholder="gpt-5.6-sol">
+                  </label>
+                  <label class="field">Planning effort
+                    <select name="codexEffort">
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                      <option value="xhigh">Extra high</option>
+                    </select>
+                  </label>
+                  <label class="field">Provider timeout
+                    <span class="input-with-suffix"><input name="codexTimeoutMinutes" type="number" min="0.5" max="30" step="0.5"><span>minutes</span></span>
+                  </label>
+                </div>
+              </fieldset>
+              <fieldset class="form-fieldset"><legend>Moving scenes</legend><p class="field-help">Use independently installed local animation tools. The app verifies their files before generating subject motion.</p><div class="form-grid"><label class="field">Motion tool<select name="motion_provider"><option value="">Not configured</option><option value="animatediff">AnimateDiff</option></select></label><label class="field">Runtime receipt<input name="motion_receiptPath" spellcheck="false"></label><label class="field">Python executable<input name="motion_pythonPath" spellcheck="false"></label><label class="field">Base model folder<input name="motion_baseModelPath" spellcheck="false"></label><label class="field">Motion adapter folder<input name="motion_motionAdapterPath" spellcheck="false"></label></div></fieldset><div class="form-message" data-form-message="settings" role="alert" hidden></div>
+              <div class="form-actions"><button class="button button-primary" type="submit">Save settings</button></div>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p>Standalone local studio · No job starts until you ask.</p>
+        <p data-footer-counts>0 brands · 0 pages · 0 jobs</p>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="empty-state-template">
+    <div class="empty-state"><span class="empty-mark" aria-hidden="true"></span><h3></h3><p></p></div>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
