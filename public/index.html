@@ -309,9 +309,7 @@
                 <span><strong data-selected-page-count>0</strong> selected</span>
                 <label>Video style
                   <select data-batch-mode>
-                    <option value="still-motion">Still images with motion</option>
-                    <option value="moving-scene">Moving scenes</option>
-                    <option value="mixed">Mixed</option>
+                    <option value="still-motion">ChatGPT images with pan and zoom</option>
                   </select>
                 </label>
                 <button class="button button-primary button-small" type="button" data-action="create-jobs">Create studio jobs</button>
@@ -439,7 +437,7 @@
                   </label>
                 </div>
               </fieldset>
-              <fieldset class="form-fieldset"><legend>Moving scenes</legend><p class="field-help">Use independently installed local animation tools. The app verifies their files before generating subject motion.</p><div class="form-grid"><label class="field">Motion tool<select name="motion_provider"><option value="">Not configured</option><option value="animatediff">AnimateDiff</option></select></label><label class="field">Runtime receipt<input name="motion_receiptPath" spellcheck="false"></label><label class="field">Python executable<input name="motion_pythonPath" spellcheck="false"></label><label class="field">Base model folder<input name="motion_baseModelPath" spellcheck="false"></label><label class="field">Motion adapter folder<input name="motion_motionAdapterPath" spellcheck="false"></label></div></fieldset><div class="form-message" data-form-message="settings" role="alert" hidden></div>
+              <fieldset class="form-fieldset"><legend>ChatGPT media</legend><p class="field-help">Your ChatGPT login creates scripts, original images, and narration. Video assembly adds pan and zoom, branding, and captions. Generated moving footage is unavailable through the verified ChatGPT workflow.</p></fieldset><div class="form-message" data-form-message="settings" role="alert" hidden></div>
               <div class="form-actions"><button class="button button-primary" type="submit">Save settings</button></div>
             </form>
           </section>

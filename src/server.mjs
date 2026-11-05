@@ -9,7 +9,7 @@ import { importSource } from './intake.mjs';
 import { defaults,contained,qualifyStorage,directoryBytes } from './storage.mjs';
 import { createQueue } from './queue.mjs';
 import { invalidate,verifyPackage,bindPackage,fileEvidence } from './artifacts.mjs';
-import { validateConfig,settingsSchema,brandSchema,safeError } from './config.mjs';
+import { validateConfig,settingsSchema,brandSchema,safeError,unavailableVideoMessage } from './config.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 async function body(req,limit=2*1024*1024,raw=false){let count=0;const chunks=[];for await(const chunk of req){count+=chunk.length;if(count>limit)throw new Error('Request exceeds the size limit.');chunks.push(chunk);}const bytes=Buffer.concat(chunks);return raw?bytes:JSON.parse(bytes.toString('utf8')||'{}');}
@@ -17,7 +17,7 @@ function required(value,label){if(typeof value!=='string'||!value.trim()||value.
 export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.join(root,'.local'),providers,renderer,publisher,storage}={}) {
   providers??=await import('./providers/index.mjs');renderer??=await import('./render/index.mjs');publisher??=await import('./publish/index.mjs');
   const store=createStore(dataRoot); const token=randomBytes(32).toString('hex');
-  const settings=()=>({...defaults,...store.get('settings','local')});
+  const settings=()=>{const {motionRuntime,...saved}=store.get('settings','local')||{};return {...defaults,...saved};};
   async function reserveLocal(bytes){if(await directoryBytes(dataRoot)+bytes>64*1024*1024)throw new Error('Local app state has reached its 64 MiB ceiling. Preserve and archive completed work before adding more.');}
   const queue=createQueue({store,settings,providers,renderer,publisher,...(storage?{storage}:{})});
   const getJob=key=>{const job=store.get('jobs',key);if(!job)throw new Error('Job not found.');return job;};
@@ -68,7 +68,7 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
         const page={...source,id:old?.id||id(),brandId:input.brandId,revision:(old?.revision||0)+1,updatedAt:now()};store.version('pages',page);json(res,201,page);return;
       }
       if(route==='/api/jobs'&&req.method==='POST'){
-        const input=await body(req);if(!Array.isArray(input.pageIds)||!input.pageIds.length||input.pageIds.length>100)throw new Error('Select between 1 and 100 pages.');const mode=input.mode||'still-motion';if(!['still-motion','moving-scene','mixed'].includes(mode))throw new Error('Unknown visual mode.');
+        const input=await body(req);if(!Array.isArray(input.pageIds)||!input.pageIds.length||input.pageIds.length>100)throw new Error('Select between 1 and 100 pages.');const mode=input.mode||'still-motion';if(mode!=='still-motion')throw new Error(unavailableVideoMessage);
         const pages=input.pageIds.map(key=>{const p=store.get('pages',key);if(!p)throw new Error('Page not found.');return p;});
         await reserveLocal(Buffer.byteLength(JSON.stringify(pages))*3);
         const jobs=pages.map(page=>{const brand=store.get('brands',page.brandId);const fingerprint=hash({source:page.sourceHash,brand,mode});const old=store.list('jobs').find(j=>j.fingerprint===fingerprint);if(old)return old;return store.put('jobs',{id:id(),pageId:page.id,brandId:brand.id,page,brand,mode,fingerprint,status:'draft',stage:'script',attempts:0,createdAt:now(),updatedAt:now()});});json(res,201,{jobs});return;
@@ -105,17 +105,17 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
           }catch(e){store.put('jobs',{...store.get('jobs',job.id),status:'needs-attention',code:'UNKNOWN_OUTCOME',error:safeError(e.message)});throw e;}
         }
         if(action==='plan'&&req.method==='PUT'){
-          editable(job);const {plan}=await body(req);if(!plan||!Array.isArray(plan.scenes)||plan.scenes.length<1||plan.scenes.length>30)throw new Error('A plan needs 1–30 scenes.');
+          editable(job);if(job.mode!=='still-motion')throw new Error(unavailableVideoMessage);const {plan}=await body(req);if(!plan||!Array.isArray(plan.scenes)||plan.scenes.length<1||plan.scenes.length>30)throw new Error('A plan needs 1–30 scenes.');
           plan.mode=job.mode;const narration=plan.scenes.map(s=>required(s.narration,'Scene narration')).join(' ');
           for(const scene of plan.scenes){if(!['still-motion','moving-scene'].includes(scene.mode))throw new Error('Choose a mode for every scene.');required(scene.visualPrompt,'Scene visual');if(!scene.sourceQuote||!job.page.content.includes(scene.sourceQuote))throw new Error('Each scene needs an exact supporting quote from the imported page.');if(!Number.isFinite(Number(scene.durationSeconds))||scene.durationSeconds<=0||scene.durationSeconds>120)throw new Error('Scene duration must be 1–120 seconds.');}
-          if(job.mode==='still-motion'&&plan.scenes.some(s=>s.mode!=='still-motion')||job.mode==='moving-scene'&&plan.scenes.some(s=>s.mode!=='moving-scene'))throw new Error('Scene modes must match the selected video mode.');
-          if(job.mode==='mixed'&&new Set(plan.scenes.map(s=>s.mode)).size!==2)throw new Error('A mixed video needs both still and moving scenes.');
+          if(plan.scenes.some(s=>s.mode!=='still-motion'))throw new Error(unavailableVideoMessage);
           const unique=new Set(plan.scenes.map(s=>s.id));if(unique.size!==plan.scenes.length||plan.scenes.some(s=>!/^[-\w]{1,80}$/.test(s.id)))throw new Error('Scene IDs must be unique simple names.');
           if(hash(job.plan||{})===hash({...plan,narration})){json(res,200,job);return;}
           const revised={...invalidate(job,{...plan,narration}),updatedAt:now()};await reserveLocal(Buffer.byteLength(JSON.stringify(revised)));job=store.put('jobs',revised);json(res,200,job);return;
         }
         if(['plan','run','publish','embed','cancel'].includes(action)&&req.method==='POST'){
           if(action==='cancel'){json(res,200,queue.cancel(job));return;}
+          if(['plan','run'].includes(action)&&job.mode!=='still-motion')throw new Error(unavailableVideoMessage);
           if(action==='embed'){const input=await body(req);if(!input.apply){json(res,200,await publisher.buildEmbed({job,publication:job.publication}));return;}}
           if(['publish','embed'].includes(action)){
             editable(job);

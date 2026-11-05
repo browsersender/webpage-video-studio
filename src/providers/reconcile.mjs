@@ -1,12 +1,8 @@
 import path from 'node:path';
 import { inspectUnknownImage } from './image.mjs';
+import { MOTION_UNSUPPORTED_REASON } from './motion.mjs';
 import { listReceipts, RECEIPT_FORMAT, verifyReceiptAsset } from './receipts.mjs';
 import { contained } from './util.mjs';
-
-function processAlive(pid) {
-  if (!Number.isInteger(Number(pid)) || Number(pid) <= 0) return false;
-  try { process.kill(Number(pid), 0); return true; } catch { return false; }
-}
 
 export async function reconcileMediaImpl({ job, outputDir, settings = {} }) {
   const resolved = typeof outputDir === 'string' && path.isAbsolute(outputDir) ? path.resolve(outputDir) : null;
@@ -39,6 +35,9 @@ export async function reconcileMediaImpl({ job, outputDir, settings = {} }) {
         item.issue = error.message;
         issues.push(`${receipt.stage}/${receipt.id}: ${error.message}`);
       }
+    } else if (receipt.stage === 'motion') {
+      item.issue = `${MOTION_UNSUPPORTED_REASON} The retained incomplete motion receipt will not be retried.`;
+      issues.push(`${receipt.stage}/${receipt.id}: unsupported incomplete motion attempt; receipt preserved and retry refused.`);
     } else if (receipt.state === 'intent' && !receipt.externalStarted) {
       item.safe = true;
       item.resume = 'dispatch-not-started';
@@ -53,20 +52,9 @@ export async function reconcileMediaImpl({ job, outputDir, settings = {} }) {
         item.issue = 'The Codex image thread has no single validated retained PNG.';
         issues.push(`${receipt.stage}/${receipt.id}: unresolved external image attempt.`);
       }
-    } else if (receipt.stage === 'motion' && ['running', 'unknown'].includes(receipt.state)) {
-      if (processAlive(receipt.childPid)) {
-        item.issue = `Local motion process ${receipt.childPid} is still active.`;
-        issues.push(`${receipt.stage}/${receipt.id}: active local process.`);
-      } else {
-        item.safe = true;
-        item.resume = 'local-process-ended';
-      }
     } else if (receipt.state === 'failed' && !receipt.externalStarted) {
       item.safe = true;
       item.resume = 'known-pre-dispatch-failure';
-    } else if (receipt.stage === 'motion' && receipt.state === 'failed') {
-      item.safe = true;
-      item.resume = 'known-local-failure';
     } else {
       item.issue = 'External outcome is unresolved and cannot be repeated automatically.';
       issues.push(`${receipt.stage}/${receipt.id}: unresolved external outcome.`);

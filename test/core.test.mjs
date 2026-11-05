@@ -38,8 +38,13 @@ test('HTTP workflow: CSRF, two brands, immutable jobs, script save, duplicate su
   assert.equal((await request('/api/brands/'+brand.id,{referenceAssets:[{...reference,sha256:'0'.repeat(64)}]},'PUT')).status,400);
   assert.equal((await request('/api/brands/'+brand.id,{referenceAssets:[{...reference,path:path.join(root,'studio.sqlite')}]},'PUT')).status,400);
   const page=(await request('/api/pages',{brandId:brand.id,type:'html',html:'<h1>Flashing inspection</h1><p>Roof flashing can loosen after a severe storm.</p>'})).data;
+  for(const mode of ['moving-scene','mixed']){const rejected=await request('/api/jobs',{pageIds:[page.id],mode});assert.equal(rejected.status,400);assert.match(rejected.data.error,/Generated moving footage is unavailable/);}
+  assert.equal(app.store.list('jobs').length,0,'unsupported footage must not persist or dispatch a job');assert.equal(calls,0);
   const job=(await request('/api/jobs',{pageIds:[page.id],mode:'still-motion'})).data.jobs[0];
   assert.equal((await request('/api/jobs',{pageIds:[page.id]})).data.jobs[0].id,job.id);
+  const legacy={...job,id:'legacy-moving',mode:'moving-scene'};app.store.put('jobs',legacy);
+  for(const action of ['plan','run'])assert.equal((await request(`/api/jobs/${legacy.id}/${action}`,{})).status,400);
+  assert.deepEqual(app.store.get('jobs',legacy.id),legacy,'unsupported legacy jobs must remain unchanged');assert.equal(calls,0);
   await request('/api/brands/'+brand.id,{name:'Updated Roofing'},'PUT');assert.equal(app.store.get('jobs',job.id).brand.name,'Roofing');
   const plan={title:'Flashing inspection',scenes:[{id:'scene-1',mode:'still-motion',narration:'Check flashing after storms.',visualPrompt:'Roof flashing close up',sourceQuote:'Roof flashing can loosen after a severe storm.',durationSeconds:8}]};
   assert.equal((await request(`/api/jobs/${job.id}/plan`,{plan},'PUT')).status,200);

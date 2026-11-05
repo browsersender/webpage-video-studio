@@ -8,8 +8,8 @@ Use Node.js 24 or later. From this folder run `npm start`, then open http://127.
 
 1. Add a brand and upload its real PNG/JPEG logo and optional reference photos. Set colors, visual style, call to action and duration.
 2. Import public webpage URLs, HTML content or the SEO Writer's `{success,data:{content}}` result.
-3. Select pages and create still-motion, moving-scene or mixed jobs. Create and review scripts and source-anchored scene plans.
-4. Configure independent media tools and a qualified media folder. Generate selected jobs, inspect the package, and download video, thumbnail, captions and manifest.
+3. Select pages and create videos from ChatGPT images with pan and zoom. Create and review scripts and source-anchored scene plans.
+4. Use your ChatGPT login through installed Codex for scripts, images, and narration; configure FFmpeg and a qualified media folder. Generate selected jobs, inspect the package, and download video, thumbnail, captions and manifest.
 5. Configure the brand's destinations. Publishing and applying an embed are separate explicit actions. Source edits never silently replace a published video.
 
 Provider configuration is in [src/providers/README.md](src/providers/README.md); publishing and the included WordPress companion are in [src/publish/README.md](src/publish/README.md). Readiness errors are surfaced in the app. The package does not supply model weights, credentials, quota or a media drive.
@@ -28,6 +28,12 @@ Run `npm test`. Tests identify synthetic media and fixture HTTP responses as tes
 
 The renderer and complete HTTP/queue/package/download path have run with explicitly synthetic fixtures; this is not evidence of real provider media or live publishing.
 
-The complete assigned map is at [the project blueprint](../webpage-video-map/BLUEPRINT.md). Its original workstream and phase IDs remain authoritative; implementation, integration and real-provider/live-site observations are separate.
+The [project status and workflow portrait](docs/PROJECT-STATUS.md) preserve all seven workstreams and sixteen original phase IDs. The owner tracker remains the source; this repository view is a dated export.
 
-Current local build: 57 checks passed, including real FFmpeg on synthetic fixtures. Installed planning/image/narration capabilities were observed; image/narration dispatch is currently held because C: is below the 256 MiB working-space floor. No qualified SOLA_MEDIA or AnimateDiff runtime is configured. Live generated media and publishing remain unobserved. Squarespace/Oxygen direct editing remains unqualified; embed export is available.
+Current local build: 57 checks passed, including real FFmpeg on synthetic fixtures. Installed planning/image/narration capabilities were observed; image/narration dispatch is currently held because C: is below the 256 MiB working-space floor. No qualified SOLA_MEDIA is configured. Live generated media and publishing remain unobserved. Squarespace/Oxygen direct editing remains unqualified; embed export is available.
+
+## ChatGPT media scope
+
+Scripts, original images, and narration use the installed ChatGPT-signed-in Codex workflow. FFmpeg assembles these assets into a branded MP4 with pan/zoom, captions, and overlays. AnimateDiff, Python animation models, and local motion weights are not required or called. Generated moving footage is unavailable through the verified ChatGPT adapter; moving-scene/mixed generation requests are rejected before provider dispatch, without changing existing jobs or substituting another model. The renderer retains clip support for existing verified media.
+
+[Official OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) lists Sora 2 and the Videos API as removed on September 24, 2026. No unsupported replacement API or subscription entitlement is assumed.

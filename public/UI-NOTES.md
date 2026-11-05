@@ -30,3 +30,5 @@ Every screen includes empty, loading/active, error, and success-ready behavior w
 ## Responsive and visual rules
 
 The palette reuses the project map’s cream `#F8F1E5`, ink `#17313B`, teal `#0F766E`, and amber `#D97706`. The desktop sidebar becomes a persistent six-item mobile bar below 820 px. Forms collapse to one column, touch controls remain at least 44 px, reduced-motion and increased-contrast preferences are respected, and no external font or asset dependency is used.
+
+ChatGPT scope correction (2026-11-04 America/Chicago): new jobs use ChatGPT images with pan and zoom. Scripts, images, and narration use the ChatGPT login through Codex; FFmpeg assembles the final video. Local animation configuration and moving/mixed creation choices are removed. Existing footage jobs stay readable and unsupported generation is rejected without automatic conversion.

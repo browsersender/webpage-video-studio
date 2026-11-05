@@ -128,7 +128,7 @@ export function friendlyStage(stage) {
 }
 
 export function humanMode(mode) {
-  return ({ 'still-motion': 'Still images with motion', 'moving-scene': 'Moving scenes', mixed: 'Mixed' })[mode] ?? 'Not selected';
+  return ({ 'still-motion': 'ChatGPT images with pan and zoom', 'moving-scene': 'Moving footage (unavailable)', mixed: 'Mixed footage (unavailable)' })[mode] ?? 'Not selected';
 }
 
 export function humanSourceType(type) {
@@ -180,7 +180,6 @@ export function readinessCards(readiness = {}) {
     capability('planning', 'Script planning', 'Build a source-linked script and scene plan.'),
     capability('images', 'Original images', 'Create the visual master for each still scene.'),
     capability('narration', 'Narration', 'Record speech and retain measured timing.'),
-    capability('motion', 'Moving scenes', 'Create actual motion when a scene asks for it.'),
     { id: 'renderer', title: 'Video assembly', description: 'Assemble, caption, probe, and verify the package.', ready: renderer.ready === true, known: typeof renderer.ready === 'boolean', issues: issueText(renderer) },
     { id: 'storage', title: 'Production storage', description: 'Use an identified SOLA_MEDIA folder with enough room.', ready: storage.ready === true || Boolean(storage.root && storage.volume), known: typeof storage.ready === 'boolean' || Boolean(storage.root || storage.issues), issues: issueText(storage), detail: storage.usedBytes === undefined ? '' : `${formatBytes(storage.usedBytes)} currently used` },
   ];

@@ -91,7 +91,10 @@ test('holds uncertain outcomes and filters queue states without inventing succes
   assert.match(app, /Check saved attempt/);
   assert.match(app, /jobAction\(control\.dataset\.jobId, 'reconcile'/);
   assert.doesNotMatch(app, /UNKNOWN_OUTCOME[^\n]{0,120}(run-job|enqueue)/);
-  assert.match(app, /A mixed video needs at least one still-image scene and one moving scene/);
+  assert.match(app, /Generated moving footage is unavailable/);
+  assert.doesNotMatch(html, /value="(?:moving-scene|mixed|animatediff)"/);
+  assert.doesNotMatch(html, /name="motion_/);
+  assert.doesNotMatch(app, /motionRuntime/);
 });
 
 test('renders concrete provider, renderer, and storage readiness values', () => {
@@ -100,9 +103,9 @@ test('renders concrete provider, renderer, and storage readiness values', () => 
     renderer: { ready: true, issues: [] },
     storage: { ready: false, issues: ['No SOLA_MEDIA volume is attached.'] },
   });
-  assert.equal(cards.length, 6);
+  assert.equal(cards.length, 5);
   assert.equal(cards.find(card => card.id === 'planning').ready, true);
-  assert.equal(cards.find(card => card.id === 'motion').ready, false);
+  assert.equal(cards.find(card => card.id === 'motion'), undefined, 'unavailable footage is not a required setting');
   assert.deepEqual(cards.find(card => card.id === 'renderer').issues, []);
   assert.match(cards.find(card => card.id === 'storage').issues[0], /SOLA_MEDIA/);
   const held=readinessCards({providers:{capabilities:{images:true},dispatch:{images:false},issues:['System volume free space is too low.']}}).find(card=>card.id==='images');

@@ -4,7 +4,7 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import * as providerApi from '../src/providers/index.mjs';
 import {
   DEFAULT_CODEX_EFFORT,
   DEFAULT_CODEX_MODEL,
@@ -14,8 +14,8 @@ import {
 } from '../src/providers/codex.mjs';
 import { generateMediaImpl } from '../src/providers/generate.mjs';
 import { generateSceneImage, imageRequestContext } from '../src/providers/image.mjs';
-import { createMotionRuntimeReceipt, motionReadiness } from '../src/providers/motion.mjs';
-import { buildPlanningPrompt, reconcilePlanImpl, validatePlan } from '../src/providers/planning.mjs';
+import { motionReadiness } from '../src/providers/motion.mjs';
+import { buildPlanningPrompt, planPageImpl, reconcilePlanImpl, validatePlan } from '../src/providers/planning.mjs';
 import { evaluateQuota, quotaReadingFromValue, readLatestQuota } from '../src/providers/quota.mjs';
 import { newReceipt, receiptPath, saveReceipt, stageFingerprint } from '../src/providers/receipts.mjs';
 import { reconcileMediaImpl } from '../src/providers/reconcile.mjs';
@@ -30,8 +30,6 @@ import {
   sha256,
   writeJsonDurable,
 } from '../src/providers/util.mjs';
-
-const providerRoot = fileURLToPath(new URL('../src/providers/', import.meta.url));
 
 async function temporary(t, prefix = 'wvs-provider-test-') {
   const directory = await fsp.mkdtemp(path.join(os.tmpdir(), prefix));
@@ -220,7 +218,7 @@ test('unknown image reconciliation admits one retained validated file but unknow
   assert.match(held.issues.join(' '), /unresolved external outcome/u);
 });
 
-test('completed receipts produce measured edit timing without mutating the editable plan', async t => {
+test('MUST FIRE: supported still-image media remains wired with measured edit timing', async t => {
   const root = await temporary(t);
   const job = fixtureJob();
   const originalPlan = structuredClone(job.plan);
@@ -243,6 +241,9 @@ test('completed receipts produce measured edit timing without mutating the edita
   const imageFingerprint = (await imageRequestContext({ job, scene: job.plan.scenes[0] })).requestFingerprint;
   await saveReceipt(receiptPath(root, 'image', 'scene-1'), newReceipt({ id: 'scene-1', stage: 'image', requestFingerprint: imageFingerprint, provider: 'fixture' }), { state: 'complete', asset: { kind: 'image', ...imageIdentity, dimensions: { width: 1280, height: 720 } } });
   const media = await generateMediaImpl({ job, outputDir: root, settings: {} });
+  assert.equal(media.scenes[0].kind, 'image');
+  assert.ok(media.receipts.some(receipt => receipt.stage === 'image'));
+  assert.ok(media.receipts.some(receipt => receipt.stage === 'narration'));
   assert.equal(media.scenes[0].durationSeconds, 1);
   assert.equal(media.editPlan.scenes[0].durationSeconds, 1);
   assert.equal(media.editPlan.durationSeconds, 1);
@@ -288,34 +289,65 @@ test('unchanged scene assets are safely reused across targeted plan revisions wh
   assert.equal(fs.existsSync(path.join(changedOutput, 'media', 'images', 'scene-1.png')), false);
 });
 
-test('motion has no demo fallback and AnimateDiff qualification writes exact non-render evidence', async t => {
+test('MUST STAY SILENT: moving and mixed requests fail before dispatch or new output', async t => {
   const root = await temporary(t);
-  assert.equal(motionReadiness({}).ready, false);
-  const makeTool = async (name, source) => {
-    const file = path.join(root, `${name}.mjs`);
-    await fsp.writeFile(file, source);
-    return file;
-  };
-  const ffmpeg = await makeTool('ffmpeg', `console.log('ffmpeg version fixture');\n`);
-  const ffprobe = await makeTool('ffprobe', `console.log('ffprobe version fixture');\n`);
-  const python = await makeTool('python', `const a=process.argv.slice(2);if(a.includes('--version'))console.log('Python 3.12.1');else console.log(JSON.stringify({format:'webpage-video-animatediff-qualification-v1',rendered:false,downloaded:false,cudaAvailable:false,packages:{torch:'fixture',diffusers:'fixture',transformers:'fixture',accelerate:'fixture',safetensors:'fixture',Pillow:'fixture'}}));\n`);
-  const baseModel = path.join(root, 'base-model');
-  const motionAdapter = path.join(root, 'motion-adapter');
-  await fsp.mkdir(baseModel);
-  await fsp.mkdir(motionAdapter);
-  await fsp.writeFile(path.join(baseModel, 'model.safetensors'), 'base-model-fixture');
-  await fsp.writeFile(path.join(motionAdapter, 'adapter.safetensors'), 'motion-adapter-fixture');
-  const receiptPathValue = path.join(root, 'motion-runtime.json');
-  const qualified = await createMotionRuntimeReceipt({ ffmpegPath: ffmpeg, ffprobePath: ffprobe, motionRuntime: { provider: 'animatediff', receiptPath: receiptPathValue, pythonPath: python, baseModelPath: baseModel, motionAdapterPath: motionAdapter } });
-  assert.equal(qualified.receipt.claims.rendered, false);
-  assert.equal(qualified.receipt.claims.downloaded, false);
-  assert.equal(qualified.receipt.qualification.format, 'webpage-video-animatediff-qualification-v1');
-  assert.equal(motionReadiness(qualified.settings).ready, true);
-  assert.deepEqual((await fsp.readdir(root)).filter(name => name.endsWith('.mp4')), []);
-  const source = await fsp.readFile(path.join(providerRoot, 'motion.mjs'), 'utf8');
-  const animatediff = await fsp.readFile(path.join(providerRoot, 'runtime', 'animatediff_runner.py'), 'utf8');
-  assert.doesNotMatch(source, /layeredMotionArgs|overlay=x|color=c/u);
-  assert.match(animatediff, /AnimateDiffPipeline/u);
-  assert.equal(fs.existsSync(path.join(providerRoot, 'runtime', 'blender_motion.py')), false);
-  assert.doesNotMatch(`${source}\n${animatediff}`, /fetch\(|https?:\/\//u);
+  const dispatchMarker = path.join(root, 'external-dispatch.txt');
+  const codexTrap = path.join(root, 'codex-trap.mjs');
+  await fsp.writeFile(codexTrap, `import fs from 'node:fs';fs.writeFileSync(${JSON.stringify(dispatchMarker)},process.argv.slice(2).join(' '));process.exitCode=97;\n`);
+
+  for (const mode of ['moving-scene', 'mixed']) {
+    const job = fixtureJob();
+    job.mode = mode;
+    job.plan.mode = mode;
+    job.plan.scenes = mode === 'mixed'
+      ? [job.plan.scenes[0], { ...job.plan.scenes[0], id: 'scene-2', mode: 'moving-scene' }]
+      : [{ ...job.plan.scenes[0], mode: 'moving-scene' }];
+    const settings = { codexPath: codexTrap, codexHome: path.join(root, 'codex-home') };
+    const planningOutput = path.join(root, `planning-${mode}`);
+    const mediaOutput = path.join(root, `media-${mode}`);
+
+    await assert.rejects(
+      () => planPageImpl({ job, page: job.page, brand: job.brand, mode, outputDir: planningOutput, settings }),
+      error => error.code === 'UNSUPPORTED_MEDIA_MODE' && /Generated moving footage is unavailable/u.test(error.message),
+    );
+    await assert.rejects(
+      () => generateMediaImpl({ job, outputDir: mediaOutput, settings }),
+      error => error.code === 'UNSUPPORTED_MEDIA_MODE' && /Use ChatGPT images with pan and zoom/u.test(error.message),
+    );
+    assert.equal(fs.existsSync(planningOutput), false);
+    assert.equal(fs.existsSync(mediaOutput), false);
+  }
+
+  assert.equal(fs.existsSync(dispatchMarker), false);
+  const motion = motionReadiness({ motionRuntime: { provider: 'legacy-local-runtime' } });
+  assert.equal(motion.ready, false);
+  assert.equal(motion.provider, null);
+  assert.deepEqual(motion.issues, ['Generated moving footage is unavailable through the verified ChatGPT workflow. Use ChatGPT images with pan and zoom.']);
+  assert.equal(providerApi.qualifyMotionRuntime, undefined);
+  assert.equal(fs.existsSync(new URL('../src/providers/qualify-motion.mjs', import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL('../src/providers/runtime/animatediff_runner.py', import.meta.url)), false);
+
+  const legacyRoot = path.join(root, 'legacy-motion');
+  const retainedVideo = path.join(legacyRoot, 'media', 'motion', 'scene-1.mp4');
+  await fsp.mkdir(path.dirname(retainedVideo), { recursive: true });
+  await fsp.writeFile(retainedVideo, 'retained-complete-video-fixture');
+  const retainedIdentity = await fileIdentity(retainedVideo);
+  await saveReceipt(
+    receiptPath(legacyRoot, 'motion', 'scene-1'),
+    newReceipt({ id: 'scene-1', stage: 'motion', requestFingerprint: 'legacy-complete', provider: 'removed-local-runtime' }),
+    { state: 'complete', asset: { kind: 'video', ...retainedIdentity } },
+  );
+  await saveReceipt(
+    receiptPath(legacyRoot, 'motion', 'scene-2'),
+    newReceipt({ id: 'scene-2', stage: 'motion', requestFingerprint: 'legacy-unknown', provider: 'removed-local-runtime' }),
+    { state: 'unknown', externalStarted: false },
+  );
+  const reconciled = await reconcileMediaImpl({ job: fixtureJob(), outputDir: legacyRoot });
+  assert.equal(reconciled.safeToResume, false);
+  assert.equal(reconciled.stages.find(stage => stage.id === 'scene-1').safe, true);
+  const held = reconciled.stages.find(stage => stage.id === 'scene-2');
+  assert.equal(held.safe, false);
+  assert.equal(held.resume, undefined);
+  assert.match(held.issue, /will not be retried/u);
+  assert.equal(fs.existsSync(retainedVideo), true);
 });

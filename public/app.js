@@ -595,13 +595,14 @@ function sceneCardMarkup(scene = {}, index = 0, jobMode = 'mixed') {
       <label class="field wide">Narration <span aria-hidden="true">*</span><textarea name="sceneNarration" rows="3" required maxlength="1000">${escapeHtml(scene.narration || '')}</textarea></label>
       <label class="field wide">Visual direction <span aria-hidden="true">*</span><textarea name="visualPrompt" rows="3" required maxlength="1000" placeholder="Describe what viewers should see, without adding unsupported claims.">${escapeHtml(scene.visualPrompt || '')}</textarea></label>
       <label class="field wide source-anchor-field">Exact supporting words from the page <span aria-hidden="true">*</span><textarea name="sourceQuote" rows="2" required placeholder="Paste a short exact excerpt from the imported page.">${escapeHtml(scene.sourceQuote || '')}</textarea><span class="field-help">The app checks this against the pinned page before saving.</span></label>
-      <label class="field">Scene style<select name="sceneMode" ${forcedMode ? 'disabled' : ''}><option value="still-motion" ${mode === 'still-motion' ? 'selected' : ''}>Still image with motion</option><option value="moving-scene" ${mode === 'moving-scene' ? 'selected' : ''}>Moving scene</option></select></label>
+      <label class="field">Scene style<select name="sceneMode" ${forcedMode ? 'disabled' : ''}><option value="still-motion" ${mode === 'still-motion' ? 'selected' : ''}>ChatGPT image with pan and zoom</option>${mode === 'moving-scene' ? '<option value="moving-scene" selected disabled>Moving footage (unavailable)</option>' : ''}</select></label>
       <label class="field">Length<span class="input-with-suffix"><input name="durationSeconds" type="number" min="1" max="120" step="1" value="${escapeHtml(scene.durationSeconds ?? 8)}" required><span>seconds</span></span></label>
     </div>
   </article>`;
 }
 
 function collectPlan(form, job) {
+  if (job.mode !== 'still-motion') throw new Error('Generated moving footage is unavailable. Create a new job using ChatGPT images with pan and zoom.');
   const title = formControl(form, 'title').value.trim();
   if (!title) throw new Error('Add a video title.');
   const scenes = $$('[data-scene-card]', form).map(card => {
@@ -622,10 +623,7 @@ function collectPlan(form, job) {
     };
   });
   if (!scenes.length) throw new Error('Keep at least one scene.');
-  if (job.mode === 'mixed') {
-    const modes = new Set(scenes.map(scene => scene.mode));
-    if (!modes.has('still-motion') || !modes.has('moving-scene')) throw new Error('A mixed video needs at least one still-image scene and one moving scene.');
-  }
+  if (scenes.some(scene => scene.mode !== 'still-motion')) throw new Error('Generated moving footage is unavailable.');
   return { title, narration: scenes.map(scene => scene.narration).join(' '), scenes, mode: job.mode };
 }
 
@@ -837,7 +835,6 @@ function hydrateSettingsForm() {
   setControlValue(form, 'codexPath', settings.codexPath);
   setControlValue(form, 'codexHome', settings.codexHome);
   setControlValue(form, 'chromePath', settings.chromePath);
-  for (const key of ['provider','receiptPath','pythonPath','baseModelPath','motionAdapterPath']) setControlValue(form, 'motion_'+key, settings.motionRuntime?.[key] || '');
   setControlValue(form, 'codexModel', settings.codexModel ?? 'gpt-5.6-sol');
   setControlValue(form, 'codexEffort', settings.codexEffort ?? 'xhigh');
   setControlValue(form, 'codexTimeoutMinutes', (Number(settings.codexTimeoutMs ?? 600000) / 60000).toFixed(1).replace(/\.0$/, ''));
@@ -867,7 +864,6 @@ async function submitSettings(form, submitter) {
       codexModel: formControl(form, 'codexModel').value.trim() || 'gpt-5.6-sol',
       codexEffort: formControl(form, 'codexEffort').value,
       codexTimeoutMs: Math.round(timeoutMinutes * 60000),
-      motionRuntime:formControl(form,'motion_provider').value ? Object.fromEntries(['provider','receiptPath','pythonPath','baseModelPath','motionAdapterPath'].map(key=>[key,formControl(form,'motion_'+key).value.trim()])) : {},
     };
     await api('/api/settings', { method: 'PUT', body: payload });
     ui.settingsDirty = false;

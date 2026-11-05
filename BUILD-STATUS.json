@@ -1,6 +1,6 @@
 {
   "project": "Webpage Video Studio",
-  "updatedAt": "2026-11-05T05:18:03.764118+00:00",
+  "updatedAt": "2026-11-05T05:39:00.484227+00:00",
   "owner": "This chat",
   "machine": "FIRSTPLACEBRIAN",
   "ownerPath": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\webpage-video-studio",
@@ -14,20 +14,33 @@
     "sourceProvenanceRevision": "4c6e244f14d14005d6d375d94358b72243657702"
   },
   "checks": {
-    "suite": {
-      "passed": 57,
-      "failed": 0,
-      "command": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
-      "receipt": "validation/test-results.txt"
-    },
     "finalUiChecks": {
       "passed": 9,
       "failed": 0
     },
     "browser": "OBSERVED NOW: brand save, HTML import, job creation, final Settings save and clean Brands screen. Screenshot capture and viewport reset were unavailable in the browser tool; no screenshot proof is claimed.",
     "evidenceCeiling": "Local fixture execution and installed capability metadata; no production media or live publication",
-    "validationReuse": "57-test full suite passed. Subsequent readiness presentation and removal of the unused narration-version field were checked by the nine UI tests plus fresh runtime/API and browser readback; unchanged render/provider/publication evidence reused.",
-    "finalUiSave": "Local settings saved. No job was started. Observed in browser on 2026-11-05 UTC."
+    "validationReuse": "Fresh 57-test suite passed after the ChatGPT-only correction. No actual model generation or live publishing was performed.",
+    "finalUiSave": "Local settings saved. No job was started. Observed in browser on 2026-11-05 UTC.",
+    "previousSuite": {
+      "passed": 57,
+      "failed": 0,
+      "command": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
+      "receipt": "validation/test-results.txt",
+      "evidence": "REUSED EVIDENCE: build before ChatGPT-only correction; final checks recorded separately"
+    },
+    "suite": {
+      "passed": 57,
+      "failed": 0,
+      "command": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
+      "receipt": "validation/test-results.txt",
+      "evidence": "OBSERVED NOW: corrected ChatGPT-only source; includes real FFmpeg on synthetic media"
+    },
+    "correctionControls": {
+      "mustFire": "Supported still-image/narration media path and package assembly passed",
+      "mustStaySilent": "New and legacy moving/mixed requests refused before dispatch or output creation; old receipts retained"
+    },
+    "browserCorrection": "Reload observed; Settings navigation timed out in the browser tool. HTTP readback and UI tests verify corrected served fields; no corrected Settings screenshot is claimed."
   },
   "runtimeReadback": {
     "checkedAt": "2026-11-05T05:16:11.895Z",
@@ -88,7 +101,8 @@
           "Select an absolute folder on a qualified SOLA_MEDIA volume in Settings."
         ]
       }
-    }
+    },
+    "evidence": "REUSED EVIDENCE: before correction/restart; superseded by correction runtime readback"
   },
   "unavailableActions": [
     {
@@ -98,8 +112,8 @@
     },
     {
       "action": "Generate actual moving scenes",
-      "reason": "No installed qualified AnimateDiff model/runtime receipt",
-      "localSlices": "App-owned offline runner, qualification CLI, frame/clock validation and motion branch implemented"
+      "reason": "No verified ChatGPT moving-footage route; AnimateDiff removed following Jenn's direction",
+      "localSlices": "Explicit unsupported result before provider dispatch, truthful readiness, existing job/receipt preservation; renderer retains verified clip support"
     },
     {
       "action": "Prove live YouTube and matching-site playback",
@@ -120,11 +134,16 @@
   "scopeCounts": {
     "uniqueWorkstreams": 7,
     "phases": 16,
-    "locallyCheckedPhases": 14,
-    "deferredOutcomes": 2
+    "locallyCheckedPhases": 13,
+    "deferredOutcomes": 3
   },
   "publication": {
-    "github": "not published for this new app",
+    "github": {
+      "url": "https://github.com/browsersender/webpage-video-studio",
+      "visibility": "private",
+      "state": "source-prepared-for-publication",
+      "remoteReadback": "Recorded in the owner roadmap tracker after push"
+    },
     "liveSites": "not changed",
     "youtube": "not uploaded"
   },
@@ -137,5 +156,86 @@
   "preservedProjects": {
     "seoUniversalWriter": "clean at 9a08dff954f903db94fe1a614bf67beb5357c222",
     "wildlifeRoofing": "read-only; no source or deployment edits"
+  },
+  "chatgptMediaScope": {
+    "generatedAssets": [
+      "script",
+      "images",
+      "narration"
+    ],
+    "assembly": "FFmpeg adds pan/zoom, branding and captions to form the MP4",
+    "removed": [
+      "AnimateDiff runner",
+      "qualification CLI",
+      "Python animation models/weights configuration"
+    ],
+    "actualMovingFootage": "Unavailable through the verified ChatGPT adapter; reject before any provider dispatch",
+    "supportedRouteRequiresMotionRuntime": false,
+    "officialSource": "https://developers.openai.com/api/docs/deprecations"
+  },
+  "correctionRuntimeReadback": {
+    "checkedAt": "2026-11-05T05:36:48.928472+00:00",
+    "health": {
+      "product": "webpage-video-studio",
+      "version": "0.1.0",
+      "pid": 12388
+    },
+    "records": {
+      "brands": 0,
+      "pages": 0,
+      "jobs": 0
+    },
+    "readiness": {
+      "providers": {
+        "ready": false,
+        "capabilities": {
+          "planning": true,
+          "images": true,
+          "narration": true,
+          "motion": false
+        },
+        "dispatch": {
+          "planning": true,
+          "images": false,
+          "narration": false,
+          "motion": false
+        },
+        "capabilityIssues": {
+          "planning": [],
+          "images": [
+            "images dispatch requires at least 268435456 free bytes on the system volume; measured 169164800."
+          ],
+          "narration": [
+            "narration dispatch requires at least 268435456 free bytes on the system volume; measured 169164800."
+          ],
+          "motion": [
+            "Generated moving footage is unavailable through the verified ChatGPT workflow. Use ChatGPT images with pan and zoom."
+          ]
+        },
+        "issues": [
+          "images dispatch requires at least 268435456 free bytes on the system volume; measured 169164800.",
+          "narration dispatch requires at least 268435456 free bytes on the system volume; measured 169164800."
+        ]
+      },
+      "renderer": {
+        "ready": true,
+        "issues": [],
+        "tools": {
+          "ffmpeg": "ffmpeg",
+          "ffprobe": "ffprobe"
+        }
+      },
+      "storage": {
+        "ready": false,
+        "issues": [
+          "Select an absolute folder on a qualified SOLA_MEDIA volume in Settings."
+        ]
+      }
+    },
+    "servedUi": {
+      "motionConfigurationAbsent": true,
+      "ChatGPTImageRoutePresent": true
+    },
+    "browser": "Reload observed; Settings navigation timed out in the browser tool; no screenshot claimed."
   }
 }
