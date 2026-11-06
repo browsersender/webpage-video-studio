@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100" role="img" aria-labelledby="title desc">
+  <title id="title">SEO Universal Writer audit workflow architecture portrait</title>
+  <desc id="desc">A left-to-right source-observed workflow takes supplied facts, customer questions, and page role through intent planning, drafting, a section audit with keep, move, merge, and cut decisions, targeted revision, a final audit, and a reviewable article. A separate content-preservation area says code checks text and links while the model checks meaning. It shows a supplied assertion present, qualifier wording retained, protected text kept exact, and a required link present. Missing facts return as requests instead of invented copy. The writer is independent of Ghost Engine and StoryForge runtime.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#17324D" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#0B776E"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#C47A20"/>
+    </marker>
+    <style>
+      .ink { fill: #17324D; }
+      .muted { fill: #596B78; }
+      .teal { fill: #0B776E; }
+      .small { font: 700 20px "Segoe UI", Arial, sans-serif; letter-spacing: 1.5px; }
+      .label { font: 700 25px "Segoe UI", Arial, sans-serif; letter-spacing: 0.4px; }
+      .body { font: 500 22px "Segoe UI", Arial, sans-serif; }
+      .tiny { font: 600 18px "Segoe UI", Arial, sans-serif; }
+      .center { text-anchor: middle; }
+      .round { stroke-linejoin: round; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1100" fill="#F7F3EA"/>
+  <circle cx="1710" cy="70" r="150" fill="#DCEFEA" opacity="0.55"/>
+  <circle cx="85" cy="1030" r="115" fill="#FFF0D8" opacity="0.75"/>
+
+  <rect x="80" y="52" width="460" height="44" rx="22" fill="#17324D"/>
+  <text x="103" y="81" fill="#FFFFFF" class="small">ARCHITECTURE PORTRAIT • 2026-11-05</text>
+  <text x="80" y="154" class="ink" style="font: 750 64px 'Segoe UI', Arial, sans-serif; letter-spacing: -1.5px;">SEO Universal Writer</text>
+  <text x="82" y="198" class="muted" style="font: 500 27px 'Segoe UI', Arial, sans-serif;">Audit upgrade: evidence-aware writing, section decisions, targeted revision.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1338" y="58" width="382" height="132" rx="24" fill="#FFFFFF" stroke="#0B776E" stroke-width="3"/>
+  </g>
+  <circle cx="1384" cy="104" r="22" fill="#DCEFEA"/>
+  <path d="M1373 104l8 8 15-18" fill="none" stroke="#0B776E" stroke-width="5" class="round"/>
+  <text x="1420" y="101" class="small teal">INDEPENDENT SEO WRITER</text>
+  <text x="1420" y="135" class="body ink">No Ghost Engine or</text>
+  <text x="1420" y="165" class="body ink">StoryForge runtime</text>
+
+  <g filter="url(#shadow)">
+    <rect x="60" y="238" width="1680" height="386" rx="32" fill="#FFFFFF"/>
+  </g>
+  <rect x="92" y="268" width="14" height="14" rx="7" fill="#0B776E"/>
+  <text x="120" y="282" class="small teal">SOURCE-OBSERVED WORKFLOW</text>
+  <line x1="1392" y1="277" x2="1438" y2="277" stroke="#0B776E" stroke-width="6" class="round"/>
+  <text x="1454" y="284" class="tiny muted">solid = current source path</text>
+
+  <!-- Workflow arrows -->
+  <g fill="none" stroke="#0B776E" stroke-width="6" marker-end="url(#arrow)" class="round">
+    <path d="M330 445 H378"/>
+    <path d="M570 445 H618"/>
+    <path d="M780 445 H828"/>
+    <path d="M1090 445 H1138"/>
+    <path d="M1330 445 H1378"/>
+    <path d="M1550 445 H1598"/>
+  </g>
+
+  <!-- Input -->
+  <g>
+    <rect x="80" y="335" width="250" height="220" rx="24" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <text x="105" y="375" class="small teal">INPUT</text>
+    <line x1="105" y1="391" x2="305" y2="391" stroke="#BFD8D3" stroke-width="2"/>
+    <circle cx="116" cy="423" r="12" fill="#0B776E"/>
+    <path d="M110 423l4 4 8-9" fill="none" stroke="#FFFFFF" stroke-width="3" class="round"/>
+    <text x="140" y="431" class="label ink">Supplied facts</text>
+    <circle cx="116" cy="474" r="12" fill="#2F6690"/>
+    <path d="M109 474h14M116 467v14" stroke="#FFFFFF" stroke-width="3" class="round"/>
+    <text x="140" y="482" class="label ink">Questions</text>
+    <circle cx="116" cy="525" r="12" fill="#6F5A93"/>
+    <rect x="110" y="519" width="12" height="12" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="140" y="533" class="label ink">Page role</text>
+  </g>
+
+  <!-- Intent plan -->
+  <g>
+    <rect x="390" y="335" width="180" height="220" rx="24" fill="#FFFFFF" stroke="#AFC4CB" stroke-width="3"/>
+    <circle cx="480" cy="393" r="30" fill="#DCEFEA"/>
+    <path d="M467 395c0-10 6-18 14-18s14 8 14 18c0 7-4 10-8 14v7h-12v-7c-4-4-8-7-8-14zM475 424h12" fill="none" stroke="#0B776E" stroke-width="4" class="round"/>
+    <text x="480" y="469" class="label center ink">Intent plan</text>
+    <text x="480" y="505" class="body center muted">What this page</text>
+    <text x="480" y="533" class="body center muted">must answer</text>
+  </g>
+
+  <!-- Draft -->
+  <g>
+    <rect x="630" y="335" width="150" height="220" rx="24" fill="#FFFFFF" stroke="#AFC4CB" stroke-width="3"/>
+    <path d="M678 378h43l15 15v63h-58z" fill="#EAF1F5" stroke="#2F6690" stroke-width="3" class="round"/>
+    <path d="M721 378v16h15M690 412h34M690 427h34M690 442h24" fill="none" stroke="#2F6690" stroke-width="3" class="round"/>
+    <text x="705" y="501" class="label center ink">Draft</text>
+    <text x="705" y="532" class="body center muted">first pass</text>
+  </g>
+
+  <!-- Section audit -->
+  <g>
+    <rect x="840" y="315" width="250" height="260" rx="26" fill="#17324D"/>
+    <text x="965" y="359" class="small center" fill="#BFE6DF">SECTION AUDIT</text>
+    <text x="965" y="394" class="body center" fill="#FFFFFF">Decide before polishing</text>
+    <rect x="865" y="423" width="95" height="48" rx="14" fill="#DCEFEA"/>
+    <text x="912" y="454" class="tiny center teal">KEEP</text>
+    <rect x="970" y="423" width="95" height="48" rx="14" fill="#DCE7F0"/>
+    <text x="1017" y="454" class="tiny center" fill="#2F6690">MOVE</text>
+    <rect x="865" y="481" width="95" height="48" rx="14" fill="#E9E2F3"/>
+    <text x="912" y="512" class="tiny center" fill="#6F5A93">MERGE</text>
+    <rect x="970" y="481" width="95" height="48" rx="14" fill="#F7DED8"/>
+    <text x="1017" y="512" class="tiny center" fill="#A74435">CUT</text>
+    <text x="965" y="556" class="tiny center" fill="#D8E1E5">section-anchored reasons</text>
+  </g>
+
+  <!-- Targeted revision -->
+  <g>
+    <rect x="1150" y="335" width="180" height="220" rx="24" fill="#FFFFFF" stroke="#AFC4CB" stroke-width="3"/>
+    <path d="M1200 409l42-42 19 19-42 42-26 7z" fill="#FFF0D8" stroke="#C47A20" stroke-width="4" class="round"/>
+    <path d="M1241 369l18 18M1193 435l8-26 18 18z" fill="none" stroke="#C47A20" stroke-width="3" class="round"/>
+    <text x="1240" y="486" class="label center ink">Targeted</text>
+    <text x="1240" y="518" class="label center ink">revision</text>
+  </g>
+
+  <!-- Final audit -->
+  <g>
+    <rect x="1390" y="335" width="160" height="220" rx="24" fill="#FFFFFF" stroke="#AFC4CB" stroke-width="3"/>
+    <circle cx="1470" cy="410" r="39" fill="#EAF1F5" stroke="#2F6690" stroke-width="4"/>
+    <path d="M1449 411l14 14 29-33" fill="none" stroke="#2F6690" stroke-width="6" class="round"/>
+    <text x="1470" y="489" class="label center ink">Final</text>
+    <text x="1470" y="521" class="label center ink">audit</text>
+  </g>
+
+  <!-- Reviewable article -->
+  <g>
+    <rect x="1610" y="335" width="130" height="220" rx="24" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <path d="M1646 376h42l16 16v61h-58z" fill="#FFFFFF" stroke="#0B776E" stroke-width="3" class="round"/>
+    <path d="M1688 376v17h16M1658 412h32M1658 428h32M1658 444h22" fill="none" stroke="#0B776E" stroke-width="3" class="round"/>
+    <text x="1675" y="498" class="label center ink">Reviewable</text>
+    <text x="1675" y="530" class="label center ink">article</text>
+  </g>
+
+  <text x="90" y="596" class="tiny muted">Architecture view only • no test, ranking, traffic, or publication-readiness claim</text>
+
+  <!-- Content preservation checks -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="676" width="1680" height="300" rx="32" fill="#FFFFFF"/>
+  </g>
+  <path d="M102 729l29-12 29 12v28c0 23-13 42-29 51-16-9-29-28-29-51z" fill="#DCEFEA" stroke="#0B776E" stroke-width="4" class="round"/>
+  <path d="M117 757l10 10 20-24" fill="none" stroke="#0B776E" stroke-width="5" class="round"/>
+  <text x="183" y="735" class="small teal">CONTENT PRESERVATION CHECKS</text>
+  <text x="183" y="771" class="body muted">Code checks text and links; the model checks meaning.</text>
+
+  <line x1="170" y1="860" x2="1240" y2="860" stroke="#17324D" stroke-width="10" class="round"/>
+  <g>
+    <rect x="195" y="816" width="220" height="88" rx="20" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <circle cx="230" cy="846" r="11" fill="#0B776E"/>
+    <text x="255" y="853" class="small teal">SUPPLIED</text>
+    <text x="230" y="884" class="body ink">assertion present</text>
+
+    <rect x="440" y="816" width="220" height="88" rx="20" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <circle cx="475" cy="846" r="11" fill="#0B776E"/>
+    <text x="500" y="853" class="small teal">QUALIFIER</text>
+    <text x="475" y="884" class="body ink">retain wording</text>
+
+    <rect x="685" y="816" width="240" height="88" rx="20" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <circle cx="720" cy="846" r="11" fill="#0B776E"/>
+    <text x="745" y="853" class="small teal">PROTECTED TEXT</text>
+    <text x="720" y="884" class="body ink">keep exact</text>
+
+    <rect x="950" y="816" width="240" height="88" rx="20" fill="#F2F7F6" stroke="#0B776E" stroke-width="3"/>
+    <circle cx="985" cy="846" r="11" fill="#0B776E"/>
+    <text x="1010" y="853" class="small teal">REQUIRED LINK</text>
+    <text x="985" y="884" class="body ink">keep present</text>
+  </g>
+
+  <path d="M1216 860 H1298" fill="none" stroke="#C47A20" stroke-width="6" stroke-dasharray="12 10" marker-end="url(#arrowAmber)" class="round"/>
+  <text x="1258" y="838" class="tiny center" fill="#9A5B12">GAP</text>
+  <rect x="1315" y="792" width="365" height="132" rx="24" fill="#FFF0D8" stroke="#C47A20" stroke-width="3"/>
+  <text x="1345" y="829" class="small" fill="#9A5B12">MISSING FACT</text>
+  <text x="1345" y="870" class="label ink">Return as a request</text>
+  <text x="1345" y="903" class="body muted">Do not invent the answer.</text>
+
+  <text x="80" y="1033" class="tiny muted">Sources: lib/content-audit.mjs • lib/simon-pipeline.mjs • index.mjs</text>
+  <text x="1720" y="1033" class="tiny muted" text-anchor="end">Owner snapshot: 2026-11-05</text>
+</svg>

@@ -1,3 +1,5 @@
+> Historical research retained for provenance. The current standalone writing rules and their evidence limits are documented in [AUDIT-DESIGN.md](AUDIT-DESIGN.md). Patent-derived formulas and earlier scoring claims below are not verified current search-engine behavior.
+
 # HANDOFF — SEO Research → Universal Writer Upgrade
 **Date:** 2026-07-07 · **Owner:** Brian · **Status:** Local copy done + verified. Live workstation NOT deployed (parked, awaiting go).
 

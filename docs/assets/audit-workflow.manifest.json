@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "1.0",
+  "project": "SEO Universal Writer — audit and revision upgrade",
+  "assetType": "project_portrait",
+  "snapshotAt": "2026-11-05T20:21:43-06:00",
+  "purpose": "Show how the independent SEO writer turns supplied evidence into a reviewable article while keeping deterministic preservation checks separate from editorial section decisions.",
+  "caption": "The independent SEO Writer plans reader intent from supplied facts, customer questions and page role; drafts; audits each section as keep, move, merge or cut; applies targeted revision; and audits the result again. The lower preservation band is not a truth checker: code checks required text and links, while model claim checks evaluate contextual consistency. Missing facts return as requests.",
+  "altText": "Architecture diagram for the independent SEO Universal Writer. Supplied facts, customer questions and page role flow left to right through intent planning, a draft, a section audit with keep, move, merge and cut decisions, targeted revision, a final audit and a reviewable article. A separate content-preservation area says that code checks text and links while the model checks meaning. Its boxes show a supplied assertion present, qualifier wording retained, protected text exact and required links present. Missing facts return as requests. Ghost Engine and StoryForge are not runtime dependencies. The image makes no test, truth-verification, ranking, traffic or publication-readiness claim.",
+  "reuseDecision": {
+    "decision": "new_authored_portrait",
+    "reason": "The audit upgrade materially changes the project architecture and had no existing portrait."
+  },
+  "statusDistinctions": {
+    "visualStatus": "source_observed_architecture",
+    "ownerTrackerStateAtSnapshot": "implementation_in_progress",
+    "parentOwnsCurrentStatus": true,
+    "notClaimed": [
+      "completion",
+      "test status or test counts",
+      "measured SEO, ranking, citation, traffic or inquiry improvement",
+      "publication readiness",
+      "live deployment"
+    ]
+  },
+  "architectureFacts": [
+    {
+      "label": "Structured input",
+      "status": "SOURCE_OBSERVED",
+      "claim": "The bounded brief carries page role, supplied facts, protected text, required links and customer questions into the planning and audit path.",
+      "sources": [
+        "lib/content-audit.mjs: normalizeBrief and briefToPrompt",
+        "lib/simon-pipeline.mjs: buildScopePrompt"
+      ]
+    },
+    {
+      "label": "Editorial flow",
+      "status": "SOURCE_OBSERVED",
+      "claim": "The optional pipeline plans intent, writes a draft, audits it, applies validated targeted revisions and audits accepted revised content again.",
+      "sources": [
+        "lib/simon-pipeline.mjs: runPipeline"
+      ]
+    },
+    {
+      "label": "Section decisions",
+      "status": "SOURCE_OBSERVED",
+      "claim": "The section audit normalizes keep-in-place, move, merge-into and cut dispositions with section anchors and reasons.",
+      "sources": [
+        "lib/content-audit.mjs: DISPOSITIONS and normalizeAudit",
+        "lib/simon-pipeline.mjs: buildAuditPrompt"
+      ]
+    },
+    {
+      "label": "Content preservation checks",
+      "status": "SOURCE_OBSERVED",
+      "claim": "Code checks the presence of required supplied-assertion text, protected text and required links. Model claim checks evaluate contextual consistency, including negation or contradiction, and revision prompts retain qualifier wording. These checks do not independently establish truth.",
+      "sources": [
+        "lib/content-audit.mjs: validateContent, claimsFor and normalizeAudit",
+        "lib/simon-pipeline.mjs: buildAuditPrompt and buildRevisionPrompt"
+      ]
+    },
+    {
+      "label": "Runtime boundary",
+      "status": "OWNER_SOURCE_AND_SOURCE_OBSERVED",
+      "claim": "This is the independent SEO Writer; its runtime uses local core modules and does not depend on Ghost Engine or StoryForge.",
+      "sources": [
+        "index.mjs: standalone local core imports",
+        "../seo-writer-audit-upgrade/roadmap-status.json: project scope"
+      ]
+    }
+  ],
+  "ownerSource": {
+    "path": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\seo-writer-audit-upgrade\\roadmap-status.json",
+    "capturedSnapshotAt": "2026-11-05T20:12:07-06:00",
+    "use": "Purpose, ownership, architecture scope and implementation-in-progress boundary. Current status remains with the parent owner."
+  },
+  "workingSources": [
+    {
+      "path": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\seo-universal-writer\\lib\\content-audit.mjs"
+    },
+    {
+      "path": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\seo-universal-writer\\lib\\simon-pipeline.mjs"
+    },
+    {
+      "path": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\seo-universal-writer\\index.mjs"
+    }
+  ],
+  "sourceHashPolicy": "Working-source hashes are intentionally omitted because parent implementation is still changing. The exact paths and dated owner snapshot identify the sources for this architecture portrait.",
+  "assets": [
+    {
+      "path": "docs/assets/audit-workflow.svg",
+      "format": "SVG",
+      "editable": true,
+      "dimensions": "1800x1100 viewBox",
+      "bytes": 11131,
+      "sha256": "9c6f2690d9aeb20df37cedf8f9054fba3615f6587997c7c139aff71ff615dbbc"
+    },
+    {
+      "path": "docs/assets/audit-workflow.png",
+      "format": "PNG",
+      "editable": false,
+      "dimensions": "1800x1100 pixels",
+      "bytes": 115850,
+      "sha256": "af7c2e944093d6b2d0ee2d4ead6282d7704155c1011ed855078738594f24156a"
+    },
+    {
+      "path": "docs/assets/audit-workflow.manifest.json",
+      "format": "JSON",
+      "editable": true,
+      "selfHash": "Not embedded; the delivery receipt reports the final manifest hash."
+    }
+  ],
+  "generationProvenance": {
+    "svg": "Hand-authored deterministic vector diagram.",
+    "png": "Locally rendered with Windows System.Drawing from the same coordinates, labels and palette as the SVG.",
+    "imageGenerationModelUsed": false,
+    "externalApiUsed": false,
+    "installedSoftware": false
+  },
+  "visualVerification": {
+    "png": {
+      "method": "Opened the final 1800x1100 PNG with the local image viewer and inspected the full canvas.",
+      "result": "PASS",
+      "checks": [
+        "all seven workflow stages are readable in order",
+        "keep, move, merge and cut labels are distinct by words and shapes",
+        "content-preservation checks are visually separate from editorial flow",
+        "amber missing-fact return is legible",
+        "no visible overlap, clipping or unreadable footer text"
+      ]
+    },
+    "svg": {
+      "method": "Parsed as XML, confirmed the 1800x1100 viewBox and checked every required visible label in source.",
+      "result": "STRUCTURE_PASS",
+      "limitation": "Direct SVG raster preview was unavailable in the local viewer. The matched PNG is the visually inspected rendering."
+    }
+  },
+  "storage": {
+    "storageClass": "bounded_documentation_assets",
+    "authoritativeDirectory": "C:\\Users\\jennb\\Documents\\Codex\\2026-11-01\\i-x20\\outputs\\seo-universal-writer\\docs\\assets",
+    "ceilingBytes": 2097152,
+    "verifiedUnderCeiling": true,
+    "solaMediaRequired": false,
+    "retention": "Retain the final SVG, PNG and manifest. No intermediate asset files were created."
+  },
+  "visualDeliveryGap": "None. The PNG is the inspected delivery view; the SVG remains the editable source."
+}

@@ -1,0 +1,59 @@
+{
+  "pageRole": "service",
+  "primaryQuestion": "What should a homeowner know before scheduling a synthetic roof leak inspection?",
+  "verifiedFacts": [
+    {
+      "id": "synthetic-hours",
+      "text": "Synthetic Roof Co. offers example inspections Monday through Friday, 8:00 a.m. to 5:00 p.m.",
+      "source": "Synthetic operator fixture; not a real business or schedule.",
+      "required": true
+    },
+    {
+      "id": "synthetic-scope",
+      "text": "The example inspection covers visible roof surfaces and an attic moisture check when the attic is safely accessible.",
+      "source": "Synthetic operator fixture; not a real service promise.",
+      "required": true
+    },
+    {
+      "id": "synthetic-follow-up",
+      "text": "A fictional written summary may be provided after the example inspection.",
+      "source": "Synthetic operator fixture; not a real deliverable.",
+      "required": false
+    }
+  ],
+  "protectedText": [
+    "Synthetic example only. No real services, prices, warranties, or availability are represented."
+  ],
+  "requiredLinks": [
+    "https://example.com/synthetic-roof-inspection"
+  ],
+  "customerQuestions": [
+    {
+      "question": "How soon should a small roof leak be inspected?",
+      "provenance": "operator",
+      "source": "Synthetic editorial question supplied for this fixture."
+    },
+    {
+      "question": "Will the inspection include an attic moisture check?",
+      "provenance": "observed",
+      "source": "Synthetic test transcript with no real customer data."
+    }
+  ],
+  "siblingPages": [
+    {
+      "topic": "Synthetic roofing services",
+      "url": "https://example.com/synthetic-roofing",
+      "role": "hub"
+    },
+    {
+      "topic": "Synthetic roof replacement",
+      "url": "https://example.com/synthetic-roof-replacement",
+      "role": "service"
+    },
+    {
+      "topic": "Synthetic roofing in Exampleville",
+      "url": "https://example.com/synthetic-roofing-exampleville",
+      "role": "location"
+    }
+  ]
+}

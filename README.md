@@ -1,38 +1,164 @@
-# SEO Universal Writer (standalone)
+# SEO Universal Writer
 
-The Universal Writer with the July 2026 SEO writing playbook, split out of Ghost Engine so it runs on its own.
+Version 1.1.0. [Build evidence](docs/BUILD-STATUS.md) · [Audit design](docs/AUDIT-DESIGN.md).
 
-Cloned on 2026-11-01 from:
-`R:\Repository-v3-worktrees\browser-sender-storyforge-offline-audio-20260926\products\browser-sender\components\ghost-engine\plugins\universal-writer`
+![SEO Writer audit workflow](docs/assets/audit-workflow.png)
 
-`uw-rewrite.mjs`, `lib\seo-playbook.mjs` and `lib\simon-pipeline.mjs` are unchanged copies. `index.mjs` imports `core\store.mjs` and `core\llm.mjs` from this folder instead of Ghost Engine's `core\`, and has the SEO additions below. Ghost Engine keeps its own copy; fixes do not sync between them.
+Architecture portrait by Ansel Sola; a source map, not measured SEO performance.
 
-## SEO additions (2026-11-01)
+This is the standalone SEO-only Universal Writer. It supports two explicit jobs:
 
-- Platforms ported from the original `platform-profiles.ts`: `gbp` (Google Business Profile; `gmb` now resolves here instead of Facebook), `google_doc` (`google-doc`, `gdoc`), `quora`, `pinterest`, `pbn`. They join blogger, google_sites, medium, wordpress, substack, tumblr, linkedin, facebook, reddit and twitter.
-- Articles and other typed content now also use brand voice, CTA and style rules (previously only social posts did).
-- New CLI flags: `--platform`, `--anchor`, `--persona`, `--tone`, `--brand-voice`, `--cta`, `--style "rule; rule"`, `--source "text"`, `--source-file path`.
+- generate content with `generate()`;
+- audit supplied content without rewriting it with `auditContent()`.
 
-## Run
+The audit adds a structured brief, section-level findings, question coverage, missing-fact requests, contextual claim checks, and deterministic preservation checks for required facts, protected text, and links. Source records in the brief are operator-supplied; the writer does not independently verify them.
 
-Set one model key (or run Ollama locally), then:
+## Requirements
+
+- Node.js 18 or newer;
+- one configured model provider, or a local Ollama server;
+- a topic for every CLI run.
+
+Provider environment variables:
 
 ```powershell
-$env:GEMINI_API_KEY = "<your key>"     # or OPENAI_API_KEY / ANTHROPIC_API_KEY, or nothing for Ollama
-node cli.mjs --type article --topic "roof repair dallas" --keywords "roof repair dallas" --words 900
-node cli.mjs --type article --topic "..." --pipeline        # premium scope -> write -> audit -> revise
-node cli.mjs --type pbn --topic "..." --platform pbn --url https://client.com --anchor "roof repair dallas"
-node cli.mjs --type gbp --topic "spring roof check" --platform gbp --city Dallas --cta "Book a free inspection"
-node cli.mjs --type social --topic "..." --platforms quora,pinterest,gbp --url https://client.com
-node server.mjs                                             # POST http://127.0.0.1:3710/api/universal-writer/generate
+$env:GEMINI_API_KEY = '<key>'       # Gemini
+$env:OPENAI_API_KEY = '<key>'       # OpenAI
+$env:ANTHROPIC_API_KEY = '<key>'    # Anthropic
+# Ollama needs no key; OLLAMA_URL defaults to http://localhost:11434
+```
+
+Select a provider with `--model gemini|openai|anthropic|ollama` or `UW_MODEL`.
+
+## Generate
+
+```powershell
+node cli.mjs --type article --topic 'roof repair dallas' --keywords 'roof repair dallas' --words 900
+node cli.mjs --type pbn --topic 'roof repair dallas' --platform pbn --url https://example.com/roofing --anchor 'roof repair dallas'
+node cli.mjs --type gbp --topic 'spring roof check' --platform gbp --city Dallas --cta 'Book an inspection'
+node cli.mjs --type social --topic 'spring roof check' --platforms quora,pinterest,gbp --url https://example.com
+```
+
+Default generation keeps the existing draft path, with an optional length-condensing call for long articles or up to two polish calls per social platform. Only an explicit `--pipeline` or `--pipeline true` enables the multi-stage scope → write → audit → revise → re-audit path and its extra model calls. `--pipeline false` leaves that path off. The pipeline normally makes three calls (scope, write, audit), or five when revision and final audit are needed; a rejected revision can stop at four. Standalone audit makes one call. The pipeline is supported for typed content; social generation rejects the pipeline flag. An accepted revision is re-audited, and there is no separate condensation pass after the pipeline. A revision candidate is rejected if its final audit introduces a critical finding, increases major or minor findings, adds a fact request, or fails validation; the original content remains in place.
+
+The main brief-driven generation workflow is:
+
+```powershell
+node cli.mjs --type article `
+  --topic 'synthetic roof leak inspection' `
+  --brief-file docs/audit-brief.example.json `
+  --pipeline `
+  --model ollama `
+  --json
+```
+
+Results are saved under `data\universal-writer\` by default. Set `UW_DATA_DIR` to change the location.
+
+## Audit existing content
+
+`--audit` requires content from `--source` or `--source-file`. It reports on the supplied content and never prints a rewritten article.
+
+The repository example is deliberately synthetic: it describes no real roofing company, customer, price, warranty, or availability.
+
+```powershell
+node cli.mjs --audit --type article --topic 'synthetic roof leak inspection' `
+  --brief-file docs/audit-brief.example.json `
+  --source "# Synthetic roof leak inspection`n`nSynthetic example only. No real services, prices, warranties, or availability are represented."
+
+node cli.mjs --audit --topic 'synthetic roof leak inspection' `
+  --brief-file docs/audit-brief.example.json `
+  --source-file .\draft.md `
+  --json
+```
+
+Plain output is a concise operator report with status, counts, sections, findings, and missing facts. `--json` prints the complete result:
+
+```text
+{
+  content,
+  scope: null,
+  audit: {
+    findings, sections, questionCoverage, claimChecks, factRequests,
+    counts, status, score: null, validationWarnings,
+    factualVerification: 'supplied_sources_not_independently_verified'
+  },
+  validation
+}
+```
+
+Normalized statuses are `PASS`, `MINOR_FIXES`, `REWRITE`, and `REVIEW_REQUIRED`. Findings use `evidence`, `scope`, `value`, `duplication`, `clarity`, or `questions`, with `critical`, `major`, or `minor` severity. Counts are derived as `{total,critical,major,minor,byCriterion}` and `score` remains `null`. Invalid model JSON becomes a safe `REVIEW_REQUIRED` report with diagnostics rather than a successful audit or a process crash.
+
+Run `node cli.mjs --help` for every flag. Exit `0` means a valid normalized result, including `MINOR_FIXES` or `REWRITE` results with findings. Exit `2` means the audit is incomplete with `REVIEW_REQUIRED`; its JSON or plain report contains the diagnostics. Exit `1` means an input or runtime failure prevented a result. Invalid brief JSON, unreadable files, and missing audit content are exit `1`; malformed provider output or a caught provider failure normalizes to `REVIEW_REQUIRED` and exits `2`.
+
+## Audit brief
+
+Pass a JSON object with `--brief-file`. Omitted optional arrays default to empty arrays, and `pageRole` defaults to `article`. Audit content is rejected above 60,000 characters rather than silently sliced. The normalized brief is rejected above 30,000 serialized characters; general brief arrays accept at most 24 items and `customerQuestions` accepts at most 16.
+
+| Field | Contract |
+|---|---|
+| `pageRole` | `article`, `hub`, `service`, or `location` |
+| `primaryQuestion` | The question the page must answer |
+| `verifiedFacts` | `{id,text,source,required?}` records supplied by the operator |
+| `protectedText` | Normalized visible text that must survive; markup/whitespace may differ |
+| `requiredLinks` | HTTP(S) URLs that must remain as a real link target or plain-text URL |
+| `customerQuestions` | `{question,provenance,source?}` with `operator` or `observed` provenance |
+| `siblingPages` | `{topic,url,role}` records for hub/spoke overlap checks |
+
+Facts marked `required: true` and all protected text must survive as exact normalized visible text, including qualifiers; markup and whitespace differences alone do not fail them. Required URLs may survive as an href or a plain-text URL. The audit reports violations; it does not invent replacement facts or claim that supplied sources were independently checked.
+
+Every supplied fact—including optional facts—and every protected-text entry also requires a contextual `audit.claimChecks` record. Fact IDs are `fact-{fact.id}`; protected-text IDs are `protected-{1-based index}`. Each record is `{id,consistency,sectionId,excerpt,reason}`, where `consistency` is `consistent`, `contradicted`, or `not_used`. A used claim must quote an exact excerpt found in its named section. An unused optional fact may use `not_used` with `sectionId: null` and an empty excerpt. Missing checks make the audit `REVIEW_REQUIRED`; a contextual contradiction adds a critical `model_judgment` finding.
+
+The deterministic validator only establishes presence of required facts, protected text, and required URLs. It does not establish semantic consistency or external truth; `claimChecks` are model judgments against the supplied assertions, not independent source verification.
+
+Question coverage prefers the brief's `primaryQuestion`. If it is absent, the scope's observable intent is the fallback. Scope `tier1_questions`, `faq_questions`, and `customer_questions` are labeled `inferred` unless the same question came from the brief with `operator` or `observed` provenance. Scope `fact_requests` remain in `audit.factRequests` even when the audit model omits them, and unresolved requests survive an accepted revision until an operator supplies a new brief with evidence.
+
+See [docs/audit-brief.example.json](docs/audit-brief.example.json) and [docs/AUDIT-DESIGN.md](docs/AUDIT-DESIGN.md).
+
+## Server
+
+```powershell
+node server.mjs
+```
+
+The default route is `POST http://127.0.0.1:3710/api/universal-writer/generate`.
+
+Audit supplied content over HTTP with `POST http://127.0.0.1:3710/api/universal-writer/audit`:
+
+```json
+{
+  "topic": "synthetic roof leak inspection",
+  "content": "# Synthetic roof leak inspection\n\nSynthetic page content.",
+  "config": {
+    "brief": {
+      "pageRole": "article",
+      "primaryQuestion": "What should a homeowner know before scheduling a synthetic roof leak inspection?",
+      "verifiedFacts": [],
+      "protectedText": [],
+      "requiredLinks": [],
+      "customerQuestions": [],
+      "siblingPages": []
+    }
+  },
+  "model": "ollama"
+}
+```
+
+The route returns the same audit result contract as CLI `--json`; it audits `content` and does not rewrite it.
+
+## Tests
+
+```powershell
 npm test
 ```
 
-Pick a provider with `--model gemini|openai|anthropic|ollama` or `UW_MODEL`. Results are saved as JSON under `data\universal-writer\` (override with `UW_DATA_DIR`).
+CLI integration tests use a loopback fixture provider and make no paid model calls.
 
-## Docs
+## Design provenance and limits
 
-- `docs\seo-writing-research.md`: full research with per-claim citations
-- `docs\google-updates-seo-playbook.html`: readable version
-- `docs\seo-writing-guide.html`: "How Google Wants You to Write"
-- `docs\HANDOFF-SEO-WRITER-2026-07-07.md`: how the research became the writer rules
+The stronger audit adapts ideas from Simon's public `llm-audit` at pinned commit [`004ac42c5d415c543134ad02917927df9d2bb9bf`](https://github.com/limeygent/llm-audit/commit/004ac42c5d415c543134ad02917927df9d2bb9bf). It is a smaller contract for this writer, not a verbatim copy of Simon's full audit system.
+
+Google's current [AI features and your website](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) guidance says the same SEO fundamentals apply to AI features and that there are no additional technical requirements. This writer's section, coverage, and extractability checks are product heuristics, not Google ranking factors. Passing an audit does not promise rankings, traffic, citations, conversions, or SEO uplift.
+
+The earlier README assertion that `uw-rewrite.mjs`, `lib\seo-playbook.mjs`, and `lib\simon-pipeline.mjs` were unchanged copies is obsolete. The standalone project has evolved independently, and Ghost Engine does not automatically receive these changes.
+
+The pre-existing files under `docs\` remain historical research and handoff material unless they explicitly say otherwise. They should not be read as current product guarantees.
