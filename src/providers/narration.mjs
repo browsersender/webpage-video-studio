@@ -101,6 +101,7 @@ async function captureScene({ scene, settings, signal, onSessionStart }) {
   let remoteFailure = '';
   const modelEvidence = [];
   const primaryModel = String(settings.codexModel || DEFAULT_CODEX_MODEL);
+  let result;
   try {
     rpc.onEvent = event => {
       if (event.method === 'thread/realtime/sdp') answer = String(event.params?.sdp || '');
@@ -181,14 +182,18 @@ async function captureScene({ scene, settings, signal, onSessionStart }) {
     if (!transcriptMatches(scene.narration, transcript)) throw unknownOutcome('Narration transcript did not exactly match the requested words; the attempt is retained and will not repeat automatically.', { threadId, transcriptFingerprint: fingerprint(transcript) });
     const pcm = Buffer.from(captured.pcm, 'base64');
     if (!pcm.length || pcm.length % 2) throw unknownOutcome('Narration returned no decodable PCM16 audio.', { threadId });
-    return { pcm, sampleRate: Number(captured.sampleRate) || SAMPLE_RATE, transcript, completion, threadId, clientVersion: status.runtime.version, primaryThreadModel: primaryModel, modelEvidence: [...new Set([...modelEvidence, ...(captured.models || [])])], voiceEvidence: [...new Set(captured.voices || [])], deniedServerRequests: [...rpc.deniedRequests] };
+    result = { pcm, sampleRate: Number(captured.sampleRate) || SAMPLE_RATE, transcript, completion, threadId, clientVersion: status.runtime.version, primaryThreadModel: primaryModel, modelEvidence: [...new Set([...modelEvidence, ...(captured.models || [])])], voiceEvidence: [...new Set(captured.voices || [])], deniedServerRequests: [...rpc.deniedRequests] };
+    return result;
   } catch (error) {
     if (sessionStarted && error.code !== 'UNKNOWN_OUTCOME') throw unknownOutcome(error.message, { threadId });
     throw error;
   } finally {
     if (sessionStarted && threadId) { try { await rpc.call('thread/realtime/stop', { threadId }, 3000); } catch { /* best effort */ } }
     rpc.close();
-    await chrome?.close();
+    try { await chrome?.close(); } catch (error) {
+      // Cleanup must not erase verified audio or mask the real capture error.
+      if (result) result.cleanupIssue = error.message;
+    }
   }
 }
 
@@ -234,7 +239,7 @@ async function narrationChunk({ job, scene, outputDir, settings, signal, onProgr
     const complete = await saveReceipt(file, receipt, {
       state: 'complete',
       asset: { kind: 'audio', ...identity, contentType: 'audio/wav', sampleRate: capture.sampleRate, samples: trimmed.pcm.length / 2, durationSeconds },
-      evidence: { transcript: capture.transcript, transcriptFingerprint: fingerprint(capture.transcript), completion: capture.completion, clientVersion: capture.clientVersion, primaryThreadModel: capture.primaryThreadModel, requestedVoice: null, reportedVoices: capture.voiceEvidence, voiceContinuity: 'unproven', reportedRealtimeModels: capture.modelEvidence, deniedServerRequests: capture.deniedServerRequests, quota: { reservePercent: settings.reservePercent ?? 10, before, after } },
+      evidence: { transcript: capture.transcript, transcriptFingerprint: fingerprint(capture.transcript), completion: capture.completion, clientVersion: capture.clientVersion, primaryThreadModel: capture.primaryThreadModel, requestedVoice: null, reportedVoices: capture.voiceEvidence, voiceContinuity: 'unproven', reportedRealtimeModels: capture.modelEvidence, deniedServerRequests: capture.deniedServerRequests, ...(capture.cleanupIssue ? { cleanupIssue: capture.cleanupIssue } : {}), quota: { reservePercent: settings.reservePercent ?? 10, before, after } },
     });
     onProgress?.({ stage: 'narration', sceneId: scene.id, state: 'complete', durationSeconds });
     return { asset: complete.asset, receipt: complete };

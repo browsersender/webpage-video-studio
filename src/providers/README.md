@@ -4,6 +4,8 @@ Webpage Video Studio uses the user's native ChatGPT-signed-in Codex installation
 
 The provider layer never calls StoryForge, Scene Studio, Image Studio, a paid API fallback, or a separate video service. It stores no API key. Codex child processes receive an allowlisted environment and require verified ChatGPT subscription authentication.
 
+The isolated media processes use the native ChatGPT Codex endpoint. A text router configured for the desktop is not assumed to support image generation or realtime audio. Image generation enables its native tool host with the rest of the capability profile restricted. A Windows cleanup delay in the disposable narration profile does not invalidate a capture that already passed transcript verification.
+
 ## Exports
 
 - `readiness(settings)` performs read-only checks. `capabilities.motion` is always `false`, with the unsupported reason retained in `capabilityIssues.motion`. Motion is optional and does not make overall provider readiness false; `ready` depends only on planning, images, and narration.

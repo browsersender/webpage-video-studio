@@ -1,7 +1,10 @@
 import { spawn } from 'node:child_process';
 import { ProviderError } from './errors.mjs';
-import { codexCapabilityStatus, codexExecEnvironment } from './codex.mjs';
+import { CHATGPT_CODEX_ENDPOINT, codexCapabilityStatus, codexExecEnvironment } from './codex.mjs';
 import { redactError } from './util.mjs';
+
+// The isolated ChatGPT session needs native realtime transport; inherited
+// text-router URLs may accept model calls but cannot negotiate realtime audio.
 
 export class CodexAppServer {
   constructor(settings = {}, capability = 'narration') {
@@ -19,6 +22,7 @@ export class CodexAppServer {
       ...runtime.launcher.args,
       'app-server', '--listen', 'stdio://',
       '-c', 'forced_login_method=chatgpt', '-c', 'model_provider=openai',
+      '-c', `openai_base_url=${JSON.stringify(CHATGPT_CODEX_ENDPOINT)}`,
       '-c', 'approval_policy=never', '-c', 'sandbox_mode=read-only',
       '-c', 'mcp_servers={}', '-c', 'shell_environment_policy.inherit=none',
       '--strict-config', ...containment.args,

@@ -18,6 +18,18 @@ export function resolveChrome(settings = {}) {
   return WINDOWS_CHROME.find(file => fs.existsSync(file)) || null;
 }
 
+async function removeOwnedProfile(profile) {
+  const temp = await fsp.realpath(os.tmpdir());
+  const actual = await fsp.realpath(profile).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (!actual) return;
+  if (path.relative(temp, path.dirname(actual)) !== '' || !/^wvs-chrome-[\w-]+$/u.test(path.basename(actual)) ||
+      (await fsp.lstat(profile)).isSymbolicLink()) throw new Error('Refused to clean a path outside the narration temp profile.');
+  await fsp.rm(actual, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
+
 class CdpClient {
   constructor(url) {
     if (typeof WebSocket !== 'function') throw new ProviderError('PROVIDER_UNAVAILABLE', 'Node WebSocket support is required for the Chrome narration transport.');
@@ -68,6 +80,24 @@ export async function launchCaptureChrome(settings = {}, signal) {
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--autoplay-policy=no-user-gesture-required', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
   ], { env: minimalChildEnv(), stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+  const exited = new Promise(resolve => child.once('close', resolve));
+  let closed = false;
+  const close = async cdp => {
+    if (closed) return;
+    closed = true;
+    if (cdp && child.exitCode === null && child.signalCode === null) {
+      try { await cdp.call('Browser.close', {}, 3000); } catch { /* browser may exit before responding */ }
+    }
+    cdp?.close();
+    if (child.exitCode === null && child.signalCode === null) {
+      await Promise.race([exited, sleep(1500)]);
+      if (child.exitCode === null && child.signalCode === null) {
+        try { child.kill(); } catch { /* wait for the owned process to close */ }
+      }
+    }
+    await Promise.race([exited, sleep(4000)]);
+    await removeOwnedProfile(profile);
+  };
   child.stderr.setEncoding('utf8');
   let stderr = '';
   let browserWs = null;
@@ -82,8 +112,7 @@ export async function launchCaptureChrome(settings = {}, signal) {
     await sleep(100, signal);
   }
   if (!browserWs) {
-    try { child.kill(); } catch { /* best effort */ }
-    await fsp.rm(profile, { recursive: true, force: true });
+    await close().catch(() => {});
     throw new ProviderError('PROVIDER_UNAVAILABLE', `Chrome DevTools did not start: ${redactError(stderr) || '(no diagnostic)'}`);
   }
   const endpoint = new URL(browserWs);
@@ -97,23 +126,22 @@ export async function launchCaptureChrome(settings = {}, signal) {
     if (!pageTarget) await sleep(100, signal);
   }
   if (!pageTarget) {
-    try { child.kill(); } catch { /* best effort */ }
-    await fsp.rm(profile, { recursive: true, force: true });
+    await close().catch(() => {});
     throw new ProviderError('PROVIDER_UNAVAILABLE', 'Chrome opened but exposed no capturable page.');
   }
   const cdp = new CdpClient(pageTarget.webSocketDebuggerUrl);
-  await cdp.open();
-  await cdp.call('Runtime.enable');
+  try {
+    await cdp.open();
+    await cdp.call('Runtime.enable');
+  } catch (error) {
+    await close(cdp).catch(() => {});
+    throw error;
+  }
   return {
     cdp,
     child,
     executable,
-    async close() {
-      try { await cdp.call('Browser.close', {}, 3000); } catch { try { child.kill(); } catch { /* best effort */ } }
-      cdp.close();
-      await Promise.race([new Promise(resolve => child.once('exit', resolve)), sleep(3000).then(() => { try { child.kill(); } catch { /* best effort */ } })]);
-      await fsp.rm(profile, { recursive: true, force: true });
-    },
+    close: () => close(cdp),
   };
 }
 

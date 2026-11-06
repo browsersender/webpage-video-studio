@@ -7,6 +7,7 @@ import { launcherFor, minimalChildEnv, probeExecutable, redactError, resolveExec
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 export const DEFAULT_CODEX_MODEL = 'gpt-5.6-sol';
 export const DEFAULT_CODEX_EFFORT = 'xhigh';
+export const CHATGPT_CODEX_ENDPOINT = 'https://chatgpt.com/backend-api/codex';
 
 function desktopCodex() {
   if (process.platform !== 'win32') return null;
@@ -70,7 +71,7 @@ const TOOL_FEATURES = [
 ];
 const PROFILE_ALLOWED = {
   planning: new Set(),
-  image: new Set(['image_generation']),
+  image: new Set(['image_generation', 'code_mode_host']),
   narration: new Set(['realtime_conversation']),
 };
 const featureCache = new Map();
@@ -195,6 +196,7 @@ export async function runCodexExec({ settings = {}, prompt, cwd, images = [], si
   const args = [
     'exec', '-m', model, '-c', `model_reasoning_effort=${effort}`,
     '-c', 'forced_login_method=chatgpt', '-c', 'model_provider=openai',
+    ...(capability === 'image' ? ['-c', `openai_base_url=${JSON.stringify(CHATGPT_CODEX_ENDPOINT)}`] : []),
     '-c', 'mcp_servers={}', '-c', 'shell_environment_policy.inherit=none',
     '-s', 'read-only', '--strict-config', '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules',
     ...containment.args,

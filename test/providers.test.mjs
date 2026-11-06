@@ -96,7 +96,7 @@ test('Codex discovery uses Windows-safe launchers, exact supported profiles, and
   const log = path.join(root, 'env-log.jsonl');
   await fsp.mkdir(home, { recursive: true });
   await fsp.writeFile(path.join(home, 'auth.json'), '{}');
-  await fsp.writeFile(fake, `import fs from 'node:fs';\nconst a=process.argv.slice(2);fs.appendFileSync(${JSON.stringify(log)},JSON.stringify({keys:Object.keys(process.env),api:Boolean(process.env.OPENAI_API_KEY),publish:Boolean(process.env.YOUTUBE_TOKEN)})+'\\n');\nif(a.includes('--version')) console.log('codex-cli 0.160.1');\nelse if(a.includes('login')&&a.includes('status')) console.log('Logged in using ChatGPT');\nelse if(a.includes('exec')&&a.includes('--help')) console.log('--strict-config --ignore-user-config --ignore-rules --disable --enable --sandbox --json --output-last-message');\nelse if(a.includes('features')&&a.includes('list')) console.log(['apps stable true','browser_use stable true','computer_use stable true','image_generation stable true','plugins stable true','realtime_conversation stable true','shell_tool stable true','unified_exec stable true','standalone_web_search under-development false','skip_host_skill_discovery under-development false'].join('\\n'));\nelse process.exitCode=2;\n`);
+  await fsp.writeFile(fake, `import fs from 'node:fs';\nconst a=process.argv.slice(2);fs.appendFileSync(${JSON.stringify(log)},JSON.stringify({keys:Object.keys(process.env),api:Boolean(process.env.OPENAI_API_KEY),publish:Boolean(process.env.YOUTUBE_TOKEN)})+'\\n');\nif(a.includes('--version')) console.log('codex-cli 0.160.1');\nelse if(a.includes('login')&&a.includes('status')) console.log('Logged in using ChatGPT');\nelse if(a.includes('exec')&&a.includes('--help')) console.log('--strict-config --ignore-user-config --ignore-rules --disable --enable --sandbox --json --output-last-message');\nelse if(a.includes('features')&&a.includes('list')) console.log(['apps stable true','browser_use stable true','computer_use stable true','code_mode_host stable true','image_generation stable true','plugins stable true','realtime_conversation stable true','shell_tool stable true','unified_exec stable true','standalone_web_search under-development false','skip_host_skill_discovery under-development false'].join('\\n'));\nelse process.exitCode=2;\n`);
   const previousApi = process.env.OPENAI_API_KEY;
   const previousPublish = process.env.YOUTUBE_TOKEN;
   process.env.OPENAI_API_KEY = 'must-not-leak';
@@ -112,7 +112,9 @@ test('Codex discovery uses Windows-safe launchers, exact supported profiles, and
     assert.ok(planning.profile.disabled.includes('shell_tool'));
     assert.ok(planning.profile.disabled.includes('unified_exec'));
     assert.ok(planning.profile.disabled.includes('image_generation'));
-    assert.deepEqual(image.profile.enabled, ['image_generation']);
+    assert.deepEqual(image.profile.enabled, ['image_generation', 'code_mode_host']);
+    assert.ok(image.profile.disabled.includes('shell_tool'));
+    assert.ok(planning.profile.disabled.includes('code_mode_host'));
     assert.ok(image.profile.disabled.includes('realtime_conversation'));
     const rows = (await fsp.readFile(log, 'utf8')).trim().split(/\r?\n/u).map(JSON.parse);
     assert.ok(rows.length >= 4);

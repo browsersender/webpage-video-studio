@@ -64,7 +64,7 @@ export function buildImagePrompt({ scene, brand }) {
     'Do not use a shell, create text files, browse, modify project files, or call any other provider. Generated image bytes must remain where image_gen saves them. Stop without retrying if the image tool fails.',
     'Do not draw words, logos, phone numbers, URLs, signs, captions, watermarks, user interfaces, or letter-like marks. Branding is added deterministically later.',
     'When photographic visual-reference images are attached, use them only for consistent real-world appearance, materials, palette, and atmosphere. Never copy or generate a logo, signature, sign, or text from a reference.',
-    'Then reply with one JSON line only: {"calls":1,"model":"reported image model or UNKNOWN"}. An answer is not output proof; the saved PNG is authoritative.',
+    'If the tool succeeds, reply with one JSON line: {"calls":1,"model":"reported image model or UNKNOWN"}. If the tool fails, return its short diagnostic and do not retry. The saved PNG is the authoritative result.',
     `BRAND VISUAL CONTEXT: ${JSON.stringify({ name: brand.name, colors: brand.colors || {}, visualStyle: brand.visualStyle || '' })}`,
     'PROMPT START',
     scene.visualPrompt,
