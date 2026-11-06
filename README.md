@@ -162,3 +162,13 @@ Google's current [AI features and your website](https://developers.google.com/se
 The earlier README assertion that `uw-rewrite.mjs`, `lib\seo-playbook.mjs`, and `lib\simon-pipeline.mjs` were unchanged copies is obsolete. The standalone project has evolved independently, and Ghost Engine does not automatically receive these changes.
 
 The pre-existing files under `docs\` remain historical research and handoff material unless they explicitly say otherwise. They should not be read as current product guarantees.
+
+## Internal linking
+
+```powershell
+node cli.mjs link-plan path/to/inventory.json path/to/built-site path/to/link-report.json
+```
+
+This is a deterministic, read-only planning command for the built pages. It writes a new report (never overwrites an existing file) and makes no model requests. The inventory is supplied by the site builder: an HTTP(S) `origin`, `pages` with canonical directory `path`, editorial `root` phrase and page `kind`, and `sets` with `hub`, `category`, `members` and mapped `services`. Local pages can also identify their `city`, `cityName`, `cityHub` and parent `service`. Paths are site-relative, lowercase and end in a slash. See [the portable policy module](lib/internal-links.cjs) for the exact planner contract; Wildlife Roofing writes a complete example at `work/internal-linking/inventory.json` on each build.
+
+Each page report gives groups of distinct destinations, their root phrases, and inherited first-anchor variants, with the location and document order of the existing anchor. A later variant such as “Roofing Dallas” never supersedes “Dallas Roofing” in the audit. The planner works on static HTML, treats query/fragment variants as the same canonical directory route, and has no arbitrary number of links per page. It leaves already-linked destinations in place. This is an editorial placement rule and audit, not a claim about Google's private classifier.

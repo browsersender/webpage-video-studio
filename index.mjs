@@ -13,6 +13,7 @@ import { callLLM, getDefaultModel } from './core/llm.mjs';
 import { SEO_CORE_RULES, SEO_TYPE_RULES, scoreSeoQuality } from './lib/seo-playbook.mjs';
 import { runPipeline, auditDraft } from './lib/simon-pipeline.mjs';
 import { normalizeBrief, briefToPrompt, validateContent, plainText } from './lib/content-audit.mjs';
+import internalLinks from './lib/internal-links.cjs';
 
 const store = new Store('universal-writer');
 
@@ -869,4 +870,5 @@ export async function auditContent(req = {}) {
 }
 
 export { generate, score, PLATFORM_PROFILES, resolveProfile, buildPlatformPrompt };
+export const { anchorOrder, planInternalLinks } = internalLinks;
 export default { routes, generate, auditContent };

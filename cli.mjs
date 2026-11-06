@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /** CLI for generation and read-only content audits. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import internalLinks from './lib/internal-links.cjs';
 import { auditContent, generate } from './index.mjs';
 
 const HELP = `SEO Universal Writer
@@ -8,10 +10,12 @@ const HELP = `SEO Universal Writer
 Usage:
   node cli.mjs --type article --topic "..." [generation options]
   node cli.mjs --audit --type article --topic "..." --source-file page.md [audit options]
+  node cli.mjs link-plan <inventory.json> <built-site-dir> <report.json>
 
 Modes:
   (default)             Generate content with generate().
   --audit               Audit supplied content with auditContent(); does not rewrite it.
+  link-plan             Plan internal links from a local site inventory and built HTML. No model calls.
   --pipeline [true]     Explicitly enable scope/write/audit/revise/re-audit for typed content.
                         Omit it (or pass false) to avoid those extra model calls. Social rejects it.
 
@@ -243,7 +247,24 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+async function entry() {
+  if (process.argv[2] !== 'link-plan') return main();
+  const [file, siteDir, output, extra] = process.argv.slice(3);
+  if (!file || !siteDir || !output || extra) throw new Error('Usage: link-plan <inventory.json> <built-site-dir> <report.json>');
+  const inventory = JSON.parse(readFileSync(file, 'utf8'));
+  const root = realpathSync(siteDir);
+  const readHtml = route => {
+    const target = realpathSync(path.resolve(root, '.' + route + 'index.html'));
+    const relative = path.relative(root, target);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Route leaves the site root: ${route}`);
+    return readFileSync(target, 'utf8');
+  };
+  const plan = internalLinks.planInternalLinks(inventory, readHtml);
+  writeFileSync(output, JSON.stringify({ policy: internalLinks.POLICY, pages: Object.fromEntries(plan) }) + '\n', { flag: 'wx' });
+  console.log(`Planned internal links for ${plan.size} pages: ${output}`);
+}
+
+entry().catch((error) => {
   console.error(`Error: ${error.message}`);
   process.exitCode = 1;
 });
