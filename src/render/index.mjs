@@ -166,10 +166,11 @@ async function verifyFinal(tools, file, expected, stage, signal) {
 function brandFilter({ logoIndex, primary, accent }) {
   const filters = ['[0:v:0]setpts=PTS-STARTPTS[base]'];
   const brandedOutput = logoIndex === null ? 'vout' : 'branded';
-  filters.push(`[base]drawbox=x=0:y=0:w=iw:h=104:color=0x${primary}@0.78:t=fill,drawtext=font='Arial':textfile='brand-name.txt':expansion=none:fontcolor=0xFFFFFF:borderw=1:bordercolor=black@0.65:fontsize=42:x=48:y=(104-text_h)/2,drawbox=x=0:y=h-220:w=iw:h=220:color=0x${primary}@0.84:t=fill,drawtext=font='Arial':textfile='page-title.txt':expansion=none:fontcolor=0xFFFFFF:borderw=1:bordercolor=black@0.65:fontsize=44:line_spacing=8:x=48:y=h-202,drawtext=font='Arial':textfile='cta.txt':expansion=none:fontcolor=0x${accent}:borderw=1:bordercolor=black@0.65:fontsize=32:x=48:y=h-82,subtitles=filename='captions.srt':charenc=UTF-8:force_style='FontName=Arial,FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BackColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=245,Alignment=2'[${brandedOutput}]`);
+  const logoPanel = logoIndex === null ? '' : ',drawbox=x=iw-294:y=12:w=260:h=80:color=white@0.94:t=fill';
+  filters.push(`[base]drawbox=x=0:y=0:w=iw:h=104:color=0x${primary}@0.78:t=fill,drawtext=font='Arial':textfile='brand-name.txt':expansion=none:fontcolor=0xFFFFFF:borderw=1:bordercolor=black@0.65:fontsize=42:x=48:y=(104-text_h)/2,drawbox=x=0:y=ih-220:w=iw:h=220:color=0x${primary}@0.84:t=fill,drawtext=font='Arial':textfile='page-title.txt':expansion=none:fontcolor=0xFFFFFF:borderw=1:bordercolor=black@0.65:fontsize=44:line_spacing=8:x=48:y=h-202,drawtext=font='Arial':textfile='cta.txt':expansion=none:fontcolor=0x${accent}:borderw=1:bordercolor=black@0.65:fontsize=32:x=48:y=h-82,subtitles=filename='captions.srt':charenc=UTF-8:force_style='FontName=Arial,FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BackColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,MarginV=65,Alignment=2'${logoPanel}[${brandedOutput}]`);
   if (logoIndex !== null) {
-    filters.push(`[${logoIndex}:v:0]scale=240:-2:force_original_aspect_ratio=decrease,format=rgba,colorchannelmixer=aa=0.92[logo]`);
-    filters.push('[branded][logo]overlay=W-w-48:48:format=auto[vout]');
+    filters.push(`[${logoIndex}:v:0]scale=240:64:force_original_aspect_ratio=decrease,format=rgba[logo]`);
+    filters.push('[branded][logo]overlay=W-164-w/2:52-h/2:format=auto[vout]');
   }
   return filters;
 }
