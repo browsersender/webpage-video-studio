@@ -172,3 +172,24 @@ node cli.mjs link-plan path/to/inventory.json path/to/built-site path/to/link-re
 This is a deterministic, read-only planning command for the built pages. It writes a new report (never overwrites an existing file) and makes no model requests. The inventory is supplied by the site builder: an HTTP(S) `origin`, `pages` with canonical directory `path`, editorial `root` phrase and page `kind`, and `sets` with `hub`, `category`, `members` and mapped `services`. Local pages can also identify their `city`, `cityName`, `cityHub` and parent `service`. Paths are site-relative, lowercase and end in a slash. See [the portable policy module](lib/internal-links.cjs) for the exact planner contract; Wildlife Roofing writes a complete example at `work/internal-linking/inventory.json` on each build.
 
 Each page report gives groups of distinct destinations, their root phrases, and inherited first-anchor variants, with the location and document order of the existing anchor. A later variant such as “Roofing Dallas” never supersedes “Dallas Roofing” in the audit. The planner works on static HTML, treats query/fragment variants as the same canonical directory route, and has no arbitrary number of links per page. It leaves already-linked destinations in place. This is an editorial placement rule and audit, not a claim about Google's private classifier.
+
+## Local neighborhood guides from public records
+
+A repeatable version of the Wildlife Roofing neighborhood research: one command gathers the public records for a place, the model drafts only from them, and a validator checks the result before it is published with external links back to every source.
+
+```powershell
+node cli.mjs local dossier --name "The Enclave" --city allen --out local-evidence
+node cli.mjs local grep local-evidence\allen\the-enclave\pack.json "masonry|tile|retention"
+node cli.mjs local proof local-evidence\allen\the-enclave\pack.json 9 --label tile-8-12 --url "<ordinance url from the pack>"
+node cli.mjs local draft local-evidence\allen\the-enclave\pack.json --siblings content\place-neighborhood-sonnet-allen.cjs
+node cli.mjs local check content\place-neighborhood-sonnet-allen.cjs --ledger work\...\sonnet-allen-claims.json
+node cli.mjs local render entry.json --ledger ledger.json --out html
+```
+
+- `dossier` reads the city GIS outline (or Dallas parcel legal text), intersects creeks, ponds, floodplain, parks, trails, alleys and zoning at 0/150/500 ft, follows document links on matching GIS rows (including Laserfiche WebLink ordinances, exported as the city's PDF), searches the Texas HOA certificate registry for the place and its association name, and captures each document. Every source is stored as page text plus `sha256`; scanned pages are OCR'd with the Windows engine. No PDFs are kept. Cities live in [config/places.json](config/places.json) (Allen and Dallas today; add a city by adding its layers).
+- `draft` sends only the pack text to the model, then builds the claims ledger (URL, sha256, cited pages, one-line proof, mustFire, mustStaySilent, gaps) from the captured hashes, validates, and gives the model one repair pass.
+- `check` enforces: every fact cited to a captured, hashed source; no claims of own jobs, reviews, credentials, roof condition, animal presence, current HOA duties or address-specific permission (negated cautions and sentences attributed to a cited document are allowed); service notes phrased as checks or conditionals; wildlife services only with cited habitat evidence; valid service slugs per profile (`roofing`, `wildlife`, or both); and a wrong-place control (copied sibling facts, other place names, swapped cities, cited sources that never name the place). Exit code 2 on errors; warnings are review flags.
+- `render` writes an HTML fragment per place with numbered external citations (`rel="noopener"`, new tab), PDF citations opening at the cited page, a sources list, and a JSON-LD `citation` array.
+- `proof` re-fetches the source, refuses it if the content changed (regenerated WebLink exports match through `contentSha256`, which ignores export dates and `/ID`), and saves a page PNG of at most 300 KB.
+
+PDF support uses the optional `pdfjs-dist` 6 dependency with eval disabled. The validator proves structure and provenance, not truth; a person still reviews before publishing.

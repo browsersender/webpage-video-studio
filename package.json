@@ -4,13 +4,21 @@
   "description": "Independent SEO writer with evidence briefs, section audits, protected-content checks and targeted revisions.",
   "type": "module",
   "main": "index.mjs",
-  "bin": { "seo-writer": "cli.mjs" },
-  "engines": { "node": ">=18" },
+  "bin": {
+    "seo-writer": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.mjs",
     "write": "node cli.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "optionalDependencies": {
+    "@napi-rs/canvas": "^1.1.0",
+    "pdfjs-dist": "^6.5.438"
+  }
 }

@@ -11,11 +11,13 @@ Usage:
   node cli.mjs --type article --topic "..." [generation options]
   node cli.mjs --audit --type article --topic "..." --source-file page.md [audit options]
   node cli.mjs link-plan <inventory.json> <built-site-dir> <report.json>
+  node cli.mjs local <dossier|draft|check|render|fetch|grep|proof> ...   (run "local help")
 
 Modes:
   (default)             Generate content with generate().
   --audit               Audit supplied content with auditContent(); does not rewrite it.
   link-plan             Plan internal links from a local site inventory and built HTML. No model calls.
+  local                 Research neighborhood guides from public records with cited, hashed sources.
   --pipeline [true]     Explicitly enable scope/write/audit/revise/re-audit for typed content.
                         Omit it (or pass false) to avoid those extra model calls. Social rejects it.
 
@@ -248,6 +250,7 @@ async function main() {
 }
 
 async function entry() {
+  if (process.argv[2] === 'local') return (await import('./local-cli.mjs')).localMain(process.argv.slice(3));
   if (process.argv[2] !== 'link-plan') return main();
   const [file, siteDir, output, extra] = process.argv.slice(3);
   if (!file || !siteDir || !output || extra) throw new Error('Usage: link-plan <inventory.json> <built-site-dir> <report.json>');
