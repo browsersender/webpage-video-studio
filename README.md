@@ -6,10 +6,11 @@ Version 1.1.0. [Build evidence](docs/BUILD-STATUS.md) · [Audit design](docs/AUD
 
 Architecture portrait by Ansel Sola; a source map, not measured SEO performance.
 
-This is the standalone SEO-only Universal Writer. It supports two explicit jobs:
+Universal Writer researches, writes, and audits SEO content. It also reports search visibility.
 
-- generate content with `generate()`;
-- audit supplied content without rewriting it with `auditContent()`.
+- Generate content with `generate()` and audit supplied copy with `auditContent()`.
+- Use `local dossier` to collect public records for neighborhood pages and `local render` to publish citations beside supported claims.
+- Use `visibility` to see which tracked names appear in an AI Overview and which URLs the overview cites.
 
 The audit adds a structured brief, section-level findings, question coverage, missing-fact requests, contextual claim checks, and deterministic preservation checks for required facts, protected text, and links. Source records in the brief are operator-supplied; the writer does not independently verify them.
 
@@ -17,7 +18,7 @@ The audit adds a structured brief, section-level findings, question coverage, mi
 
 - Node.js 18 or newer;
 - one configured model provider, or a local Ollama server;
-- a topic for every CLI run.
+- a topic for generation and content audits. Visibility imports run offline without a model.
 
 Provider environment variables:
 
@@ -29,6 +30,19 @@ $env:ANTHROPIC_API_KEY = '<key>'    # Anthropic
 ```
 
 Select a provider with `--model gemini|openai|anthropic|ollama` or `UW_MODEL`.
+
+## AI Overview visibility
+
+Run a US English desktop search, or import an existing result from SerpApi or the White Label SEO Firm checker.
+
+```powershell
+node cli.mjs visibility --keyword "roof repair" --city "Dallas, TX" --brand "Approved Roofing"
+node cli.mjs visibility --keyword "roof repair" --city "Dallas, TX" --brand "Approved Roofing" --capture report.json
+```
+
+Live mode uses the configured `SERPAPI_KEY` and consumes provider search quota. A deferred overview can require a second request. Import mode expects the original provider JSON. Supply the original location for captures that omit it. Repeat `--brand` to track additional names.
+
+The JSON report preserves the overview text, matched names, available citation URLs, and related questions. A roofer can appear by name even when the provider returns zero links. A cited URL is a research lead. To support a claim in a neighborhood page, capture and check the underlying document through the local research workflow.
 
 ## Generate
 
