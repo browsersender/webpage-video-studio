@@ -168,6 +168,32 @@ test('MUST FIRE: structural revision is validated and final audit describes fina
   assert.match(prompts[4], /crew availability/);
 });
 
+test('plat-year source and relationship checks reach the editor and the final re-audit', async () => {
+  const sourceContent = 'Subdivision record for The Enclave. Year_Plat = 2018.';
+  const draft = 'The roofs in The Enclave were installed in 2018.';
+  const fixed = 'The subdivision record dates the plat for The Enclave to 2018.';
+  const brief = normalizeBrief();
+  const scope = { observable_intent: 'When was the subdivision platted?' };
+  const assessment = content => ({
+    ...report(content, { brief, scope }),
+    questionCoverage: [{ question: scope.observable_intent, status: 'covered', sectionId: 's1', recommendedHome: 'body', reason: 'The paragraph gives a date.' }],
+  });
+  const initial = assessment(draft);
+  initial.findings.push({ sectionId: 's1', criterion: 'evidence', severity: 'critical', excerpt: draft,
+    problem: 'The year dates the plat.', fix: 'Identify what the record dates.' });
+  const prompts = [];
+  const out = await runPipeline(sequence([scope, draft, initial, fixed, assessment(fixed)], prompts),
+    { ...params(), brief, topic: scope.observable_intent, sourceContent });
+  for (const i of [0, 2, 3, 4]) assert.ok(prompts[i].includes(sourceContent));
+  assert.match(prompts[0], /the precise verb and its object/);
+  assert.match(prompts[2], /Flag a changed relationship/);
+  assert.match(prompts[3], /Restore a changed relationship/);
+  assert.match(prompts[4], /Accept paraphrases/);
+  assert.equal(out.initialAudit.counts.critical, 1);
+  assert.equal(out.audit.counts.total, 0);
+  assert.equal(out.content, fixed);
+});
+
 test('MUST STAY SILENT: already clean copy is not revised and malformed audit cannot trigger edits', async () => {
   const cleanPrompts = [];
   const clean = await runPipeline(sequence([SCOPE, FIXED, report(FIXED)], cleanPrompts), params());

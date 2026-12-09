@@ -14,6 +14,10 @@ Universal Writer researches, writes, and audits SEO content. It also reports sea
 
 The audit adds a structured brief, section-level findings, question coverage, missing-fact requests, contextual claim checks, and deterministic preservation checks for required facts, protected text, and links. Source records in the brief are operator-supplied; the writer does not independently verify them.
 
+### How the Writer handles factual prose
+
+The Writer plans factual passages using semantic triples (subject, relationship, object), then writes the paragraph in ordinary language. For example, a plat record can date a subdivision. Dating the roofs on its homes requires separate evidence. During an audit, the editor can flag that change of meaning even if the draft preserves the place name and year. Revisions use the supplied source to restore the supported claim.
+
 ## Requirements
 
 - Node.js 18 or newer;

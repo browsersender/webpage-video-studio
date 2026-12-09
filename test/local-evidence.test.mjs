@@ -122,7 +122,12 @@ test('draftEntry repairs validator errors once and returns clean findings', asyn
     services: { 'tile-roofing': { summary: 'The tile needs replacement.', steps: [], sources: [ORD] } } };
   const good = { ...bad, services: { 'tile-roofing': { summary: 'If tile is cracked, check the plan first.', steps: ['Ask which plan applies.'], sources: [ORD] } } };
   const calls = [];
-  const callLLM = async (model, prompt) => { calls.push(prompt); return JSON.stringify(calls.length === 1 ? bad : good); };
+  const callLLM = async (model, prompt, system) => {
+    assert.match(system, /the subject, the precise verb and its object/);
+    assert.match(system, /age of a roof needs its own evidence/);
+    calls.push(prompt);
+    return JSON.stringify(calls.length === 1 ? bad : good);
+  };
   const res = await draftEntry(pack, { callLLM, profile: 'roofing' });
   assert.equal(calls.length, 2);
   assert.match(calls[1], /conditional or a check/);

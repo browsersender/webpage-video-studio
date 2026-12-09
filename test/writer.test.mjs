@@ -20,6 +20,7 @@ test('article generation sends the SEO playbook rules to the model and saves the
   const result = await generate({ type: 'article', topic: 'roof repair dallas', config: { keywords: 'roof repair dallas' }, model: 'fake' });
   assert.ok(prompts.length >= 1);
   assert.ok(prompts[0].includes('PEOPLE-FIRST'), 'core SEO rules must be in the prompt');
+  assert.match(prompts[0], /the subject, the precise verb and its object/);
   assert.ok(result.content.includes('Roof repair in Dallas'));
   assert.equal(typeof result.score, 'number');
   assert.ok(result.trainingId);

@@ -10,7 +10,7 @@
 import { Store } from './core/store.mjs';
 import { callLLM, getDefaultModel } from './core/llm.mjs';
 // Independently maintained playbook and Simon-inspired pipeline; no external deps.
-import { SEO_CORE_RULES, SEO_TYPE_RULES, scoreSeoQuality } from './lib/seo-playbook.mjs';
+import { SEO_CORE_RULES, SEO_TYPE_RULES, REVIEW_RELATIONSHIPS, scoreSeoQuality } from './lib/seo-playbook.mjs';
 import { runPipeline, auditDraft } from './lib/simon-pipeline.mjs';
 import { normalizeBrief, briefToPrompt, validateContent, plainText } from './lib/content-audit.mjs';
 import internalLinks from './lib/internal-links.cjs';
@@ -493,13 +493,15 @@ function buildSocialPrompt({ platform, profile, topic, config }) {
  * buildPolishPrompt — port of social.ts buildPolishPrompt(). Lists the failing
  * dimensions and asks for a tightened rewrite, keeping the platform limits.
  */
-function buildPolishPrompt({ draft, scoreCard, profile, brief }) {
+function buildPolishPrompt({ draft, scoreCard, profile, brief, sourceContent }) {
   const weak = (scoreCard.dimensions || []).filter(d => d.score < 70).map(d => d.label);
   const system = 'You improve social media and web content. Make the hook stronger. Tighten the copy. Keep the platform limits and format. Output ONLY the improved post.';
   const user = [
     `Platform: ${profile.label} (max ${profile.maxLength > 0 ? profile.maxLength : 'unlimited'} chars).`,
     weak.length ? `Fix these weaknesses: ${weak.join(', ')}.` : 'Tighten and sharpen the copy.',
     briefToPrompt(brief),
+    REVIEW_RELATIONSHIPS,
+    sourceContent ? `Source material (supplied context): ${sourceContent}` : '',
     '',
     'Current draft:',
     draft,
@@ -534,7 +536,7 @@ async function generateVariant({ platform, topic, config, chosenModel, maxIterat
   const threshold = Number.isFinite(polishThreshold) ? polishThreshold : 80;
 
   while (iterations < maxIter && card.total < threshold) {
-    const pp = buildPolishPrompt({ draft: text, scoreCard: card, profile, brief: config.brief });
+    const pp = buildPolishPrompt({ draft: text, scoreCard: card, profile, brief: config.brief, sourceContent: config.sourceContent });
     let improved;
     try {
       improved = await callLLM(chosenModel, pp.user, pp.system);
@@ -677,7 +679,7 @@ async function generateTyped({ type, topic, platform, config, chosenModel }) {
     const actualWords = text.split(/\s+/).filter(Boolean).length;
     if (actualWords > targetWords * 1.35) {
       try {
-        const shorter = ((await genFn(`Edit this article down to about ${targetWords} words (an editorial target). Cut redundancy first. Preserve facts, attribution, conditions, and required text. Do not add anything. Output ONLY the edited article.\n${briefToPrompt(config.brief)}\nARTICLE:\n${text}`)) || '').trim();
+        const shorter = ((await genFn(`Edit this article down to about ${targetWords} words (an editorial target). Cut redundancy first. Preserve required text. ${REVIEW_RELATIONSHIPS} Do not add anything. Output ONLY the edited article.\n${briefToPrompt(config.brief)}\nSOURCE MATERIAL (supplied context): ${config.sourceContent || 'None supplied'}\nARTICLE:\n${text}`)) || '').trim();
         const sw = shorter ? shorter.split(/\s+/).filter(Boolean).length : 0;
         if (sw >= targetWords * 0.7 && sw < actualWords && validateContent(shorter, config.brief).ok) { text = shorter; condensed = true; }
       } catch (e) { /* keep original on condense failure */ }
