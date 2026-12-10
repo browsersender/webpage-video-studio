@@ -12,13 +12,15 @@ Usage:
   node cli.mjs --audit --type article --topic "..." --source-file page.md [audit options]
   node cli.mjs link-plan <inventory.json> <built-site-dir> <report.json>
   node cli.mjs visibility --keyword "roof repair" --city "Dallas, TX" [--capture report.json] [--brand "Name"]
+  node cli.mjs visibility --plan plan.json [--dry-run] [--save captures.json] | --from captures.json
   node cli.mjs local <dossier|draft|check|render|fetch|grep|proof> ...   (run "local help")
 
 Modes:
   (default)             Generate content with generate().
   --audit               Audit supplied content with auditContent(); does not rewrite it.
   link-plan             Plan internal links from a local site inventory and built HTML. No model calls.
-  visibility            Report AI Overview mentions and citation URLs for a search. See visibility --help.
+  visibility            Report AI Overview mentions, citations and organic rank for one search or a
+                        repeated batch across cities. See visibility --help.
   local                 Research neighborhood guides from public records with cited, hashed sources.
   --pipeline [true]     Explicitly enable scope/write/audit/revise/re-audit for typed content.
                         Omit it (or pass false) to avoid those extra model calls. Social rejects it.

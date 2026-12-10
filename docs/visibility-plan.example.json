@@ -1,0 +1,15 @@
+{
+  "questions": [
+    "water stains on ceiling after rain",
+    "what causes a roof to leak",
+    "who fixes roof leaks",
+    "how much does roof leak repair cost",
+    "does homeowners insurance cover roof leaks"
+  ],
+  "cities": ["Dallas, TX", "Plano, TX"],
+  "variants": ["plain", "geotagged"],
+  "geotagTemplate": "{question} in {city}",
+  "runs": 3,
+  "brands": ["Wildlife Roofing"],
+  "domains": ["wildliferoofing.com"]
+}

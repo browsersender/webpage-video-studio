@@ -48,6 +48,22 @@ Live mode uses the configured `SERPAPI_KEY` and consumes provider search quota. 
 
 The JSON report preserves the overview text, matched names, available citation URLs, and related questions. A roofer can appear by name even when the provider returns zero links. A cited URL is a research lead. To support a claim in a neighborhood page, capture and check the underlying document through the local research workflow.
 
+Add `--domain wildliferoofing.com` to report whether the overview cites that site and where it ranks in organic results. A checker capture returns no organic results, so its organic positions are `null` (unknown), not absent.
+
+### Batch visibility
+
+One search is noise. A batch runs a list of questions across cities, as a plain prompt and a geotagged prompt, and repeats each one. Both variants search from the city's location. See [docs/visibility-plan.example.json](docs/visibility-plan.example.json).
+
+```powershell
+node cli.mjs visibility --plan docs/visibility-plan.example.json --dry-run
+node cli.mjs visibility --plan docs/visibility-plan.example.json --save captures.json --max-searches 60
+node cli.mjs visibility --from captures.json
+```
+
+The dry run lists the searches without spending quota. A live batch refuses to start above `maxSearches` (default 30), requires `--save`, bypasses the provider cache so repeats are real, and saves after every search. `--from` rebuilds the report offline; add `--plan` to recount saved captures against other brands or domains.
+
+Each query reports raw counts out of its successful runs: `overviewShown`, `named` (brand in the overview text), `cited` (overview links to the domain), and `organic` (domain in organic results, with best position). These are separate wins and are never combined into a score. A failed search counts as `failed`, not as a missing overview. `relatedQuestions` across all runs are candidates for a brief's `customerQuestions`.
+
 ## Generate
 
 ```powershell
