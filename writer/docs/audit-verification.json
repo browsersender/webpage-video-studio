@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1.0",
+  "recordedAt": "2026-11-05T20:26:33-06:00",
+  "classification": "OBSERVED NOW: local implementation and synthetic integration checks",
+  "testCommand": "node --test \"test/*.test.mjs\"",
+  "tests": {
+    "passed": 44,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scope": [
+    "real CLI and loopback HTTP transport",
+    "same returned and persisted final-content hash",
+    "section anchors and dispositions",
+    "question provenance and non-omittable primary questions",
+    "fact/qualifier/text/link preservation and contextual model checks",
+    "malformed/provider-error handling",
+    "revision rollback and no stale post-edit audit"
+  ],
+  "sourceSha256": {
+    "index.mjs": "0e8efd5229d15b6c7c675f24696ec5435008ab3e245c28ddd8eac447f50e93cd",
+    "cli.mjs": "41078798fe7fc5eae98d8d9984888fc1ed66cc74de0b79e7263a09bcbc8fd632",
+    "lib/content-audit.mjs": "fc095fe658e1ed8482f92de5b204c031ad36a06a08b9f2a6c88ee5e630169cfa",
+    "lib/simon-pipeline.mjs": "75742b19a6c8bb355e77316459a9d7955fa53bc338fcb44ed5ac625300518767",
+    "lib/seo-playbook.mjs": "d3568da4763ad313763b1e0e119b603f10d44979cbdbf158c243ae14907b5317",
+    "core/llm.mjs": "c235f32ed201fafa177fe65ab2db30600a8faca3d0c7f7890e39b9fe917dab2c",
+    "server.mjs": "c54240e3f44ca8b57173036ddccc66c970822615efa6b7807f76b7f032f9da5d",
+    "package.json": "6c13867661e0153368dab1da6cedee27a417de7e2f9761538b2b4d2a9b48588f"
+  },
+  "unverified": [
+    "Live model editorial quality",
+    "Independent business-fact verification",
+    "SEO rankings, citations, useful visits or inquiries",
+    "Live-site deployment"
+  ],
+  "independentReview": "Review findings addressed with focused regression tests; model judgments remain fallible.",
+  "hashNormalization": "UTF-8 file bytes with CRLF normalized to LF; any BOM preserved."
+}

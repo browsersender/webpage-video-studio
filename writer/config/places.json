@@ -1,0 +1,53 @@
+{
+  "about": "Public sources per city for `node cli.mjs local dossier`. locate.mode polygon = neighborhood outline layer; parcels = match parcel legal text and test centroids. Buffers are feet. follow = attribute fields holding document URLs to capture. Keep outFields free of personal contact fields.",
+  "cities": {
+    "allen": {
+      "name": "Allen",
+      "gis": {
+        "label": "City of Allen Residential Neighborhoods layer",
+        "maxFollow": 6,
+        "locate": {
+          "mode": "polygon",
+          "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/CommunityEnhancement/Residential_Neighborhoods_Public/FeatureServer/0",
+          "field": "Subdivisio",
+          "outFields": "Subdivisio,Associatio,HOA,Units,HOA_Type,Housing_Ty,Year_Plat,YearBuilt",
+          "termFields": ["Associatio"]
+        },
+        "overlays": [
+          { "key": "subdivisions", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/CommunityDevelopment/Subdivisions/MapServer/2", "outFields": "Subd_Name,Lots_Units,Acreage,Filed_Date,Plat_Type,DocURL", "buffers": [0], "follow": ["DocURL"] },
+          { "key": "zoning", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/ReferenceData/AllenMap4Tyler/MapServer/9", "outFields": "Zoning,DescLandUse,ORDINANCE,ORDINANCEDATE,OrdURL", "buffers": [0], "follow": ["OrdURL"] },
+          { "key": "fema", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/ReferenceData/FEMA_Floodplains/MapServer/0", "outFields": "FLD_ZONE,FLOODWAY", "buffers": [0, 150, 500] },
+          { "key": "creeks", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/ReferenceData/Creek/MapServer/0", "outFields": "NAME,Stream_Name,Stream_Type", "buffers": [0, 150, 500] },
+          { "key": "ponds", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/ReferenceData/Ponds/MapServer/0", "outFields": "PondType,Ownedby,Maintainedby", "buffers": [0, 150] },
+          { "key": "parks", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/Parks/Parks/MapServer/0", "outFields": "NAME,PARKAREA", "buffers": [0, 500] },
+          { "key": "trails", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/Parks/Trails/MapServer/0", "outFields": "NAME,TrailType,SurfaceMaterial", "buffers": [0, 150, 500] },
+          { "key": "alleys", "layer": "https://gismaps.cityofallen.org/arcgis/rest/services/Engineering/Alleyways/MapServer/0", "outFields": "Material,SurfType", "buffers": [0] }
+        ]
+      },
+      "texasHoa": { "city": "Allen", "maxCertificates": 4 }
+    },
+    "dallas": {
+      "name": "Dallas",
+      "gis": {
+        "label": "City of Dallas tax parcels (appraisal legal text)",
+        "locate": {
+          "mode": "parcels",
+          "layer": "https://gis.dallascityhall.com/arcgis/rest/services/Basemap/DallasTaxParcels/MapServer/0",
+          "field": "LEGAL_1",
+          "outFields": "LEGAL_1,PROP_CL,ST_NAME,ST_TYPE"
+        },
+        "overlays": [
+          { "key": "base-zoning", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/15", "buffers": [0] },
+          { "key": "planned-development", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/9", "outFields": "PD_NUM,COMMON_NAME,ORD_NUM,LONG_ZONE_DIST", "buffers": [0] },
+          { "key": "conservation-district", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/8", "outFields": "CASE_NUMBER,COUNCIL_DATE,CD_NUM,COMMON_NAME,ORD_NUM,LONG_ZONE_DIST", "buffers": [0] },
+          { "key": "historic-overlay", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/2", "outFields": "H_OVERLAY,NAME,ORD_NUM,CASE_NUMBER", "buffers": [0] },
+          { "key": "historic-subdistrict", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/3", "outFields": "H_NUM,COMMON_NAME,SUBDIST1,ORD_NUM", "buffers": [0] },
+          { "key": "nso", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/5", "outFields": "NSO_NUM,COMMON_NAME,ORD_NUM", "buffers": [0] },
+          { "key": "deed-restrictions", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/0", "buffers": [0] },
+          { "key": "demolition-delay", "layer": "https://gis.dallascityhall.com/arcgis/rest/services/sdc_public/Zoning/MapServer/19", "outFields": "DDO_NUM,ORD_NUM", "buffers": [0] }
+        ]
+      },
+      "texasHoa": { "city": "Dallas", "maxCertificates": 4 }
+    }
+  }
+}
