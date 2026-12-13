@@ -57,6 +57,14 @@ export function createQueue({store,settings,providers,renderer,publisher,storage
     let next;while(!closing&&(next=store.list('jobs').reverse().find(j=>j.status==='queued'))){active={id:next.id,controller:new AbortController()};update(next,{status:'running',attempts:(next.attempts||0)+1,error:null});try{await execute(next);}catch(e){const latest=store.get('jobs',next.id);const uncertain=e.code==='UNKNOWN_OUTCOME'||(active.controller.signal.aborted&&(['publish','embed'].includes(next.action)||latest.stage==='media'));update(next,{status:uncertain?'needs-attention':active.controller.signal.aborted?'cancelled':'failed',error:safeError(e.message),code:uncertain?'UNKNOWN_OUTCOME':e.code||'FAILED'});}finally{active=null;}}
   }finally{busy=false;}}
   return {
+    // Interactive writing uses the same single provider slot as the video queue.
+    async withWriter(work) {
+      if (busy || closing) throw new Error('Studio is busy. Wait for the current operation to finish before writing or auditing.');
+      busy = true;
+      active = { controller: new AbortController() };
+      try { return await work(active.controller.signal); }
+      finally { active = null; busy = false; queueMicrotask(drain); }
+    },
     enqueue(job,action){if(['running','queued','reconciling'].includes(job.status))throw new Error('This job is already queued or running.');if(job.code==='UNKNOWN_OUTCOME')throw new Error('This attempt has an unknown outcome. Inspect and reconcile its receipt before repeating it.');if(action==='run'&&job.package&&job.packageBinding?.identity===jobIdentity(job))return job;const result=update(job,{action,status:'queued',error:null,code:null});queueMicrotask(drain);return result;},
     cancel(job){if(active?.id===job.id){active.controller.abort();return update(job,{progress:'Cancelling at the next safe boundary.'});}return update(job,{status:'cancelled'});},
     start:()=>queueMicrotask(drain),

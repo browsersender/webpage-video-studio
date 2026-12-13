@@ -45,3 +45,4 @@ export async function reconcilePlan(input) {
 }
 
 export { ProviderError } from './errors.mjs';
+export { writeText } from './writing.mjs';

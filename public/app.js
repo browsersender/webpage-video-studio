@@ -20,6 +20,7 @@ import {
   safeInteger,
   stagePresentation,
 } from './ui-core.js';
+import { bindWriter } from './writer.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -207,7 +208,10 @@ function renderSummary() {
   $('[data-ready-brand-count]').textContent = readyBrands;
   $('[data-page-count]').textContent = appState.pages.length;
   $('[data-readiness-summary]').textContent = readinessSummary();
-  $('[data-footer-counts]').textContent = `${appState.brands.length} brands · ${appState.pages.length} pages · ${appState.jobs.length} jobs`;
+  $('[data-footer-counts]').textContent = ['brand', 'page', 'job'].map(label => {
+    const count = appState[label + 's'].length;
+    return `${count} ${label}${count === 1 ? '' : 's'}`;
+  }).join(' · ');
   const footerLead = $('.app-footer p');
   if (footerLead) footerLead.textContent = `${appState.product === 'webpage-video-studio' ? 'Webpage Video Studio' : appState.product}${appState.version ? ` v${appState.version}` : ''} · Standalone local workspace`;
 }
@@ -247,11 +251,13 @@ function renderBrands() {
 }
 
 function renderBrandOptions() {
-  const select = $('[data-brand-options]');
-  const prior = select.value;
-  select.innerHTML = `<option value="">Choose a brand</option>${appState.brands.map(brand => `<option value="${escapeHtml(brand.id)}">${escapeHtml(brand.name)}</option>`).join('')}`;
-  if (appState.brands.some(brand => brand.id === prior)) select.value = prior;
-  else if (appState.brands.length === 1) select.value = appState.brands[0].id;
+  for (const select of $$('[data-brand-options]')) {
+    const prior = select.value;
+    select.innerHTML = `<option value="">Choose a brand</option>${appState.brands.map(brand => `<option value="${escapeHtml(brand.id)}">${escapeHtml(brand.name)}</option>`).join('')}`;
+    if (appState.brands.some(brand => brand.id === prior)) select.value = prior;
+    else if (appState.brands.length === 1) select.value = appState.brands[0].id;
+  }
+  writer.refresh();
 }
 
 function resetBrandForm() {
@@ -456,7 +462,7 @@ function renderPages() {
   });
   $('[data-page-filter-status]').textContent = `${pages.length} of ${appState.pages.length} pages shown.`;
   if (!appState.pages.length) {
-    target.innerHTML = emptyMarkup('No pages imported', appState.brands.length ? 'Choose a source on the left. Importing creates a revision, not a video.' : 'Add a brand first, then return here to import its pages.');
+    target.innerHTML = emptyMarkup('No saved pages', appState.brands.length ? 'Save your first page in Writer or import an existing one.' : 'Add a brand first, then write or import its pages.');
   } else if (!pages.length) {
     target.innerHTML = emptyMarkup('No matching pages', 'Try a different title, address, or brand name.', true);
   } else {
@@ -466,7 +472,10 @@ function renderPages() {
       return `<div class="page-row${selected ? ' is-selected' : ''}" data-page-row="${escapeHtml(page.id)}">
         <label class="page-checkbox"><span class="sr-only">Select ${escapeHtml(page.title || 'page')}</span><input type="checkbox" data-page-select="${escapeHtml(page.id)}" ${selected ? 'checked' : ''}></label>
         <div class="page-main"><strong>${escapeHtml(page.title || page.url || 'Untitled page')}</strong><div class="page-meta"><span>${escapeHtml(page.url || 'Pasted content')}</span><span>${escapeHtml(brand?.name || 'Unknown brand')}</span><span>Revision ${escapeHtml(page.revision || 1)}</span></div></div>
-        <span class="source-pill">${escapeHtml(humanSourceType(page.sourceType))}</span>
+        <div class="page-tools">
+          <span class="source-pill">${escapeHtml(humanSourceType(page.sourceType))}</span>
+          <button type="button" class="button button-quiet button-small" data-action="edit-page" data-page-id="${escapeHtml(page.id)}">Open in Writer</button>
+        </div>
       </div>`;
     }).join('');
   }
@@ -532,6 +541,7 @@ function sourceCardMarkup(job) {
         <dt>Created</dt><dd>${escapeHtml(formatDate(job.createdAt))}</dd>
       </dl>
       <div class="snapshot-note">This job keeps these creative inputs even if the page or brand changes later. Delivery destinations can be updated separately.</div>
+      <details class="writer-details"><summary>Read source page</summary><p class="pinned-copy">${escapeHtml(job.page?.content)}</p></details>
     </div>
   </aside>`;
 }
@@ -576,7 +586,7 @@ function planEditorMarkup(job, state) {
       <div class="form-message" data-plan-message role="alert" hidden></div>
       <div class="plan-actions">
         <button class="button button-primary" type="submit">Save review</button>
-        <button class="button button-secondary" type="button" data-action="run-job" data-job-id="${escapeHtml(job.id)}" ${isActiveJob(job) || isUnknownOutcome(job) ? 'disabled' : ''}>${job.package ? 'Rebuild video' : 'Make video'}</button>
+        <button class="button button-secondary" type="button" data-action="run-job" data-job-id="${escapeHtml(job.id)}" ${isActiveJob(job) || isUnknownOutcome(job) ? 'disabled' : ''}>${job.package ? 'Rebuild video' : 'Generate media &amp; render'}</button>
         ${isActiveJob(job) ? `<button class="button button-danger" type="button" data-action="cancel-job" data-job-id="${escapeHtml(job.id)}">Cancel run</button>` : ''}
         <span class="action-note">Saving never starts media or publishing.</span>
       </div>
@@ -937,6 +947,10 @@ document.addEventListener('click', event => {
     if (brand) fillBrandForm(brand);
   }
   if (action === 'create-jobs') createJobs(control);
+  if (action === 'edit-page') {
+    const page = appState.pages.find(item => item.id === control.dataset.pageId);
+    if (page && writer.open(page)) navigate('writer');
+  }
   if (action === 'open-job') { ui.selectedJobId = control.dataset.jobId; ui.planDirty = false; renderJobPickers(); renderStudio(); navigate('studio'); }
   if (action === 'plan-job') jobAction(control.dataset.jobId, 'plan', control);
   if (action === 'run-job') {
@@ -1027,6 +1041,17 @@ document.addEventListener('click', event => {
 window.addEventListener('hashchange', () => navigate(location.hash.slice(1), { replace: true }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadState({ quiet: true }); else window.clearTimeout(ui.pollTimer); });
 
+const writer = bindWriter({
+  api, appState, toast, loadState,
+  hasUnsavedPlan: () => ui.planDirty,
+  openStudio(job) {
+    ui.selectedJobId = job.id;
+    ui.deliveryJobId = job.id;
+    renderJobPickers();
+    renderStudio();
+    navigate('studio');
+  },
+});
 resetBrandForm();
 navigate(location.hash.slice(1) || 'brands', { replace: true, focus: false });
 loadState();

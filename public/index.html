@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="Turn a webpage into a reviewed, branded video package.">
+  <meta name="description" content="Write and audit an SEO page with Universal Writer, then turn it into a branded video.">
   <title>Webpage Video Studio</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -24,24 +24,28 @@
           <span class="nav-step" aria-hidden="true">1</span>
           <span><strong>Brands</strong><small>Look &amp; destinations</small></span>
         </button>
-        <button class="nav-item" type="button" data-screen-target="pages">
+        <button class="nav-item" type="button" data-screen-target="writer">
           <span class="nav-step" aria-hidden="true">2</span>
-          <span><strong>Pages</strong><small>Bring in content</small></span>
+          <span><strong>Writer</strong><small>Draft &amp; audit pages</small></span>
+        </button>
+        <button class="nav-item" type="button" data-screen-target="pages">
+          <span class="nav-step" aria-hidden="true">3</span>
+          <span><strong>Pages</strong><small>Library &amp; imports</small></span>
         </button>
         <button class="nav-item" type="button" data-screen-target="studio">
-          <span class="nav-step" aria-hidden="true">3</span>
+          <span class="nav-step" aria-hidden="true">4</span>
           <span><strong>Studio</strong><small>Script &amp; scenes</small></span>
         </button>
         <button class="nav-item" type="button" data-screen-target="queue">
-          <span class="nav-step" aria-hidden="true">4</span>
+          <span class="nav-step" aria-hidden="true">5</span>
           <span><strong>Queue</strong><small>Run &amp; recover</small></span>
         </button>
         <button class="nav-item" type="button" data-screen-target="delivery">
-          <span class="nav-step" aria-hidden="true">5</span>
+          <span class="nav-step" aria-hidden="true">6</span>
           <span><strong>Delivery</strong><small>Preview &amp; publish</small></span>
         </button>
         <button class="nav-item" type="button" data-screen-target="settings">
-          <span class="nav-step" aria-hidden="true">6</span>
+          <span class="nav-step" aria-hidden="true">7</span>
           <span><strong>Settings</strong><small>Readiness &amp; limits</small></span>
         </button>
       </nav>
@@ -86,7 +90,7 @@
           <div class="metric-strip" aria-label="Brand overview">
             <div><span data-brand-count>0</span><small>Brands</small></div>
             <div><span data-ready-brand-count>0</span><small>Ready for delivery</small></div>
-            <div><span data-page-count>0</span><small>Imported pages</small></div>
+            <div><span data-page-count>0</span><small>Saved pages</small></div>
           </div>
 
           <div class="split-layout">
@@ -248,13 +252,110 @@
           </div>
         </section>
 
+        <section class="screen" id="screen-writer" data-screen="writer" aria-labelledby="writer-title" hidden>
+          <div class="screen-heading">
+            <div>
+              <p class="eyebrow">Universal Writer</p>
+              <h1 id="writer-title" tabindex="-1">Write the page. Make the video.</h1>
+              <p class="lede">Start with a topic or edit your own copy. The video script uses the page you save here.</p>
+            </div>
+            <button class="button button-quiet" type="button" data-writer-new>New page</button>
+          </div>
+          <p class="snapshot-note" data-writer-setup hidden><button type="button" class="button button-secondary button-small" data-screen-target="brands">Add a brand</button> Save a brand first to use its name and call to action.</p>
+          <section class="panel form-panel writer-recovery" data-writer-recovery hidden aria-labelledby="recovery-title">
+            <h2 id="recovery-title">Interrupted writing requests</h2>
+            <p>Check for saved text before repeating a request. The response may be incomplete.</p>
+            <label class="field">Request<select data-attempt-picker></select></label>
+            <button class="button button-quiet button-small" type="button" data-attempt-read>Check saved response</button>
+            <div data-attempt-result hidden>
+              <label class="field">Saved response<textarea readonly rows="5" data-attempt-text></textarea></label>
+              <p>Copy any text you need. Close the attempt only after checking the outcome. The local record stays on disk. Closing never starts another request.</p>
+              <button class="button button-secondary button-small" type="button" data-attempt-close>Mark reviewed and close</button>
+            </div>
+            <p role="status" data-attempt-status></p>
+          </section>
+          <form id="writer-form">
+            <fieldset class="writer-layout" data-writer-fields>
+              <section class="panel form-panel" aria-labelledby="brief-title">
+                <div class="panel-heading"><div><p class="kicker">Page brief</p><h2 id="brief-title">What should it cover?</h2></div></div>
+                <div class="form-grid">
+                  <label class="field">Brand
+                    <select name="brandId" required data-brand-options><option value="">Choose a brand</option></select>
+                  </label>
+                  <label class="field">Page title or topic
+                    <input name="topic" maxlength="240" required placeholder="Roof repair in Dallas">
+                  </label>
+                  <div class="form-grid two-columns">
+                    <label class="field">Page role
+                      <select name="pageRole"><option value="article">Article</option><option value="service">Service</option><option value="location">Location</option><option value="hub">Hub</option></select>
+                    </label>
+                    <label class="field">Target words
+                      <input name="wordCount" type="number" min="1" max="8000" value="800" required>
+                    </label>
+                  </div>
+                  <label class="field">Keywords
+                    <input name="keywords" maxlength="1000" placeholder="Dallas roofing, roof repair">
+                  </label>
+                  <label class="field">Source notes
+                    <textarea name="sourceContent" maxlength="60000" rows="4" placeholder="Paste facts, local records or existing copy for context."></textarea>
+                  </label>
+                  <details class="writer-details">
+                    <summary>Location, questions &amp; links</summary>
+                    <div class="form-grid">
+                      <label class="field">City or neighborhood<input name="city" maxlength="200" placeholder="Dallas, TX"></label>
+                      <label class="field">Writing format
+                        <select name="format"><option value="article">Web article</option><option value="blog">Blog post</option><option value="technical">Technical guide</option><option value="paa">People Also Ask</option></select>
+                      </label>
+                      <label class="field">Main customer question<input name="primaryQuestion" maxlength="500"></label>
+                      <label class="field">Required links
+                        <textarea name="requiredLinks" rows="3" placeholder="One full URL per line"></textarea>
+                      </label>
+                      <label class="field">Additional brief fields (JSON)
+                        <textarea name="extraBrief" rows="3" maxlength="30000" spellcheck="false" placeholder='{"protectedText":["Read the guide."]}'></textarea>
+                        <span class="field-help">Optional. Supply verifiedFacts, protectedText, customerQuestions or siblingPages.</span>
+                      </label>
+                    </div>
+                  </details>
+                </div>
+                <label class="confirm-box"><input type="checkbox" name="pipeline"><span>Plan, audit and revise the draft <br><small>Uses up to five ChatGPT calls.</small></span></label>
+                <button class="button button-secondary" type="submit" value="generate">Write draft</button>
+              </section>
+              <section class="panel form-panel" aria-labelledby="draft-title">
+                <div class="panel-heading"><div><p class="kicker" data-draft-state>New page</p><h2 id="draft-title">Page copy</h2></div><span class="count-pill" data-word-count>0 words</span></div>
+                <div class="form-grid">
+                  <label class="field">Page URL (optional)
+                    <input name="url" type="url" maxlength="2048" placeholder="https://example.com/roof-repair/">
+                  </label>
+                  <label class="field"><span class="sr-only">Draft content</span>
+                    <textarea class="writer-copy" name="content" rows="12" maxlength="60000" placeholder="Write here, paste a draft, or use Write draft to generate one with ChatGPT."></textarea>
+                  </label>
+                </div>
+                <div class="writer-tools">
+                  <button class="button button-quiet button-small" type="submit" value="audit">Audit copy</button>
+                  <button class="button button-quiet button-small" type="button" data-writer-download>Download copy</button>
+                  <button class="button button-quiet button-small" type="button" data-writer-undo hidden>Restore previous copy</button>
+                </div>
+                <div class="writer-report" data-writer-report aria-live="polite" hidden></div>
+                <div class="form-message" data-form-message="writer" role="alert" hidden></div>
+                <p class="field-help" role="status" data-writer-status></p>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="submit" value="save">Save page</button>
+                  <button class="button button-primary" type="submit" value="video">Write &amp; make video</button>
+                </div>
+                <p class="field-help">Make video saves this page and starts a ChatGPT script for review. You choose when to generate media or publish.</p>
+              </section>
+            </fieldset>
+          </form>
+        </section>
+
         <section class="screen" id="screen-pages" data-screen="pages" aria-labelledby="pages-title" hidden>
           <div class="screen-heading">
             <div>
               <p class="eyebrow">Source intake</p>
-              <h1 id="pages-title" tabindex="-1">Bring in the page you want to explain.</h1>
-              <p class="lede">Use a public URL, paste page HTML, or bring in a Writer result. Importing never starts video work.</p>
+              <h1 id="pages-title" tabindex="-1">Your page library.</h1>
+              <p class="lede">Reopen a draft in Writer, import a page, or choose several pages for video planning.</p>
             </div>
+            <button class="button button-primary" type="button" data-screen-target="writer">Open Writer</button>
           </div>
 
           <div class="split-layout pages-layout">
@@ -302,7 +403,7 @@
 
             <section class="panel collection-panel" aria-labelledby="page-library-title">
               <div class="panel-heading panel-heading-wrap">
-                <div><p class="kicker">Source library</p><h2 id="page-library-title">Imported pages</h2></div>
+                <div><p class="kicker">Source library</p><h2 id="page-library-title">Saved pages</h2></div>
                 <div class="search-field"><label for="page-search">Search pages</label><input id="page-search" type="search" placeholder="Title, URL, or brand" data-page-search></div>
               </div>
               <div class="bulk-bar" data-page-bulk-bar hidden>

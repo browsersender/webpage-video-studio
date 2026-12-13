@@ -24,7 +24,7 @@ const [html, css, app, notes] = await Promise.all([
 ]);
 
 test('ships every contract screen with persistent navigation and accessible status regions', () => {
-  for (const screen of ['brands', 'pages', 'studio', 'queue', 'delivery', 'settings']) {
+  for (const screen of ['brands', 'writer', 'pages', 'studio', 'queue', 'delivery', 'settings']) {
     assert.match(html, new RegExp(`data-screen="${screen}"`));
     assert.match(html, new RegExp(`data-screen-target="${screen}"`));
   }
@@ -55,7 +55,7 @@ test('uses the project visual tokens without a font, image, or stylesheet networ
 
 test('keeps browser imports app-local and calls only the standalone contract surface', () => {
   const imports = [...app.matchAll(/from\s+['"]([^'"]+)['"]/g)].map(match => match[1]);
-  assert.deepEqual(imports, ['./ui-core.js']);
+  assert.deepEqual(imports, ['./ui-core.js', './writer.js']);
   assert.doesNotMatch(app, /fetch\(['"]https?:\/\//i);
   for (const route of ['/api/state', '/api/brands', '/api/pages', '/api/jobs', '/api/settings', '/api/assets']) assert.ok(app.includes(route), `missing UI binding for ${route}`);
   assert.match(app, /X-Studio-Token/);

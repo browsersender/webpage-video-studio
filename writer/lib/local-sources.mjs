@@ -114,7 +114,7 @@ async function sourceBytes(url) {
 async function openPdf(bytes) {
   let pdfjs;
   try { pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs'); } catch {
-    throw new Error('PDF support needs the optional dependency pdfjs-dist (run npm install in the Writer folder)');
+    throw new Error('PDF support needs the optional dependency pdfjs-dist (run npm ci at the Studio repository root)');
   }
   // Untrusted input: no eval, no embedded font loading. wasmUrl lets scanned (CCITT/JBIG2/JPX) pages decode.
   const wasmUrl = pathToFileURL(path.join(path.dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json')), 'wasm') + path.sep).href;

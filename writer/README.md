@@ -1,6 +1,10 @@
 # SEO Universal Writer
 
-Version 1.1.0. [Build evidence](docs/BUILD-STATUS.md) · [Audit design](docs/AUDIT-DESIGN.md).
+Universal Writer is built into [Webpage Video Studio](../README.md). Run `npm ci` and `npm start` from the repository root, then open [Writer](http://127.0.0.1:3720/#writer). The web editor shares Studio’s brands, ChatGPT connection, saved pages and video queue.
+
+The CLI examples below assume the working directory is `writer/`. From the repository root you can also use `npm run writer --` followed by the arguments, with input paths relative to the root.
+
+Writer module 1.1.0. [Build evidence](docs/BUILD-STATUS.md) · [Audit design](docs/AUDIT-DESIGN.md).
 
 ![SEO Writer audit workflow](docs/assets/audit-workflow.png)
 
@@ -18,9 +22,9 @@ The audit adds a structured brief, section-level findings, question coverage, mi
 
 The Writer plans factual passages using semantic triples (subject, relationship, object), then writes the paragraph in ordinary language. For example, a plat record can date a subdivision. Dating the roofs on its homes requires separate evidence. During an audit, the editor can flag that change of meaning even if the draft preserves the place name and year. Revisions use the supplied source to restore the supported claim.
 
-## Requirements
+## CLI requirements
 
-- Node.js 18 or newer;
+- Node.js 24 or newer for the integrated app, or Node.js 18 or newer for the basic CLI;
 - one configured model provider, or a local Ollama server;
 - a topic for generation and content audits. Visibility imports run offline without a model.
 
@@ -86,7 +90,7 @@ node cli.mjs --type article `
   --json
 ```
 
-Results are saved under `data\universal-writer\` by default. Set `UW_DATA_DIR` to change the location.
+CLI results are saved under `data\universal-writer\` by default. Set `UW_DATA_DIR` to change the location.
 
 ## Audit existing content
 
@@ -148,36 +152,9 @@ Question coverage prefers the brief's `primaryQuestion`. If it is absent, the sc
 
 See [docs/audit-brief.example.json](docs/audit-brief.example.json) and [docs/AUDIT-DESIGN.md](docs/AUDIT-DESIGN.md).
 
-## Server
+## Studio HTTP API
 
-```powershell
-node server.mjs
-```
-
-The default route is `POST http://127.0.0.1:3710/api/universal-writer/generate`.
-
-Audit supplied content over HTTP with `POST http://127.0.0.1:3710/api/universal-writer/audit`:
-
-```json
-{
-  "topic": "synthetic roof leak inspection",
-  "content": "# Synthetic roof leak inspection\n\nSynthetic page content.",
-  "config": {
-    "brief": {
-      "pageRole": "article",
-      "primaryQuestion": "What should a homeowner know before scheduling a synthetic roof leak inspection?",
-      "verifiedFacts": [],
-      "protectedText": [],
-      "requiredLinks": [],
-      "customerQuestions": [],
-      "siblingPages": []
-    }
-  },
-  "model": "ollama"
-}
-```
-
-The route returns the same audit result contract as CLI `--json`; it audits `content` and does not rewrite it.
+Use the [Studio API](../CONTRACT.md#universal-writer) on the same local server. Generation and audit use the chosen Studio brand and ChatGPT connection. Save and video actions share Studio page revisions. The legacy Writer server on port 3710 has been retired.
 
 ## Tests
 
@@ -193,7 +170,7 @@ The stronger audit adapts ideas from Simon's public `llm-audit` at pinned commit
 
 Google's current [AI features and your website](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) guidance says the same SEO fundamentals apply to AI features and that there are no additional technical requirements. This writer's section, coverage, and extractability checks are product heuristics, not Google ranking factors. Passing an audit does not promise rankings, traffic, citations, conversions, or SEO uplift.
 
-The earlier README assertion that `uw-rewrite.mjs`, `lib\seo-playbook.mjs`, and `lib\simon-pipeline.mjs` were unchanged copies is obsolete. The standalone project has evolved independently, and Ghost Engine does not automatically receive these changes.
+The earlier README assertion that `uw-rewrite.mjs`, `lib\seo-playbook.mjs`, and `lib\simon-pipeline.mjs` were unchanged copies is obsolete. The module has evolved independently, and Ghost Engine does not automatically receive these changes.
 
 The pre-existing files under `docs\` remain historical research and handoff material unless they explicitly say otherwise. They should not be read as current product guarantees.
 

@@ -45,6 +45,14 @@ export function extractHtml(html) {
   if(content.length>200000)throw new Error('Extracted content exceeds 200,000 characters.');
   return {title,content};
 }
+export function normalizePageUrl(value) {
+  if (!value) return '';
+  let url;
+  try { url = new URL(value); } catch { throw new Error('Invalid page URL.'); }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid page URL.');
+  url.hash = '';
+  return url.href;
+}
 export async function importSource(input) {
   let url=input.url||'',parsed;
   if(input.type==='url'){const response=await fetchPage(url);url=response.url;parsed=extractHtml(response.html);}
@@ -55,6 +63,6 @@ export async function importSource(input) {
     const data=result?.data||result;if(typeof data?.content!=='string')throw new Error('Writer input must contain content or data.content.');
     parsed=extractHtml(data.content);parsed.title=input.title||data.title||'SEO article';
   }else throw new Error('Choose URL, HTML, or Writer content.');
-  if(url){const u=new URL(url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)throw new Error('Invalid page URL.');u.hash='';url=u.href;}
+  url=normalizePageUrl(url);
   return {...parsed,title:input.title||parsed.title,url,sourceType:input.type,sourceHash:hash({url,...parsed})};
 }

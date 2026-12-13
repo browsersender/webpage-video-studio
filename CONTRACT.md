@@ -30,4 +30,26 @@ function buildEmbed({job,publication}) -> {html, ...}. Implement independent ada
 
 ## HTTP API (parent owned src/server.mjs)
 GET /api/health returns product/version/process identity without a provider probe. All JSON requests/responses; errors {error,code}. GET /api/state -> {brands,pages,jobs,settings,readiness}. POST /api/brands -> brand; PUT /api/brands/:id -> versioned brand. POST /api/pages {brandId,type:url|html|writer,url?,html?,writer?,title?} -> page. POST /api/jobs {pageIds:[...],mode} -> {jobs}. POST /api/jobs/:id/plan -> queued planning; PUT /api/jobs/:id/plan {plan} -> job; POST /api/jobs/:id/run -> queued media+render; POST /api/jobs/:id/publish -> queued YouTube; POST /api/jobs/:id/embed {apply:boolean} -> export or queued site apply; POST /api/jobs/:id/cancel -> cancel. POST /api/jobs/:id/reconcile inspects saved attempts without dispatch. POST /api/jobs/:id/destination adopts current brand destinations only when safe; existing uploads and applied/uncertain site attempts retain their identity. GET /api/jobs/:id -> job; GET /api/jobs/:id/files/:kind with kind video|thumbnail|captions|captions.vtt|manifest -> stream/download; GET /api/jobs/:id/embed -> exported snippet. PUT /api/settings -> merge known settings. Browser CSRF token GET /api/state csrfToken, every mutation X-Studio-Token, origin loopback only. Bounded upload POST /api/assets?name=... (raw bytes, header content-type), returns {path,sha256}; logos/reference images only, parent-owned.
-UI polls only while open; no generator at startup. Show provider errors, actual file availability, independent publication stages. No fake demo success. Browser screens Brands, Pages, Studio, Queue, Delivery, Settings. Brand/page/source changes must not auto regenerate/publish.
+UI polls only while open; no generator at startup. Show provider errors, actual file availability, independent publication stages. No fake demo success. Browser screens Brands, Writer, Pages, Studio, Queue, Delivery, Settings. Brand/page/source changes must not auto regenerate/publish.
+
+## Universal Writer
+
+The local Studio server owns the POST routes under `/api/universal-writer/`. They use the same origin, loopback and `X-Studio-Token` checks as the rest of Studio. Retrieve the current token and brand revisions from `GET /api/state`. Success returns `{success:true,data}`. HTTP errors use the Studio error envelope.
+
+| Action | Behavior |
+| --- | --- |
+| `generate` | Draft from the saved brand, topic and brief. Returns Writer content, validation and optional editorial results. |
+| `audit` | Check the submitted copy without changing it. Returns an audit and validation. |
+| `save` | Save the supplied copy and brief as a local page revision. Returns `{page,validation}`. No model call. |
+| `video` | Save the supplied copy, pin it to the brand and queue planning for a fresh draft job. Returns `{page,validation,job,queued}`. A matching job is reused without automatic retries. |
+
+Include `brandId`, `brandRevision`, `topic` and, except for generation, `content` (up to 60,000 characters). Use the following optional fields.
+
+- `type` accepts `article`, `blog`, `technical` or `paa`.
+- `url` records an HTTP(S) destination without fetching it.
+- `config` accepts `keywords`, `city`, `wordCount`, `sourceContent`, `pipeline` (boolean) and the [structured brief](writer/README.md#audit-brief).
+- When editing a saved page, send both `pageId` and `revision`. The server rejects stale and cross-brand saves. A page needs at least 20 usable characters for Studio intake.
+
+Writer uses the in-process module with an explicit ChatGPT text adapter. Browser requests cannot select a CLI provider. The original copy and brief stay in `page.writer` in the local library. Jobs omit this editor record and pass extracted text to planning. `video` never starts media generation or publication. The one-click browser flow calls `generate` first if the editor is empty, then passes the resulting copy to `video` unless the draft needs review.
+
+Interrupted text requests appear in `writerAttempts` in the idle Studio state. POST `/api/universal-writer/reconcile` with an attempt's `{key}` to inspect the retained response. After reviewing the outcome, send `{key,acknowledge:true}` to close it and preserve the record locally. Neither request calls a provider or starts a job.

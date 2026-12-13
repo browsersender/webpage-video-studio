@@ -11,7 +11,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node ../src/server.mjs",
     "write": "node cli.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },

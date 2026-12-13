@@ -1,20 +1,44 @@
 # Webpage Video Studio
 
-An independent local app for turning webpage content into branded videos. StoryForge source informed selected implementations; **this app never calls StoryForge and does not require its installation**. It has its own interface, database, queue, media adapters and publishing code.
+Write an SEO page in **Universal Writer**, edit or audit it, then turn that page into a branded video. One Git checkout, one local server and one page library cover the workflow. The Writer is [part of this repository](writer/), with its original Git history. There is no second checkout, submodule, Ghost Engine or StoryForge runtime.
 
-## Run
+## Run locally
 
-Use Node.js 24 or later. From this folder run `npm start`, then open http://127.0.0.1:3720. On Windows, `Start-Studio.ps1` starts the app in the background; `Stop-Studio.ps1` stops only its recorded process. The app binds to loopback, rejects other hosts/origins, and requires a per-process token on changes. It is not a public server. The local operating-system account is its trust boundary: CSRF protection is not separate authentication against other local programs.
+Use Node.js 24 or later. From the repository root run
 
-1. Add a brand and upload its real PNG/JPEG logo and optional reference photos. Set colors, visual style, call to action and duration.
-2. Import public webpage URLs, HTML content or the SEO Writer's `{success,data:{content}}` result.
-3. Select pages and create videos from ChatGPT images with pan and zoom. Create and review scripts and source-anchored scene plans.
-4. Use your ChatGPT login through installed Codex for scripts, images, and narration; configure FFmpeg and a qualified media folder. Generate selected jobs, inspect the package, and download video, thumbnail, captions and manifest.
-5. Configure the brand's destinations. Publishing and applying an embed are separate explicit actions. Source edits never silently replace a published video.
+```powershell
+npm ci
+npm start
+```
 
-Provider configuration is in [src/providers/README.md](src/providers/README.md); publishing and the included WordPress companion are in [src/publish/README.md](src/publish/README.md). Readiness errors are surfaced in the app. The package does not supply model weights, credentials, quota or a media drive.
+Open [Webpage Video Studio](http://127.0.0.1:3720/). On Windows, `.\Start-Studio.ps1` and `.\Stop-Studio.ps1` manage the app in the background. Studio binds to loopback and requires a per-process token for changes. Other programs running as the same OS user are inside its trust boundary.
+
+## From a topic to a video
+
+1. In **Brands**, save a name, call to action and visual settings. Add your logo and reference photos when available.
+2. In **[Writer](http://127.0.0.1:3720/#writer)**, choose a brand and enter a topic. Add a target keyword, source notes, location, customer questions or required links. **Write & make video** generates the copy, saves it and starts a script. When the Writer flags the generated draft for review, the shortcut pauses in the editor.
+3. For more control, use **Write draft** or paste your copy, edit it and choose **Audit copy**. The optional editorial pipeline can plan, write, review and revise in up to five calls. **Download copy** exports the editor text. **Save page** stores a local revision. **Make video** uses the current copy, including your edits.
+4. **Studio** shows the page revision, brand and source-linked scenes. Review the script before generating images, narration and the final video. **Queue** tracks work. **Delivery** provides the MP4, thumbnail, captions and manifest. Publishing and embedding each require an explicit action.
+
+**Pages** lets you reopen saved drafts in Writer or batch-select pages for Studio. You can still import a public URL, HTML or an older Writer result. Saved Writer pages retain the original markup and brief. The video job takes a snapshot of the extracted copy and brand. Later edits leave earlier scripts and videos intact.
+
+The browser uses the ChatGPT login in installed Codex for writing, auditing, scripts, images and narration. No Writer API key is needed in the app. Writing and planning work without media storage. Final production requires FFmpeg, FFprobe and a qualified `SOLA_MEDIA` volume. See [providers](src/providers/README.md), [rendering](src/render/README.md) and [publishing](src/publish/README.md).
+
+![Universal Writer in Studio with an example Dallas roof repair photo log](docs/assets/universal-writer.png)
+
+## Universal Writer tools
+
+[Writer documentation](writer/README.md) covers semantic triples, briefs, neighborhood research, citation checks, internal linking and AI Overview visibility. Advanced CLI tools are included in the same install. For example, preview a multi-city visibility plan offline with
+
+```powershell
+npm run writer -- visibility --plan writer/docs/visibility-plan.example.json --dry-run
+```
+
+The CLI retains its own explicitly configured text providers and search options. The browser never falls back to those providers. The former Writer HTTP port 3710 is retired. API clients should use [the shared Studio routes](CONTRACT.md#universal-writer).
 
 ## Persistence and recovery
+
+If writing stops unexpectedly, check **Interrupted writing requests** in Writer. Inspect the retained response and copy any text you want to keep. After checking the outcome, mark the attempt reviewed to allow another explicit request. This preserves the evidence locally. Changing only source notes or equivalent markup keeps the original script for the same extracted video text and brand.
 
 The `.local/` directory holds SQLite state and small uploaded brand images with a 64 MiB intake ceiling; it is ignored by Git. Page/brand snapshots are pinned per job. The queue runs one job at a time. Unchanged requests reuse a job. Completed assets survive failures in later stages. A restarted external attempt with an uncertain outcome requires receipt reconciliation before dispatch is allowed again.
 
@@ -24,13 +48,7 @@ Keep credentials in environment variables and save only variable names in app se
 
 ## Checks and boundaries
 
-Run `npm test`. Tests identify synthetic media and fixture HTTP responses as test evidence, not real provider or account acceptance. Local build evidence and remaining observations are recorded in `BUILD-STATUS.json` and the linked project map. Live YouTube/CMS changes are not performed by the tests.
-
-The renderer and complete HTTP/queue/package/download path have run with explicitly synthetic fixtures; this is not evidence of real provider media or live publishing.
-
-The [project status and workflow portrait](docs/PROJECT-STATUS.md) preserve all seven workstreams and sixteen original phase IDs. The owner tracker remains the source; this repository view is a dated export.
-
-Current local build: 57 checks passed, including real FFmpeg on synthetic fixtures. Installed planning/image/narration capabilities were observed; image/narration dispatch is currently held because C: is below the 256 MiB working-space floor. No qualified SOLA_MEDIA is configured. Live generated media and publishing remain unobserved. Squarespace/Oxygen direct editing remains unqualified; embed export is available.
+Run `npm test` at the root for the combined suite. The [integration checks](docs/WRITER-INTEGRATION.md) distinguish real ChatGPT drafting and script planning from FFmpeg tests with synthetic media. Automated tests make no paid model calls or live site changes. The [November project map](docs/PROJECT-STATUS.md) and [build record](BUILD-STATUS.json) are historical snapshots.
 
 ## ChatGPT media scope
 

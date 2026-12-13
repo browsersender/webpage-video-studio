@@ -4,7 +4,7 @@ This owned slice is a dependency-free browser interface for the API in `../CONTR
 
 ## Independence and provenance
 
-- `app.js` imports only the app-local `ui-core.js`.
+- `app.js` imports the app-local `ui-core.js` and `writer.js`.
 - It makes same-origin calls only to the contract routes under `/api` and `/assets`.
 - No StoryForge, Scene Studio, or Image Studio runtime or installation is called.
 - The source-pinned review, explicit uncertain-outcome, stage, and receipt concepts were adapted from the pinned `storyforge-reuse-4c6e244` source. No fiction/book contracts or imports were copied.
@@ -12,11 +12,12 @@ This owned slice is a dependency-free browser interface for the API in `../CONTR
 ## Journey and states
 
 1. Brands stores visual identity and current delivery destinations. Logo upload accepts bounded PNG/JPEG bytes through `/api/assets` and occurs only on Save.
-2. Pages imports URL, pasted HTML, or Writer JSON. Import never starts planning or media.
-3. Studio plans, reviews, and saves exact source-supported scenes. Planning and media are separate explicit actions.
-4. Queue polls only while the page is open and a job is active. Failed/cancelled known work can resume; `UNKNOWN_OUTCOME` is visibly held for receipt reconciliation.
-5. Delivery previews and downloads an actual package. YouTube and site application each require an inline confirmation and remain independent.
-6. Settings shows reported readiness and saves bounded storage/tool configuration. Readiness never starts work.
+2. Writer drafts, edits and audits SEO pages. Save stores the page and brief. Make video saves the current copy and requests a source-linked plan or opens the matching job.
+3. Pages reopens saved drafts and imports URLs, HTML or earlier Writer results. Import never starts planning or media.
+4. Studio plans, reviews and saves exact source-supported scenes. Media generation requires a separate action.
+5. Queue polls only while the page is open and a job is active. Failed or cancelled known work can resume. `UNKNOWN_OUTCOME` requires receipt reconciliation.
+6. Delivery previews and downloads an actual package. YouTube and site application each require an inline confirmation.
+7. Settings shows reported readiness and saves bounded storage and tool configuration. Readiness never starts work.
 
 Every screen includes empty, loading/active, error, and success-ready behavior where applicable. Errors are persistent inline or page alerts; success is announced in a polite live region. Mobile navigation stays fixed and visible. Filter result counts are announced and selected filters expose `aria-pressed`.
 
@@ -29,6 +30,6 @@ Every screen includes empty, loading/active, error, and success-ready behavior w
 
 ## Responsive and visual rules
 
-The palette reuses the project map’s cream `#F8F1E5`, ink `#17313B`, teal `#0F766E`, and amber `#D97706`. The desktop sidebar becomes a persistent six-item mobile bar below 820 px. Forms collapse to one column, touch controls remain at least 44 px, reduced-motion and increased-contrast preferences are respected, and no external font or asset dependency is used.
+The palette reuses the project map’s cream `#F8F1E5`, ink `#17313B`, teal `#0F766E`, and amber `#D97706`. The desktop sidebar becomes a persistent seven-item mobile bar at 820 px and below. Forms collapse to one column, reduced-motion and increased-contrast preferences are respected, and the UI uses local assets.
 
 ChatGPT scope correction (2026-11-04 America/Chicago): new jobs use ChatGPT images with pan and zoom. Scripts, images, and narration use the ChatGPT login through Codex; FFmpeg assembles the final video. Local animation configuration and moving/mixed creation choices are removed. Existing footage jobs stay readable and unsupported generation is rejected without automatic conversion.

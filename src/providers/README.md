@@ -8,6 +8,8 @@ The isolated media processes use the native ChatGPT Codex endpoint. A text route
 
 ## Exports
 
+- `writeText(input)` runs the built-in Universal Writer through the same ChatGPT-only planning profile and quota check used for scripts. It shares the single provider slot. Source notes are used for the writing task and stay out of video jobs.
+
 - `readiness(settings)` performs read-only checks. `capabilities.motion` is always `false`, with the unsupported reason retained in `capabilityIssues.motion`. Motion is optional and does not make overall provider readiness false; `ready` depends only on planning, images, and narration.
 - `planPage(input)` creates and validates a source-anchored `still-motion` plan through native Codex.
 - `generateMedia(input)` produces realtime narration and one native Codex image per scene, with durable receipts.

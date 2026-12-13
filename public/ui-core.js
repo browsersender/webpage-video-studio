@@ -13,6 +13,7 @@ export const COMPLETE_STATUSES = new Set(['complete', 'completed', 'ready', 'pub
 
 export const SCREEN_TITLES = Object.freeze({
   brands: 'Brands',
+  writer: 'Universal Writer',
   pages: 'Pages',
   studio: 'Studio',
   queue: 'Queue',
@@ -132,7 +133,7 @@ export function humanMode(mode) {
 }
 
 export function humanSourceType(type) {
-  return ({ url: 'Web address', html: 'Page HTML', writer: 'Writer JSON' })[type] ?? 'Imported page';
+  return ({ url: 'Web address', html: 'Page HTML', writer: 'Writer' })[type] ?? 'Imported page';
 }
 
 export function formatBytes(bytes) {
@@ -177,7 +178,7 @@ export function readinessCards(readiness = {}) {
     issues: capabilities[key] === true && provider.dispatch?.[key] !== false ? [] : (provider.capabilityIssues?.[key] || issueText(provider)),
   });
   return [
-    capability('planning', 'Script planning', 'Build a source-linked script and scene plan.'),
+    capability('planning', 'Writer & scripts', 'Draft and audit pages, then plan source-linked video scenes.'),
     capability('images', 'Original images', 'Create the visual master for each still scene.'),
     capability('narration', 'Narration', 'Record speech and retain measured timing.'),
     { id: 'renderer', title: 'Video assembly', description: 'Assemble, caption, probe, and verify the package.', ready: renderer.ready === true, known: typeof renderer.ready === 'boolean', issues: issueText(renderer) },

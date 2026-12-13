@@ -513,7 +513,7 @@ function buildPolishPrompt({ draft, scoreCard, profile, brief, sourceContent }) 
 // PER-PLATFORM GENERATION (draft → score → optional single polish)
 // Never throws; returns null on failure so the caller can skip the variant.
 // ─────────────────────────────────────────────────────────────────────────────
-async function generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold }) {
+async function generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold, callModel }) {
   const profile = resolveProfile(platform);
   const wordTarget = profile.idealLength > 0 ? Math.round(profile.idealLength / 5) : (Number(config.wordCount) || 600);
 
@@ -521,7 +521,7 @@ async function generateVariant({ platform, topic, config, chosenModel, maxIterat
   const { system, user } = buildSocialPrompt({ platform, profile, topic, config });
   let text;
   try {
-    text = await callLLM(chosenModel, user, system);
+    text = await callModel(chosenModel, user, system);
   } catch (e) {
     throw e;
   }
@@ -539,7 +539,7 @@ async function generateVariant({ platform, topic, config, chosenModel, maxIterat
     const pp = buildPolishPrompt({ draft: text, scoreCard: card, profile, brief: config.brief, sourceContent: config.sourceContent });
     let improved;
     try {
-      improved = await callLLM(chosenModel, pp.user, pp.system);
+      improved = await callModel(chosenModel, pp.user, pp.system);
     } catch (e) {
       break; // polish unavailable — keep the best draft we have
     }
@@ -641,14 +641,14 @@ Write the content now. Output ONLY the content, no metadata or instructions.`;
 // Generate one piece via the SEO writer. Single-shot by default; premium Simon
 // pipeline when config.pipeline is truthy. Length-condenses longform overshoots.
 // Never throws — returns null on failure. Returns { text, quality, simon, condensed }.
-async function generateTyped({ type, topic, platform, config, chosenModel }) {
+async function generateTyped({ type, topic, platform, config, chosenModel, callModel }) {
   const t = String(type || 'article').toLowerCase();
   const targetWords = Number(config.wordCount) || (LONGFORM_TYPES.includes(t) ? TYPE_WORD_TARGETS[t] : null) || null;
   // No system message — every prompt (write, and the pipeline's scope/audit/revise)
   // is fully self-contained (buildSeoPrompt already leads with the role + rules).
   // A content-writer system message would fight the scope/audit prompts that must
   // return JSON, so we match the Ponmelli writer and pass the prompt alone.
-  const genFn = (promptText) => callLLM(chosenModel, promptText, '', { maxTokens: 8192 });
+  const genFn = (promptText) => callModel(chosenModel, promptText, '', { maxTokens: 8192 });
   const buildPrompt = (scopeBlock = '') => buildSeoPrompt({ t, topic, config, platform, scopeBlock, targetWords });
 
   let text = '', simon = null;
@@ -700,7 +700,8 @@ async function generateTyped({ type, topic, platform, config, chosenModel }) {
 //   generate({ type, topic, clientId, config }) →
 //     { variants:{ [platform]: text }, content, model, format, score, metadata }
 // ─────────────────────────────────────────────────────────────────────────────
-async function generate(req = {}) {
+// Host options are deliberately separate from user-controlled request data.
+async function generate(req = {}, { callModel = callLLM, persist = true } = {}) {
   const {
     type = 'social',
     topic = '',
@@ -736,7 +737,7 @@ async function generate(req = {}) {
       const key = String(platform).toLowerCase(); // variants keyed lowercased (postProcess contract)
       let out;
       try {
-        out = await generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold });
+        out = await generateVariant({ platform, topic, config, chosenModel, maxIterations, polishThreshold, callModel });
       } catch (e) {
         failures.push({ target: String(platform), error: e && e.message ? e.message : 'generation failed' });
         out = null; // defensive: never let one platform kill the whole run
@@ -767,7 +768,7 @@ async function generate(req = {}) {
     const platform = req.platform || config.platform || asList(config.platforms)[0] || 'general';
     let out;
     try {
-      out = await generateTyped({ type, topic, platform, config, chosenModel });
+      out = await generateTyped({ type, topic, platform, config, chosenModel, callModel });
     } catch (e) {
       failures.push({ target: String(type), error: e && e.message ? e.message : 'generation failed' });
       out = null;
@@ -825,7 +826,8 @@ async function generate(req = {}) {
     },
   };
 
-  // Persist (best-effort; never fatal to generation).
+  // Studio owns its SQLite page revisions. Only the CLI needs the JSON store.
+  if (!persist) return result;
   try {
     const id = `uw-${Date.now().toString(36)}`;
     await store.save(id, { id, ...result });
@@ -862,12 +864,12 @@ function prepareConfig(config) {
   return { ...config, brief: normalizeBrief(config.brief, { targetUrl: config.targetUrl }) };
 }
 
-export async function auditContent(req = {}) {
+export async function auditContent(req = {}, { callModel = callLLM } = {}) {
   const config = prepareConfig(req.config || {});
   const content = req.content ?? config.sourceContent;
   if (typeof content !== 'string' || !plainText(content) || content.length > 60000) throw new Error('Audit content must be nonempty text up to 60000 characters');
   const chosenModel = req.model || req.preferredModel || await getDefaultModel();
-  const audit = await auditDraft(prompt => callLLM(chosenModel, prompt, '', { maxTokens: 8192 }), content, { brief: config.brief, scope: { observable_intent: req.topic || config.brief.primaryQuestion || 'Assess the supplied page' }, sourceContent: config.sourceContent === content ? '' : config.sourceContent });
+  const audit = await auditDraft(prompt => callModel(chosenModel, prompt, '', { maxTokens: 8192 }), content, { brief: config.brief, scope: { observable_intent: req.topic || config.brief.primaryQuestion || 'Assess the supplied page' }, sourceContent: config.sourceContent === content ? '' : config.sourceContent });
   return { content, scope: null, model: chosenModel, audit, validation: audit.validation, requiresReview: audit.status !== 'PASS' };
 }
 

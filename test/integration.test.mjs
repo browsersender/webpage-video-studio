@@ -9,9 +9,22 @@ import { createApp } from '../src/server.mjs';
 import { hash } from '../src/store.mjs';
 import * as renderer from '../src/render/index.mjs';
 const exec=promisify(execFile);
-test('HTTP-to-queue-to-real-FFmpeg package and range downloads; synthetic provider, no external calls',{timeout:120000},async()=>{
+test('Writer draft through script review to real FFmpeg package and downloads with synthetic inputs',{timeout:120000},async()=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'wvs-integrated-'));let app;let generated=0;
- const providers={readiness:async()=>({ready:false,issues:['Synthetic test provider']}),generateMedia:async({job,outputDir})=>{
+ const copy = 'This is a synthetic integration fixture for the local app.';
+ const providers={readiness:async()=>({ready:false,issues:['Synthetic test provider']}),
+  writeText: async ({prompt}) => {
+    assert.match(prompt, /Synthetic test brand/);
+    assert.match(prompt, /PEOPLE-FIRST/);
+    return copy;
+  },
+  planPage: async ({page}) => {
+    assert.equal(page.content, copy);
+    return {title: 'Synthetic plan', mode: 'still-motion', scenes: [
+      {id:'scene1', mode:'still-motion', durationSeconds:8, narration:'Draft caption.', visualPrompt:'Synthetic teal field', sourceQuote:copy},
+    ]};
+  },
+  generateMedia:async({job,outputDir})=>{
   generated++;const image=path.join(outputDir,'synthetic.png'),audio=path.join(outputDir,'synthetic.wav');
   await exec('ffmpeg',['-v','error','-nostdin','-n','-f','lavfi','-i','color=c=teal:s=1920x1080:d=0.1','-frames:v','1',image],{windowsHide:true,timeout:30000});
   await exec('ffmpeg',['-v','error','-nostdin','-n','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=2','-c:a','pcm_s16le',audio],{windowsHide:true,timeout:30000});
@@ -20,7 +33,16 @@ test('HTTP-to-queue-to-real-FFmpeg package and range downloads; synthetic provid
  try{
   app=await createApp({dataRoot:path.join(root,'state'),providers,renderer,publisher:{},storage:async()=>({root:path.join(root,'media')})});await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${app.server.address().port}`;const state=await(await fetch(origin+'/api/state')).json();
   const post=async(route,data,method='POST')=>{const response=await fetch(origin+route,{method,headers:{'Content-Type':'application/json','X-Studio-Token':state.csrfToken},body:JSON.stringify(data)});const result=await response.json();assert.ok(response.ok,JSON.stringify(result));return result;};
-  const brand=await post('/api/brands',{name:'Synthetic test brand',cta:'Read the guide.'});const page=await post('/api/pages',{brandId:brand.id,type:'html',html:'<h1>Fixture guide</h1><p>This is a synthetic integration fixture for the local app.</p>'});const job=(await post('/api/jobs',{pageIds:[page.id]})).jobs[0];
+  const brand=await post('/api/brands',{name:'Synthetic test brand',cta:'Read the guide.'});
+  const input = {brandId: brand.id, brandRevision: brand.revision, topic: 'Fixture guide'};
+  const draft = await post('/api/universal-writer/generate', input);
+  const {job,page} = (await post('/api/universal-writer/video', {...input,content:draft.data.content})).data;
+  while (app.queue.busy) await new Promise(resolve => setTimeout(resolve, 10));
+  const planned = await (await fetch(origin+'/api/jobs/'+job.id)).json();
+  assert.equal(planned.status,'planned',planned.error);
+  assert.equal(planned.page.sourceHash,page.sourceHash);
+  assert.equal(planned.plan.scenes[0].sourceQuote,copy);
+  assert.equal(generated,0,'the script pauses for review');
   await post(`/api/jobs/${job.id}/plan`,{plan:{title:'Synthetic integration',scenes:[{id:'scene1',mode:'still-motion',durationSeconds:8,narration:'Synthetic integration caption.',visualPrompt:'Synthetic teal field',sourceQuote:'This is a synthetic integration fixture for the local app.'}]}},'PUT');
   await post(`/api/jobs/${job.id}/run`,{});let current;
   for(let i=0;i<300;i++){current=await(await fetch(origin+`/api/jobs/${job.id}`)).json();if(!['running','queued'].includes(current.status))break;await new Promise(r=>setTimeout(r,100));}

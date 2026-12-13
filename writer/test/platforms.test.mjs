@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import os from 'node:os';
@@ -8,7 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Fake model throughout: these check that rules and flags reach the prompt, not output quality.
-process.env.UW_DATA_DIR = mkdtempSync(path.join(os.tmpdir(), 'uw-plat-'));
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'uw-plat-'));
+process.env.UW_DATA_DIR = temporary;
+after(() => rmSync(temporary, { recursive: true, force: true }));
 
 const { setLLM } = await import('../core/llm.mjs');
 const { generate, resolveProfile } = await import('../index.mjs');

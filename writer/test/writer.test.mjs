@@ -1,11 +1,13 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 // Isolate saved results; the fake model below is a wiring check only, not output quality.
-process.env.UW_DATA_DIR = mkdtempSync(path.join(os.tmpdir(), 'uw-test-'));
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'uw-test-'));
+process.env.UW_DATA_DIR = temporary;
+after(() => rmSync(temporary, { recursive: true, force: true }));
 
 const { setLLM } = await import('../core/llm.mjs');
 const { generate } = await import('../index.mjs');

@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { createStore,id,hash,now } from './store.mjs';
 import { importSource } from './intake.mjs';
+import { createWriter } from './writer.mjs';
+import { pendingWrites, reviewWrite } from './providers/writing.mjs';
+import pkg from '../package.json' with { type: 'json' };
 import { defaults,contained,qualifyStorage,directoryBytes } from './storage.mjs';
 import { createQueue } from './queue.mjs';
 import { invalidate,verifyPackage,bindPackage,fileEvidence } from './artifacts.mjs';
@@ -20,6 +23,21 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
   const settings=()=>{const {motionRuntime,...saved}=store.get('settings','local')||{};return {...defaults,...saved};};
   async function reserveLocal(bytes){if(await directoryBytes(dataRoot)+bytes>64*1024*1024)throw new Error('Local app state has reached its 64 MiB ceiling. Preserve and archive completed work before adding more.');}
   const queue=createQueue({store,settings,providers,renderer,publisher,...(storage?{storage}:{})});
+  function jobForPage(page) {
+    // Source notes, structured briefs and unprocessed HTML stay in Writer.
+    const { writer, ...snapshot } = page;
+    const brand = store.get('brands', page.brandId);
+    const mode = 'still-motion';
+    const fingerprint = hash({source: page.sourceHash, brand, mode});
+    const existing = store.list('jobs').find(job => job.fingerprint === fingerprint && job.pageId === page.id);
+    if (existing) return existing;
+    return store.put('jobs', {
+      id: id(), pageId: page.id, brandId: brand.id, page: snapshot, brand, mode, fingerprint,
+      status: 'draft', stage: 'script', attempts: 0, createdAt: now(), updatedAt: now(),
+    });
+  }
+  const writer = createWriter({store, queue, providers, settings, reserveLocal, jobForPage});
+  const attemptsDir = path.join(store.root, 'writer-attempts');
   const getJob=key=>{const job=store.get('jobs',key);if(!job)throw new Error('Job not found.');return job;};
   const editable=job=>{if(job.code==='UNKNOWN_OUTCOME')throw new Error('Reconcile the uncertain attempt before editing its plan.');if(['running','queued','reconciling'].includes(job.status))throw new Error('Cancel the active job before editing.');};
   let readinessCache=null;
@@ -33,8 +51,20 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
       const url=new URL(req.url,`http://${host}`);const route=decodeURIComponent(url.pathname);
       if(req.headers.origin&&req.headers.origin!==`http://${host}`){json(res,403,{error:'Cross-origin requests are not accepted.'});return;}
       if(!['GET','HEAD'].includes(req.method)&&req.headers['x-studio-token']!==token){json(res,403,{error:'Refresh the app before making changes.'});return;}
-      if(route==='/api/health'&&req.method==='GET'){json(res,200,{product:'webpage-video-studio',version:'0.1.0',pid:process.pid});return;}
-      if(route==='/api/state'&&req.method==='GET'){json(res,200,{product:'webpage-video-studio',version:'0.1.0',brands:store.list('brands'),pages:store.list('pages'),jobs:store.list('jobs'),settings:settings(),readiness:await readiness(),csrfToken:token});return;}
+      if(route==='/api/health'&&req.method==='GET'){json(res,200,{product:pkg.name,version:pkg.version,pid:process.pid});return;}
+      if(route==='/api/state'&&req.method==='GET'){json(res,200,{product:pkg.name,version:pkg.version,brands:store.list('brands'),pages:store.list('pages'),jobs:store.list('jobs'),settings:settings(),readiness:await readiness(),writerAttempts:queue.busy?[]:await pendingWrites(attemptsDir),csrfToken:token});return;}
+      if (route === '/api/universal-writer/reconcile' && req.method === 'POST') {
+        const input = await body(req, 1024);
+        const data = await queue.withWriter(() => reviewWrite(attemptsDir, input));
+        json(res, 200, { success: true, data });
+        return;
+      }
+      const writerRoute = route.match(/^\/api\/universal-writer\/(generate|audit|save|video)$/);
+      if (writerRoute && req.method === 'POST') {
+        const data = await writer(writerRoute[1], await body(req, 1024 * 1024));
+        json(res, 200, { success: true, data });
+        return;
+      }
       if(route==='/api/settings'&&req.method==='PUT'){
         const input=validateConfig(await body(req),settingsSchema,'settings');const next={...settings(),...input,id:'local'};
         function checkSecrets(value){for(const [key,v] of Object.entries(value||{})){if(/token|secret|password|apiKey/i.test(key)&&!/Env$/.test(key))throw new Error('Store credentials in environment variables and provide only their variable names.');if(/Env$/.test(key)&&v&&!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v))throw new Error('Use a valid environment variable name.');if(v&&typeof v==='object')checkSecrets(v);}}checkSecrets(input);
@@ -71,7 +101,7 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
         const input=await body(req);if(!Array.isArray(input.pageIds)||!input.pageIds.length||input.pageIds.length>100)throw new Error('Select between 1 and 100 pages.');const mode=input.mode||'still-motion';if(mode!=='still-motion')throw new Error(unavailableVideoMessage);
         const pages=input.pageIds.map(key=>{const p=store.get('pages',key);if(!p)throw new Error('Page not found.');return p;});
         await reserveLocal(Buffer.byteLength(JSON.stringify(pages))*3);
-        const jobs=pages.map(page=>{const brand=store.get('brands',page.brandId);const fingerprint=hash({source:page.sourceHash,brand,mode});const old=store.list('jobs').find(j=>j.fingerprint===fingerprint);if(old)return old;return store.put('jobs',{id:id(),pageId:page.id,brandId:brand.id,page,brand,mode,fingerprint,status:'draft',stage:'script',attempts:0,createdAt:now(),updatedAt:now()});});json(res,201,{jobs});return;
+        const jobs=pages.map(jobForPage);json(res,201,{jobs});return;
       }
       const match=route.match(/^\/api\/jobs\/([^/]+)(?:\/(.*))?$/);
       if(match){let job=getJob(match[1]);const action=match[2];

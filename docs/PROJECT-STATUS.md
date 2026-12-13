@@ -1,5 +1,7 @@
 # Project status
 
+See the [Universal Writer integration](WRITER-INTEGRATION.md) for the combined application and its verification. The November export below documents the original Studio build.
+
 Derived from the owner roadmap tracker. This dated repository copy is a status export, not a second allocator.
 
 ## Supported workflow
