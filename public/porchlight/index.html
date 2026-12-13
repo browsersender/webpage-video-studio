@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f3e9">
+    <title>Porchlight · A Webpage Video Studio storyboard</title>
+    <meta name="description" content="Select a sentence and see how it becomes a scene. An interactive three-shot example from Webpage Video Studio.">
+    <link rel="stylesheet" href="story.css">
+  </head>
+  <body>
+    <header>
+      <div class="wordmark">
+        <svg aria-hidden="true" viewBox="0 0 44 44" width="42" height="42">
+          <rect x="1" y="1" width="42" height="42" rx="12" fill="#10373b"/>
+          <path fill="#ffb749" d="M18 13L32 22L18 31Z"/>
+          <path d="M9 14H12M9 22H12M9 30H12" stroke="#fffcf4" stroke-width="3"/>
+        </svg>
+        <span>Webpage <em>Video</em> Studio</span>
+      </div>
+      <span class="label header-note">Interactive storyboard</span>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="label"><span class="sun"></span>Porchlight &nbsp; / &nbsp; Homeowner guide</div>
+        <h1>The photo you take <em>before it rains.</em></h1>
+      </div>
+      <section class="source" aria-labelledby="page-title">
+        <div class="section-title">
+          <h2 class="label" id="page-title">The page</h2>
+          <span>Select a sentence</span>
+        </div>
+        <div id="lines">
+            <button type="button" aria-controls="before" aria-pressed="true"><small>01</small><span>On a clear day, take a wide photo of your house from the sidewalk.</span></button>
+            <button type="button" aria-controls="after" aria-pressed="false"><small>02</small><span>After the rain, take a second photo from the same spot.</span></button>
+            <button type="button" aria-controls="compare" aria-pressed="false"><small>03</small><span>Keep the dated originals together so you can compare what changed.</span></button>
+        </div>
+      </section>
+      <section class="stage" aria-label="Silent storyboard preview">
+        <div class="stage-header">
+          <span class="label" id="shot">Scene 01 / 03</span>
+          <button type="button" id="compare-toggle" aria-pressed="false" aria-controls="wipe">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="12" rx="2"/><path d="M10 1V19M4 7H7M4 10H7M4 13H7"/>
+            </svg>
+            <span>Compare skies</span>
+          </button>
+        </div>
+        <div class="player">
+          <div id="frames" aria-live="polite" aria-atomic="true">
+            <figure id="before" data-seconds="5">
+              <img src="before.jpg" width="1280" height="720" alt="The bungalow, a red bicycle and the old oak in golden afternoon light.">
+              <figcaption>The most useful storm photo might be the one you take on a sunny day.</figcaption>
+            </figure>
+            <figure id="after" data-seconds="5" hidden>
+              <img src="after.jpg" width="1280" height="720" alt="The same house at dusk, its windows reflected in the wet garden path.">
+              <figcaption>When the rain has passed, line up the same view.</figcaption>
+            </figure>
+            <figure id="compare" data-seconds="6" hidden>
+              <img src="compare.jpg" width="1280" height="720" alt="Two prints on a desk show the house before and after the rain.">
+              <figcaption>Save both originals with their dates. Now you have a before and after.</figcaption>
+            </figure>
+          </div>
+          <div id="wipe" hidden>
+            <div class="photos">
+              <img id="wet" width="1280" height="720" alt="">
+              <img id="dry" width="1280" height="720" alt="">
+              <span class="handle" aria-hidden="true"></span>
+              <input type="range" id="reveal" min="0" max="100" value="50" aria-label="Show more of the sunny image on the left">
+            </div>
+            <p>Drag across the house. Watch the light on the path and the bicycle by the porch.</p>
+          </div>
+          <div class="controls">
+            <button id="play" type="button">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M3 1L15 8L3 15Z"/>
+              </svg>
+              <span>Play</span>
+            </button>
+            <progress id="timeline" max="16" value="0" aria-label="Storyboard progress"></progress>
+            <span class="clock"><span id="time">0:00</span> / 0:16</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <h2>Every scene starts<br>with <em>a sentence.</em></h2>
+      <p>Webpage Video Studio turns a page into a branded video. Each scene keeps an exact quote from the page, so you can check the script before you render.</p>
+      <p class="credit">Three original ChatGPT illustrations<br>Silent storyboard · 16 seconds</p>
+    </footer>
+    <script src="story.js"></script>
+  </body>
+</html>

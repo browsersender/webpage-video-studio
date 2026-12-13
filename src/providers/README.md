@@ -46,3 +46,5 @@ Every provider asset is checked against `settings.maxJobBytes` before copy or ad
 ## Evidence boundary
 
 Fixture tests prove validation, receipt, recovery, and no-dispatch behavior only. A successful test or readiness probe does not establish live media generation, production output, publication, or acceptance.
+
+For a live image example, see [Porchlight](../../docs/porchlight/README.md). The Studio image provider produced three stills through ChatGPT with one, one and two reference images respectively. The example shows the resulting pictures and the prepared script. It has no audio track.

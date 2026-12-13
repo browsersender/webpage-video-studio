@@ -22,4 +22,17 @@ Verified on FIRSTPLACEBRIAN on December 12, 2026 with Node 24.14.0, Studio 0.2.0
 | Automated suite | `npm test` passed 137 of 137 checks with zero skips. [Writer checks](../test/writer.test.mjs) cover input validation, stale and concurrent saves, brand isolation, duplicate planning, review and interrupted calls. | OBSERVED NOW |
 | Video packaging | The [integration test](../test/integration.test.mjs) used synthetic text, still image and audio with real FFmpeg, then checked the MP4 range response, thumbnail and caption downloads. | OBSERVED NOW |
 | Visibility CLI | The [example plan](../writer/docs/visibility-plan.example.json) expanded to 60 searches in dry-run mode. No live searches ran. | OBSERVED NOW |
-| Production media and publication | No qualified `SOLA_MEDIA` was attached. Live image and narration generation, production render and publication were outside this integration check. | UNKNOWN |
+| Production media and publication | No qualified `SOLA_MEDIA` was attached. Production narration, a live end-to-end render and publication were outside this integration check. | UNKNOWN |
+
+## Porchlight demonstration
+
+The [Porchlight example](porchlight/README.md) is an illustrated guide with a prepared script. The original Dallas draft and the Porchlight story are separate examples.
+
+| Check | Observed result | Evidence |
+| --- | --- | --- |
+| Live illustrations | Studio’s ChatGPT image provider returned three 1672 × 941 PNGs with completed receipts and no paid API fallback. We supplied one reference for the sunny scene, one for the rainy scene and two for the desk scene. The preview uses 1280 × 720 JPEG copies. | OBSERVED NOW |
+| Plan integrity | [The test](../test/showcase.test.mjs) runs the Writer import and planner validation against the example. Changing one word in the supporting text invalidated the corresponding quote. | OBSERVED NOW |
+| Editor | In isolated Studio state with the prepared plan, Chromium saved and reloaded all 1,067, 1,189 and 1,317 characters of the three visual prompts. The server accepted 3,000 characters and rejected 3,001 without replacing the saved prompt. | OBSERVED NOW |
+| Playback | The exported HTML played for 16 seconds with the network disabled. Sentence selection, arrow keys, pause, resume, replay and the comparison slider worked. The Studio link and preview fit eight widths from 320 through 1,440 pixels. | OBSERVED NOW |
+| Combined checks | After the presentation and editor changes, `npm test` passed 141 of 141 checks with no skips. | OBSERVED NOW |
+| Scope | This demonstration is silent. The earlier FFmpeg check used synthetic inputs. | REUSED EVIDENCE |

@@ -47,6 +47,11 @@ test('HTTP workflow: CSRF, two brands, immutable jobs, script save, duplicate su
   assert.deepEqual(app.store.get('jobs',legacy.id),legacy,'unsupported legacy jobs must remain unchanged');assert.equal(calls,0);
   await request('/api/brands/'+brand.id,{name:'Updated Roofing'},'PUT');assert.equal(app.store.get('jobs',job.id).brand.name,'Roofing');
   const plan={title:'Flashing inspection',scenes:[{id:'scene-1',mode:'still-motion',narration:'Check flashing after storms.',visualPrompt:'Roof flashing close up',sourceQuote:'Roof flashing can loosen after a severe storm.',durationSeconds:8}]};
+  const fullPrompt='Roof flashing close up'.padEnd(3000,'x');
+  const savePrompt=visualPrompt=>request(`/api/jobs/${job.id}/plan`,{plan:{...plan,scenes:[{...plan.scenes[0],visualPrompt}]}},'PUT');
+  assert.equal((await savePrompt(fullPrompt)).status,200);
+  assert.equal((await savePrompt(fullPrompt+'x')).status,400);
+  assert.equal(app.store.get('jobs',job.id).plan.scenes[0].visualPrompt,fullPrompt);
   assert.equal((await request(`/api/jobs/${job.id}/plan`,{plan},'PUT')).status,200);
   assert.equal(app.store.get('jobs',job.id).status,'planned');assert.equal(calls,0,'no provider called by import, editing or saving');
   assert.equal((await request(`/api/jobs/${job.id}/embed`,{apply:false})).status,200);assert.equal(app.store.get('jobs',job.id).destination,null,'export cannot freeze a delivery destination');

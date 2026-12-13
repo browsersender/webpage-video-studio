@@ -1,57 +1,78 @@
-# Webpage Video Studio
+![Webpage Video Studio. A paper webpage curls into film around a sunlit house.](docs/assets/webpage-video-studio.jpg)
 
-Write an SEO page in **Universal Writer**, edit or audit it, then turn that page into a branded video. One Git checkout, one local server and one page library cover the workflow. The Writer is [part of this repository](writer/), with its original Git history. There is no second checkout, submodule, Ghost Engine or StoryForge runtime.
+<h1 align="center">Every scene starts with a sentence.</h1>
 
-## Run locally
+<p align="center">Write an SEO page in <strong>Universal Writer</strong> or bring a page you already love.<br>
+Turn it into a branded video with original ChatGPT illustrations, narration and captions.</p>
 
-Use Node.js 24 or later. From the repository root run
+<p align="center"><a href="#try-it">Try it locally</a> &nbsp; · &nbsp; <a href="docs/porchlight/README.md">See the storyboard</a> &nbsp; · &nbsp; <a href="docs/assets/share-card.jpg">Get the poster</a> &nbsp; · &nbsp; <a href="docs/RUNNING.md">Studio guide</a></p>
+
+## “Where did we say that?”
+
+A client pauses the video on a claim. Open the scene in Studio. Beside the narration is the **exact passage from the version of the page you used**, even if someone rewrote the page yesterday.
+
+Studio checks that the quote exists before it accepts the plan. You decide whether the script says what the passage means.
+
+## The photo you take before it rains
+
+For a three-sentence homeowner guide, we gave the first scene a small detail to carry through the story. **Look for the red bicycle.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/porchlight/after.jpg">
+  <img src="public/porchlight/before.jpg" alt="A cut-paper bungalow and a red bicycle beneath an oak. Light mode shows a sunny afternoon. Dark mode shows the porch glowing after rain.">
+</picture>
+
+*This picture follows your color theme. Light brings the afternoon sun. Dark turns on the porch light.*
+
+<details>
+<summary><strong>Put both pictures on the table</strong></summary>
+
+![Two paper prints on a desk show the same house before and after rain.](public/porchlight/compare.jpg)
+
+The first picture became the reference for the second. Both became references for the third. Studio generated all three with ChatGPT.
+
+[See the three scenes and the art direction](docs/porchlight/README.md) · [Read the exact prompts](docs/porchlight/scene-plan.json)
+
+</details>
+
+| On the page | In the script |
+| --- | --- |
+| On a clear day, take a wide photo of your house from the sidewalk. | “The most useful storm photo might be the one you take on a sunny day.” |
+
+## Try it
+
+**Just browsing?** Open `public/porchlight/index.html` from a downloaded copy of the repo. Select a sentence, press **Play**, or drag **Compare skies** across the house. The 16-second storyboard is silent and works offline. No installation or account is needed to play it.
+
+**Sharing with a friend?** Run `npm run share` in the repository with Node.js 24 or later. Send the resulting **Webpage-Video-Studio.html**. It contains only the illustrated example. For a group chat, use the [phone poster](docs/assets/share-card.jpg).
+
+**Making your own?** With repository access and Node.js 24 or later, run
 
 ```powershell
+git clone https://github.com/browsersender/webpage-video-studio.git
+cd webpage-video-studio
 npm ci
 npm start
 ```
 
-Open [Webpage Video Studio](http://127.0.0.1:3720/). On Windows, `.\Start-Studio.ps1` and `.\Stop-Studio.ps1` manage the app in the background. Studio binds to loopback and requires a per-process token for changes. Other programs running as the same OS user are inside its trust boundary.
+Open [Studio](http://127.0.0.1:3720/) and save a brand. Then open [Writer](http://127.0.0.1:3720/#writer), enter a topic and choose **Write & make video**. You can also import a URL, HTML or a saved draft in **Pages**.
 
-## From a topic to a video
+## What happens between the page and the MP4?
 
-1. In **Brands**, save a name, call to action and visual settings. Add your logo and reference photos when available.
-2. In **[Writer](http://127.0.0.1:3720/#writer)**, choose a brand and enter a topic. Add a target keyword, source notes, location, customer questions or required links. **Write & make video** generates the copy, saves it and starts a script. When the Writer flags the generated draft for review, the shortcut pauses in the editor.
-3. For more control, use **Write draft** or paste your copy, edit it and choose **Audit copy**. The optional editorial pipeline can plan, write, review and revise in up to five calls. **Download copy** exports the editor text. **Save page** stores a local revision. **Make video** uses the current copy, including your edits.
-4. **Studio** shows the page revision, brand and source-linked scenes. Review the script before generating images, narration and the final video. **Queue** tracks work. **Delivery** provides the MP4, thumbnail, captions and manifest. Publishing and embedding each require an explicit action.
+1. **Write and audit.** Bring a keyword, local sources, questions and required links. Check the draft, fix flagged passages and save the version you want to use.
+2. **Direct the scenes.** Review the quotes, edit the narration and describe the shots. Include reference photos to guide the look. Studio keeps the brand and page versions together for each job.
+3. **Make the video.** ChatGPT generates still illustrations and narration. FFmpeg adds camera moves, your logo and captions. Download the 1080p MP4, thumbnail, subtitles and manifest. You control when to publish or embed it.
 
-**Pages** lets you reopen saved drafts in Writer or batch-select pages for Studio. You can still import a public URL, HTML or an older Writer result. Saved Writer pages retain the original markup and brief. The video job takes a snapshot of the extracted copy and brand. Later edits leave earlier scripts and videos intact.
+<details>
+<summary><strong>Inside Universal Writer</strong> · A Dallas roof repair guide</summary>
 
-The browser uses the ChatGPT login in installed Codex for writing, auditing, scripts, images and narration. No Writer API key is needed in the app. Writing and planning work without media storage. Final production requires FFmpeg, FFprobe and a qualified `SOLA_MEDIA` volume. See [providers](src/providers/README.md), [rendering](src/render/README.md) and [publishing](src/publish/README.md).
+![Writer in Studio showing a saved Dallas roof repair photo log](docs/assets/universal-writer.png)
 
-![Universal Writer in Studio with an example Dallas roof repair photo log](docs/assets/universal-writer.png)
+The [Writer toolkit](writer/README.md) also covers neighborhood research, citations, internal links, semantic triples and AI Overview visibility. The Writer, page library and video queue share one local app and one repository.
 
-## Universal Writer tools
+</details>
 
-[Writer documentation](writer/README.md) covers semantic triples, briefs, neighborhood research, citation checks, internal linking and AI Overview visibility. Advanced CLI tools are included in the same install. For example, preview a multi-city visibility plan offline with
+### What you need
 
-```powershell
-npm run writer -- visibility --plan writer/docs/visibility-plan.example.json --dry-run
-```
+The app runs locally. Writing and media requests use ChatGPT through installed Codex. Production also needs Chrome for narration, FFmpeg, FFprobe and a Windows media drive labeled `SOLA_MEDIA`. You can write and plan without that drive.
 
-The CLI retains its own explicitly configured text providers and search options. The browser never falls back to those providers. The former Writer HTTP port 3710 is retired. API clients should use [the shared Studio routes](CONTRACT.md#universal-writer).
-
-## Persistence and recovery
-
-If writing stops unexpectedly, check **Interrupted writing requests** in Writer. Inspect the retained response and copy any text you want to keep. After checking the outcome, mark the attempt reviewed to allow another explicit request. This preserves the evidence locally. Changing only source notes or equivalent markup keeps the original script for the same extracted video text and brand.
-
-The `.local/` directory holds SQLite state and small uploaded brand images with a 64 MiB intake ceiling; it is ignored by Git. Page/brand snapshots are pinned per job. The queue runs one job at a time. Unchanged requests reuse a job. Completed assets survive failures in later stages. A restarted external attempt with an uncertain outcome requires receipt reconciliation before dispatch is allowed again.
-
-Media lives under an app-owned subfolder on a Windows volume labeled `SOLA_MEDIA`; the app records the volume serial and physical disk identity. Defaults are 2 GiB total and 256 MiB per job. Production generation refuses an unqualified root, links, insufficient space or an exceeded ceiling. Retain completed packages; remove obsolete task-owned intermediate files only after confirming they have no active consumer. There is no recurring producer or automatic deletion. Local fixture tests use bounded temporary folders and remove only their own files.
-
-Keep credentials in environment variables and save only variable names in app settings. Do not paste tokens or passwords into saved JSON. Publication uses a pinned channel/site destination independent of the creative brand snapshot, so destination setup does not require another render. Delivery lets you adopt current brand destinations before effects occur; existing uploads retain their channel and applied or uncertain site attempts retain their target.
-
-## Checks and boundaries
-
-Run `npm test` at the root for the combined suite. The [integration checks](docs/WRITER-INTEGRATION.md) distinguish real ChatGPT drafting and script planning from FFmpeg tests with synthetic media. Automated tests make no paid model calls or live site changes. The [November project map](docs/PROJECT-STATUS.md) and [build record](BUILD-STATUS.json) are historical snapshots.
-
-## ChatGPT media scope
-
-Scripts, original images, and narration use the installed ChatGPT-signed-in Codex workflow. FFmpeg assembles these assets into a branded MP4 with pan/zoom, captions, and overlays. AnimateDiff, Python animation models, and local motion weights are not required or called. Generated moving footage is unavailable through the verified ChatGPT adapter; moving-scene/mixed generation requests are rejected before provider dispatch, without changing existing jobs or substituting another model. The renderer retains clip support for existing verified media.
-
-[Official OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) lists Sora 2 and the Videos API as removed on September 24, 2026. No unsupported replacement API or subscription entitlement is assumed.
+[Setup and recovery](docs/RUNNING.md) · [What we tested](docs/WRITER-INTEGRATION.md) · [API](CONTRACT.md) · [Image generation](src/providers/README.md) · [Rendering](src/render/README.md) · [Publishing](src/publish/README.md)

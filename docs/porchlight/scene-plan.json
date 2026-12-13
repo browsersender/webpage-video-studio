@@ -1,0 +1,44 @@
+{
+  "brand": {
+    "name": "Porchlight",
+    "visualStyle": "Tactile handmade cut-paper miniature diorama photographed like an animated feature film. The architecture, lens, house and oak tree should be consistent throughout. Deep ink teal shadows, ivory edges, honey-gold practical lights. No printed words, lettering, logos or graphic overlays.",
+    "colors": {
+      "primary": "#10333C",
+      "accent": "#FFA93C"
+    }
+  },
+  "page": {
+    "title": "The photo you take before it rains",
+    "content": "On a clear day, take a wide photo of your house from the sidewalk. After the rain, take a second photo from the same spot. Keep the dated originals together so you can compare what changed."
+  },
+  "plan": {
+    "title": "The photo you take before it rains",
+    "mode": "still-motion",
+    "scenes": [
+      {
+        "id": "before",
+        "durationSeconds": 5,
+        "sourceQuote": "On a clear day, take a wide photo of your house from the sidewalk.",
+        "narration": "The most useful storm photo might be the one you take on a sunny day.",
+        "visualPrompt": "Use the exact warm craftsman bungalow and great oak from the supplied cover illustration as visual inspiration for a full-bleed cinematic still. Show the world INSIDE that illustration, with absolutely no film strip, typography, edges, border, or paper curl. A bright clear warm late afternoon in a leafy residential neighborhood. Wide establishing shot at sidewalk level, house centered right. Charming ochre craftsman bungalow with one generous front gable, a small square window in the peak, a deep teal shingled roof, stone porch columns and a brick chimney on the right. A huge oak tree frames the left. A gold sun and peach cumulus clouds are visible above the roof. Lush garden, a path from the sidewalk to the porch and long crisp shadows. Intricately cut paper foliage in the foreground. A red bicycle is parked on the grass to the right of the porch steps, one little human detail. No people, no hands, no camera or devices. The entire roof and house must fit inside the image. Tactile, magical golden-hour light and exquisite craftsmanship. Landscape 16:9.",
+        "mode": "still-motion"
+      },
+      {
+        "id": "after",
+        "durationSeconds": 5,
+        "sourceQuote": "After the rain, take a second photo from the same spot.",
+        "narration": "When the rain has passed, line up the same view.",
+        "visualPrompt": "Create the second, precisely matched shot of this cut-paper illustrated scene. Treat the supplied reference as the first still in a match cut. Keep exactly the same locked-off camera from the sidewalk at the same distance and angle; preserve the entire layout of the same bungalow, chimney, roof shape, window locations, porch, path, oak, garden, street, and that red bicycle on the right. Only time and weather change. It is now cool deep indigo blue hour moments AFTER a heavy summer rain. No sun and no more rain falling. Luminous layered slate blue and teal storm clouds part slightly behind the house. Warm golden light spills from every lit window and the amber porch lamp, dramatically reflected on the now soaking wet stone walk, tiny glints of water on leaves. A few scattered golden wet oak leaves rest on the path. The blue to gold complementary palette should feel breathtaking, a quiet moment of relief after the rain has stopped. Make the scene clearly blue, not too dark. No damage, no alterations to the architecture, no people, no hands, no lettering. Full-bleed 16:9 widescreen, no borders. Exactly the same exquisite tactile handmade paper-cut style and level of detail.",
+        "mode": "still-motion"
+      },
+      {
+        "id": "compare",
+        "durationSeconds": 6,
+        "sourceQuote": "Keep the dated originals together so you can compare what changed.",
+        "narration": "Save both originals with their dates. Now you have a before and after.",
+        "visualPrompt": "Final scene of this handmade layered paper miniature. A beautifully crafted overhead still life. In the foreground two large loose matte photographic paper prints rest side by side on a deep, dark petrol teal wood desk. Each is landscape oriented with an ivory border. The left print contains the warm SUNNY reference artwork, the right print the BLUE AFTER-RAIN reference artwork. Reproduce the two matching pictures faithfully at large clear scale inside their prints: same bungalow, gable, oak, little red bicycle and exact perspective, just the two weather moods. One corner of the after print overlaps a corner of the before print slightly, each sheet is angled 4 degrees with convincing edge shadows. The pair fill nearly the whole frame. The shapes form a confident composition with clear color contrast. Include a small brass paperclip on one print, a mustard paper folder barely peeking out beneath them and a real fallen ochre oak leaf in the bottom right, plus a long golden shaft of sunlight from a window falling diagonally across the quiet desk. Tactile layered cut-paper world, a nostalgic picture with beautiful dramatic light, from a meticulous animation art department. No written words, no numbers, no captions, no dates, no title, no additional prints, no people. 16:9 horizontal widescreen still.",
+        "mode": "still-motion"
+      }
+    ]
+  }
+}

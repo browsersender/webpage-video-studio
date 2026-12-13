@@ -53,6 +53,11 @@ test('uses the project visual tokens without a font, image, or stylesheet networ
   assert.doesNotMatch(css, /@import\s+url/i);
 });
 
+test('Studio links to the local storyboard without inline markup that the server blocks', () => {
+  assert.match(html, /href="\/porchlight\/index\.html" target="_blank" rel="noopener"/);
+  assert.doesNotMatch(html + app, /\sstyle\s*=\s*["']/i);
+});
+
 test('keeps browser imports app-local and calls only the standalone contract surface', () => {
   const imports = [...app.matchAll(/from\s+['"]([^'"]+)['"]/g)].map(match => match[1]);
   assert.deepEqual(imports, ['./ui-core.js', './writer.js']);

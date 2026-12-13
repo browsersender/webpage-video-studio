@@ -16,7 +16,10 @@ import { validateConfig,settingsSchema,brandSchema,safeError,unavailableVideoMes
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
 async function body(req,limit=2*1024*1024,raw=false){let count=0;const chunks=[];for await(const chunk of req){count+=chunk.length;if(count>limit)throw new Error('Request exceeds the size limit.');chunks.push(chunk);}const bytes=Buffer.concat(chunks);return raw?bytes:JSON.parse(bytes.toString('utf8')||'{}');}
-function required(value,label){if(typeof value!=='string'||!value.trim()||value.length>1000)throw new Error(`${label} is required (maximum 1,000 characters).`);return value.trim();}
+function required(value,label,limit=1000){
+  if(typeof value!=='string'||!value.trim()||value.length>limit)throw new Error(`${label} is required (maximum ${limit.toLocaleString('en-US')} characters).`);
+  return value.trim();
+}
 export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.join(root,'.local'),providers,renderer,publisher,storage}={}) {
   providers??=await import('./providers/index.mjs');renderer??=await import('./render/index.mjs');publisher??=await import('./publish/index.mjs');
   const store=createStore(dataRoot); const token=randomBytes(32).toString('hex');
@@ -137,7 +140,12 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
         if(action==='plan'&&req.method==='PUT'){
           editable(job);if(job.mode!=='still-motion')throw new Error(unavailableVideoMessage);const {plan}=await body(req);if(!plan||!Array.isArray(plan.scenes)||plan.scenes.length<1||plan.scenes.length>30)throw new Error('A plan needs 1–30 scenes.');
           plan.mode=job.mode;const narration=plan.scenes.map(s=>required(s.narration,'Scene narration')).join(' ');
-          for(const scene of plan.scenes){if(!['still-motion','moving-scene'].includes(scene.mode))throw new Error('Choose a mode for every scene.');required(scene.visualPrompt,'Scene visual');if(!scene.sourceQuote||!job.page.content.includes(scene.sourceQuote))throw new Error('Each scene needs an exact supporting quote from the imported page.');if(!Number.isFinite(Number(scene.durationSeconds))||scene.durationSeconds<=0||scene.durationSeconds>120)throw new Error('Scene duration must be 1–120 seconds.');}
+          for(const scene of plan.scenes){
+            if(!['still-motion','moving-scene'].includes(scene.mode))throw new Error('Choose a mode for every scene.');
+            required(scene.visualPrompt,'Scene visual',3000);
+            if(!scene.sourceQuote||!job.page.content.includes(scene.sourceQuote))throw new Error('Each scene needs an exact supporting quote from the imported page.');
+            if(!Number.isFinite(Number(scene.durationSeconds))||scene.durationSeconds<=0||scene.durationSeconds>120)throw new Error('Scene duration must be 1–120 seconds.');
+          }
           if(plan.scenes.some(s=>s.mode!=='still-motion'))throw new Error(unavailableVideoMessage);
           const unique=new Set(plan.scenes.map(s=>s.id));if(unique.size!==plan.scenes.length||plan.scenes.some(s=>!/^[-\w]{1,80}$/.test(s.id)))throw new Error('Scene IDs must be unique simple names.');
           if(hash(job.plan||{})===hash({...plan,narration})){json(res,200,job);return;}

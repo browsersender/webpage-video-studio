@@ -1,13 +1,14 @@
 {
   "name": "webpage-video-studio",
   "version": "0.2.0",
-  "description": "Write and audit SEO pages with Universal Writer, then turn them into branded videos.",
+  "description": "Write an SEO page with Universal Writer or bring your own. Turn it into a branded video with original ChatGPT illustrations, narration and captions. Trace every scene to the exact words on the page.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
   "workspaces": ["writer"],
   "scripts": {
     "start": "node src/server.mjs",
+    "share": "node scripts/share.mjs",
     "writer": "node writer/cli.mjs",
     "test": "node --test \"test/*.test.mjs\" \"writer/test/*.test.mjs\""
   }

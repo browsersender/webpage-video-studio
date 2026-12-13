@@ -230,9 +230,8 @@ function emptyMarkup(title, message, compact = false) {
 
 function initialsMarkup(brand) {
   const logo = assetUrl(brand.logoPath);
-  return logo
-    ? `<span class="brand-swatch" style="--brand-primary:${escapeHtml(brand.colors?.primary || '#17313b')};--brand-accent:${escapeHtml(brand.colors?.accent || '#0f766e')}"><img src="${escapeHtml(logo)}" alt=""></span>`
-    : `<span class="brand-swatch" style="--brand-primary:${escapeHtml(brand.colors?.primary || '#17313b')};--brand-accent:${escapeHtml(brand.colors?.accent || '#0f766e')}">${escapeHtml(initials(brand.name))}</span>`;
+  const content = logo ? `<img src="${escapeHtml(logo)}" alt="">` : escapeHtml(initials(brand.name));
+  return `<span class="brand-swatch">${content}</span>`;
 }
 
 function renderBrands() {
@@ -248,6 +247,11 @@ function renderBrands() {
       <span><strong>${escapeHtml(brand.name)}</strong><small>${escapeHtml(brand.website || 'Website not added')} · Revision ${escapeHtml(brand.revision || 1)}</small></span>
       <span class="card-chevron" aria-hidden="true">›</span>
     </button>`).join('');
+  $$('.brand-swatch', target).forEach((swatch, index) => {
+    const colors = appState.brands[index].colors;
+    swatch.style.backgroundColor = colors?.primary || '';
+    swatch.style.borderColor = colors?.accent || '';
+  });
 }
 
 function renderBrandOptions() {
@@ -560,7 +564,7 @@ function renderStudio() {
   } else if (!job.plan) {
     main = `<section class="panel plan-card"><div class="job-hero"><div><p class="kicker">First draft</p><h2>Script and scenes</h2></div><span class="status-badge" data-tone="${state.tone}">${escapeHtml(state.label)}</span></div>
       ${job.error ? `<div class="queue-error" role="alert">${escapeHtml(job.error)}</div>` : ''}
-      <div class="empty-state"><span class="empty-mark" aria-hidden="true"></span><h3>Create a plan from this page</h3><p>Planning prepares editable narration, visual direction, and exact source support. It does not generate media.</p><div class="form-actions" style="justify-content:center"><button class="button button-primary" type="button" data-action="plan-job" data-job-id="${escapeHtml(job.id)}" ${isUnknownOutcome(job) ? 'disabled' : ''}>Create script &amp; scenes</button></div></div>
+      <div class="empty-state"><span class="empty-mark" aria-hidden="true"></span><h3>Create a plan from this page</h3><p>Planning prepares editable narration, visual direction, and exact source support. It does not generate media.</p><div class="form-actions"><button class="button button-primary" type="button" data-action="plan-job" data-job-id="${escapeHtml(job.id)}" ${isUnknownOutcome(job) ? 'disabled' : ''}>Create script &amp; scenes</button></div></div>
     </section>`;
   } else main = planEditorMarkup(job, state);
   target.innerHTML = `<div class="studio-workspace">${sourceCardMarkup(job)}${main}</div>`;
@@ -603,7 +607,7 @@ function sceneCardMarkup(scene = {}, index = 0, jobMode = 'mixed') {
     <input type="hidden" name="sceneId" value="${escapeHtml(id)}">
     <div class="scene-grid">
       <label class="field wide">Narration <span aria-hidden="true">*</span><textarea name="sceneNarration" rows="3" required maxlength="1000">${escapeHtml(scene.narration || '')}</textarea></label>
-      <label class="field wide">Visual direction <span aria-hidden="true">*</span><textarea name="visualPrompt" rows="3" required maxlength="1000" placeholder="Describe what viewers should see, without adding unsupported claims.">${escapeHtml(scene.visualPrompt || '')}</textarea></label>
+      <label class="field wide">Visual direction <span aria-hidden="true">*</span><textarea name="visualPrompt" rows="3" required maxlength="3000" placeholder="Describe what viewers should see, without adding unsupported claims.">${escapeHtml(scene.visualPrompt || '')}</textarea></label>
       <label class="field wide source-anchor-field">Exact supporting words from the page <span aria-hidden="true">*</span><textarea name="sourceQuote" rows="2" required placeholder="Paste a short exact excerpt from the imported page.">${escapeHtml(scene.sourceQuote || '')}</textarea><span class="field-help">The app checks this against the pinned page before saving.</span></label>
       <label class="field">Scene style<select name="sceneMode" ${forcedMode ? 'disabled' : ''}><option value="still-motion" ${mode === 'still-motion' ? 'selected' : ''}>ChatGPT image with pan and zoom</option>${mode === 'moving-scene' ? '<option value="moving-scene" selected disabled>Moving footage (unavailable)</option>' : ''}</select></label>
       <label class="field">Length<span class="input-with-suffix"><input name="durationSeconds" type="number" min="1" max="120" step="1" value="${escapeHtml(scene.durationSeconds ?? 8)}" required><span>seconds</span></span></label>
@@ -739,11 +743,11 @@ function renderDelivery() {
   const publicationDone = ['complete', 'completed', 'published', 'ready'].includes(String(published?.status ?? '').toLowerCase());
   const siteDone = ['complete', 'completed', 'published', 'applied', 'ready'].includes(String(siteReceipt?.status ?? '').toLowerCase()) || siteReceipt?.applied === true;
   const videoHref = `/api/jobs/${encodeURIComponent(job.id)}/files/video`;
-  target.innerHTML = `<div class="delivery-layout"><div class="form-actions" style="grid-column:1/-1"><button class="button button-quiet" type="button" data-action="edit-destination" data-brand-id="${escapeHtml(currentBrand.id || '')}">Edit brand destinations</button><button class="button button-secondary" type="button" data-action="refresh-destination" data-job-id="${escapeHtml(job.id)}" ${isActiveJob(job)||isUnknownOutcome(job) ? 'disabled' : ''}>Use current brand destinations</button><span class="field-help">Existing uploads keep their channel. Applied or uncertain website attempts keep their target.</span></div>
+  target.innerHTML = `<div class="delivery-layout"><div class="form-actions"><button class="button button-quiet" type="button" data-action="edit-destination" data-brand-id="${escapeHtml(currentBrand.id || '')}">Edit brand destinations</button><button class="button button-secondary" type="button" data-action="refresh-destination" data-job-id="${escapeHtml(job.id)}" ${isActiveJob(job)||isUnknownOutcome(job) ? 'disabled' : ''}>Use current brand destinations</button><span class="field-help">Existing uploads keep their channel. Applied or uncertain website attempts keep their target.</span></div>
     <section>
       <div class="video-frame"><video controls preload="metadata" src="${videoHref}"><track kind="captions" srclang="en" label="English captions" src="/api/jobs/${encodeURIComponent(job.id)}/files/captions.vtt"></video></div>
       <div class="download-grid">${downloadMarkup(job, 'video', 'MP4 video', '↓')}${downloadMarkup(job, 'thumbnail', 'Thumbnail', '▧')}${downloadMarkup(job, 'captions', 'Captions', 'CC')}${downloadMarkup(job, 'manifest', 'Package details', '{}')}</div>
-      <section class="panel delivery-card" style="margin-top:15px"><div class="panel-heading"><div><p class="kicker">Verified package</p><h2>${escapeHtml(job.package.title || job.plan?.title || job.page?.title || 'Video package')}</h2></div><span class="status-badge" data-tone="success">Ready</span></div>
+      <section class="panel delivery-card"><div class="panel-heading"><div><p class="kicker">Verified package</p><h2>${escapeHtml(job.package.title || job.plan?.title || job.page?.title || 'Video package')}</h2></div><span class="status-badge" data-tone="success">Ready</span></div>
         <dl class="package-details"><dt>Duration</dt><dd>${escapeHtml(job.package.durationSeconds ? `${job.package.durationSeconds} seconds` : 'Verified by renderer')}</dd><dt>Completed</dt><dd>${escapeHtml(formatDate(job.updatedAt))}</dd><dt>Brand snapshot</dt><dd>${escapeHtml(job.brand?.name || '')} · revision ${escapeHtml(job.brand?.revision || 1)}</dd><dt>Package size</dt><dd>${escapeHtml(formatBytes(job.package.bytes))}</dd></dl>
       </section>
     </section>
