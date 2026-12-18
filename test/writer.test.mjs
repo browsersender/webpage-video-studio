@@ -70,6 +70,8 @@ test('Writer shares the Studio token, brand, evidence and ChatGPT route, indepen
   });
   assert.equal(calls.length, 1);
   assert.match(calls[0], /Sample Roof Notes in Dallas/);
+  assert.match(calls[0], /ZONE 1/);
+  assert.equal(result.zones.zone1.text, 'Organize the photos by date and keep a copy of the originals.');
   assert.match(calls[0], /Read this guide/);
   assert.match(calls[0], /Private brief note/);
   assert.doesNotMatch(calls[0], /Other brand|Other CTA/);
@@ -225,4 +227,58 @@ test('The editor shows incomplete audits, missing evidence and actionable correc
     questionCoverage:[], validationWarnings:['Invalid section'],
   }}});
   for (const phrase of ['REVIEW REQUIRED','Remove the year','What year?', 'Invalid section']) assert.ok(report.includes(phrase));
+});
+
+test('local zones need no model or brand and only visible passages travel to the video script', async t => {
+  const { write, input, calls, state, idle } = await fixture(t);
+  const intro = 'Dallas homeowners can compare two estimates by matching the listed materials.';
+  const later = 'The second estimate lists flashing as a separate cost.';
+  const content = '<nav><a href="/roof/">Roofing Dallas</a></nav><main><h1>Dallas roof estimates</h1><p>' +
+    intro + ' Compare <a href="/roof/">Dallas Roofing</a> quotes. ' + 'Read the scope for each estimate. '.repeat(72) +
+    '</p><h2>Line items</h2><p>' + later + '</p><p>Request a quote.</p></main>';
+  await write('zones', {content}, 403, {headers:{'X-Studio-Token':''}});
+  await write('zones', {content:' '}, 400);
+  const {zones} = await write('zones', {content});
+  assert.equal(calls.length, 0);
+  assert.deepEqual((await state()).pages, []);
+  assert.equal(zones.links[0].placement, 'nav');
+  assert.equal(zones.links[0].mentions, 2);
+  assert.equal(zones.sections[0].quote, intro);
+  assert.equal(zones.sections[1].quote, later);
+  assert.equal(zones.sections[1].zone, 'body');
+  const {job, page, zones:saved} = await write('video', {...input, content});
+  await idle();
+  assert.deepEqual(calls, ['plan']);
+  assert.equal(page.writer.content, content);
+  assert.equal(saved.text, zones.text);
+  assert.equal(job.page.content, zones.text);
+  assert.equal(job.page.zoneMap.end, zones.zone1.end);
+  assert.deepEqual(job.page.zoneMap.sections, zones.sections);
+  assert.doesNotMatch(JSON.stringify(job.page), /Private brief note|Request a quote|Roofing Dallas|<main>/);
+  const {buildPlanningPrompt} = await import('../src/providers/planning.mjs');
+  const prompt = buildPlanningPrompt(job);
+  assert.match(prompt,/Zone 1/);
+  assert.ok(prompt.split('SOURCE CONTENT START')[0].includes(JSON.stringify(saved.zone1.text)));
+  assert.ok(prompt.includes(later));
+  assert.doesNotMatch(prompt,/Private brief note|Request a quote|Roofing Dallas/);
+});
+
+test('zone cards escape untrusted copy and distinguish repeated scene quotes', async () => {
+  const {zonePanel} = await import('../public/writer.js');
+  const {sceneOrigin} = await import('../public/ui-core.js');
+  const {analyzeZones} = await import('../writer/index.mjs');
+  const zones = analyzeZones('# Dallas\n\nQuotes vary. Quotes vary. &lt;script&gt; Visit [Roofing Dallas](/roof/).', {
+    pageUrl: 'https://example.org/', brief: {siblingPages:[{topic:'Dallas Roofing', url:'https://example.org/roof/'}]}
+  });
+  const html = zonePanel(zones);
+  assert.match(html, /Zone 1/);
+  assert.match(html, /Dallas Roofing/);
+  assert.match(html, /Roofing Dallas/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+  const page = { content:zones.text, zoneMap:{end:zones.zone1.end, sections:zones.sections} };
+  assert.match(sceneOrigin(page,'Quotes vary.'),/more than once/);
+  assert.match(sceneOrigin(page,'Visit Roofing Dallas.'),/Zone 1.*Dallas/);
+  assert.match(sceneOrigin(page,'Missing.'),/not found/i);
+  assert.match(sceneOrigin({content:'Legacy'},'Legacy'),/pinned page/);
 });

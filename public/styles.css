@@ -281,6 +281,32 @@ a { color: var(--teal-700); text-underline-offset: 3px; }
 .writer-details[open] summary { margin-bottom: 14px; }
 .writer-report, .pinned-copy { margin-top: 14px; padding: 14px; background: var(--cream-100); border-radius: 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; }
 .writer-report[data-review="true"] { border-left: 4px solid var(--amber-600); }
+.zone-panel, .scene-passages {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #b9d8d3;
+  border-radius: 14px;
+  background: #f6fbfa;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-800);
+  overflow-wrap: anywhere;
+}
+.zone-panel h3 { margin: 0; font: bold 22px Georgia, serif; }
+.zone-panel :is(p, blockquote), .scene-passages p { margin: 5px 0; color: var(--ink-700); }
+.zone-head, .zone-split { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.zone-head span, .zone-split span { font-variant-numeric: tabular-nums; color: var(--ink-600); font-size: 12px; }
+.zone-split strong:first-child, [data-scene-origin] { color: var(--teal-800); }
+.zone-panel progress { display: block; width: 100%; height: 9px; margin: 13px 0 5px; appearance: none; border: 0; overflow: hidden; border-radius: 5px; background: #ccdedc; }
+.zone-panel progress::-webkit-progress-bar { background: #ccdedc; }
+.zone-panel progress::-webkit-progress-value { background: var(--teal-700); }
+.zone-panel progress::-moz-progress-bar { background: var(--teal-700); }
+.zone-panel details { border-top: 1px solid #d2e4e1; margin-top: 8px; padding-top: 8px; }
+.zone-panel summary, .scene-passages summary { color: var(--teal-800); font-weight: 750; cursor: pointer; }
+.zone-rows { max-height: 250px; overflow-y: auto; margin-top: 6px; }
+.zone-rows > div { padding: 9px 12px; margin: 5px 0; border-radius: 8px; background: var(--white); }
+.zone-rows blockquote { font: 16px/1.5 Georgia, serif; white-space: pre-wrap; padding-left: 12px; border-left: 3px solid var(--teal-700); }
+.zone-panel .zone-warning { background: var(--cream-100); padding: 6px 10px; border-left: 3px solid var(--amber-600); }
 [data-writer-status]:not(:empty) { margin-top: 14px; color: var(--teal-800); font-weight: 700; }
 .source-summary .writer-details { margin-top: 18px; }
 @media (max-width: 1080px) {

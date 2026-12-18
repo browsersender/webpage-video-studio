@@ -199,3 +199,18 @@ export function assetUrl(pathValue) {
   const name = String(pathValue ?? '').split(/[\\/]/).at(-1);
   return name ? `/assets/${encodeURIComponent(name)}` : '';
 }
+
+export function sceneOrigin(page, quote) {
+  const excerpt = quote?.trim();
+  if (!excerpt) return 'Choose supporting words from the pinned page.';
+  const content = page?.content || '';
+  const start = content.indexOf(excerpt);
+  if (start < 0) return 'Exact wording not found on the pinned page.';
+  if (!page.zoneMap) return 'Exact match on the pinned page.';
+  if (content.indexOf(excerpt, start + 1) !== -1) return 'These words appear more than once. Include more context to identify the section.';
+  const { end, sections } = page.zoneMap;
+  const finish = start + excerpt.length;
+  const label = start >= end ? 'Body' : finish <= end ? 'Zone 1' : 'Zone 1 + body';
+  const section = sections.find(s => s.start <= start && s.end >= finish);
+  return `${label} · ${section?.heading || 'Across sections'}`;
+}

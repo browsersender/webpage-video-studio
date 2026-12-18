@@ -16,6 +16,30 @@ Universal Writer researches, writes, and audits SEO content. It also reports sea
 - Use `local dossier` to collect public records for neighborhood pages and `local render` to publish citations beside supported claims.
 - Use `visibility` to see which tracked names appear in an AI Overview and which URLs the overview cites.
 
+## Zone Analysis
+
+Paste HTML, Markdown or text in **Page copy** and choose **Check zones**. It works locally without a model, saved brand or page. Edit the draft to clear the previous report. From the `writer/` directory, try the same check on the [Dallas example](docs/dallas-zone-example.md).
+
+```powershell
+node cli.mjs --zones --source-file docs/dallas-zone-example.md --page-url https://example.org/estimates/
+```
+
+Add `--json` for the exact ranges, link order and section quotes. For the JavaScript API use `analyzeZones(content, { pageUrl, brief })`. Use `html: true` to parse HTML directly. A page URL resolves absolute links and relative paths. The checker never fetches it.
+
+**Opening.** The first fifth of visible article text has a target cap of 2,000 characters. Writer finishes the current sentence or backs up to the previous prose boundary when the target lands in a heading, list item or table cell. Under 2,000 characters the whole article counts as the opening. Short service and location pages get a prompt to check for missing answers. The tool skips menus, sidebars, footers and recognized standalone calls to action. It reads supplied markup without executing JavaScript or loading stylesheets. Inspect the excerpt for unusual layouts.
+
+**First links.** The first anchor in source order wins the editorial comparison, including navigation before the article. Repeated links increase the count. Enter the page URL and add the following to **Location, questions & links → Additional brief fields** to compare a destination with the intended root topic.
+
+```json
+{"siblingPages":[{"topic":"Dallas Roofing","role":"service","url":"https://example.org/dallas-roofing/"}]}
+```
+
+For example, an earlier “Roofing Dallas” link will be flagged even if “Dallas Roofing” appears later. Use the final HTML to include template links. The comparison uses same-origin paths, ignores query strings and fragments and treats trailing slashes and `index.html` as equivalent. Sites with query-driven pages need a manual check.
+
+**Audit copy.** The existing model review requests exact evidence for entity or place, offering, audience and a standalone statement. Writer only shows matching opening excerpts. It also checks that each subject, predicate and object reproduces a unique passage, preserving qualifiers. Verify meaning and accuracy against your sources. Critical findings stay first. Within a severity, opening findings get 2× editorial weight and body findings get 1×. Ambiguous or missing excerpts stay visible as unplaced. Counts, status and validation keep their original meaning. The weighting comes from [Simon’s audit method](https://github.com/limeygent/llm-audit/blob/004ac42c5d415c543134ad02917927df9d2bb9bf/skill.md#L200-L238). Neither weight nor link order predicts Google rankings.
+
+**Video.** Studio stores section ranges and supporting passages with the extracted page. Each scene shows its source location as you edit the quote. A repeated excerpt needs more context to identify the section. Older jobs without a map retain exact-quote checking. Private research notes and the editor’s markup stay out of the script snapshot.
+
 The audit adds a structured brief, section-level findings, question coverage, missing-fact requests, contextual claim checks, and deterministic preservation checks for required facts, protected text, and links. Source records in the brief are operator-supplied; the writer does not independently verify them.
 
 ### How the Writer handles factual prose

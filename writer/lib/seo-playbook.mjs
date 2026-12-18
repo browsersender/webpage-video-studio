@@ -18,6 +18,7 @@ export const REVIEW_RELATIONSHIPS = 'Compare each edited claim with its source. 
 // not independently validate facts, predict citations, or establish a Google formula.
 export const SEO_CORE_RULES = `
 WRITING RULES — use these as people-first editorial guidance, not as a Google ranking or citation formula:
+ZONE 1: Lead with the reader's answer. Establish the relevant business or place, service and audience naturally and include one supported statement that stands on its own. Aim for the first fifth of the visible page, up to 2,000 characters. Short pages need no padding. Give each later section one useful point with enough evidence and context to support a scene. For related pages, use the supplied root topic in the first contextual link to each destination where it reads naturally.
 1. PEOPLE-FIRST: write for the reader's actual purpose. Answer the question completely enough to be useful, acknowledge material limits, and avoid content written only to attract search traffic.
 2. CLEAR ANSWERS: make the main answer easy to find and understand. Place it where it suits the format and client brief; there is no universal required word position, heading interval, tiny-chunk rule, or writing formula.
 3. EVIDENCE BOUNDARY: use only evidence supplied in the brief or source material for factual, local, quantitative, attributed, or first-hand claims. A number, proper noun, quotation, or attribution phrase is not evidence by itself. If support is missing, stay honestly general, ask for evidence, or omit the claim.

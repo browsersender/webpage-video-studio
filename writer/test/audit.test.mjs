@@ -189,6 +189,10 @@ test('plat-year source and relationship checks reach the editor and the final re
   assert.match(prompts[2], /Flag a changed relationship/);
   assert.match(prompts[3], /Restore a changed relationship/);
   assert.match(prompts[4], /Accept paraphrases/);
+  assert.equal(out.initialAudit.zones.zone1.text, draft);
+  assert.equal(out.initialAudit.zones.weightedFindings, 2);
+  assert.equal(out.audit.zones.zone1.text, fixed);
+  assert.equal(out.audit.zones.weightedFindings, 0);
   assert.equal(out.initialAudit.counts.critical, 1);
   assert.equal(out.audit.counts.total, 0);
   assert.equal(out.content, fixed);

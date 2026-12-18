@@ -4,6 +4,7 @@ import https from 'node:https';
 import net from 'node:net';
 import os from 'node:os';
 import { hash } from './store.mjs';
+import { analyzeZones } from '../writer/lib/zones.mjs';
 const LIMIT = 2*1024*1024;
 export function isPublicAddress(address) {
   if(net.isIP(address)===4) {
@@ -34,16 +35,23 @@ export async function fetchPage(input, redirects=0) {
   if(response.redirect){if(redirects>=4)throw new Error('Too many page redirects.');return fetchPage(response.redirect,redirects+1);}return response;
 }
 function normalizeAddress(address){const a=String(address||'').replace(/^::ffff:/i,'');return net.isIP(a)===6?new URL(`http://[${a}]`).hostname:a;}
-function entities(text) { return text.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(_,v)=>{if(v[0]==='#'){const n=v[1].toLowerCase()==='x'?parseInt(v.slice(2),16):parseInt(v.slice(1),10);return n>0&&n<=0x10ffff?String.fromCodePoint(n):'';}return {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}[v.toLowerCase()];}); }
+function extractCopy(copy, html) {
+  if (typeof copy !== 'string' || Buffer.byteLength(copy) > LIMIT) throw new Error('HTML must be text under 2 MiB.');
+  return analyzeZones(copy, { html });
+}
+
+export function sourceFromZones(zones, type, url, title = zones.title) {
+  const content = zones.text;
+  if (content.length < 20) throw new Error('The page needs at least 20 characters of usable content.');
+  if (content.length > 200000) throw new Error('Extracted content exceeds 200,000 characters.');
+  // The derived map is not a new video identity. Keep older reviewed scripts reusable.
+  const zoneMap = { end: zones.zone1.end, sections: zones.sections };
+  return { title, content, url, sourceType: type, sourceHash: hash({ url, title, content }), zoneMap };
+}
+
 export function extractHtml(html) {
-  if(typeof html!=='string'||Buffer.byteLength(html)>LIMIT) throw new Error('HTML must be text under 2 MiB.');
-  const title=entities((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'Untitled page').replace(/<[^>]*>/g,'')).trim();
-  let body=html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|noscript|svg|nav|footer|header)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'');
-  body=body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||body.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1]||body;
-  const content=entities(body.replace(/<\/(?:p|div|h[1-6]|li|section|article)>/gi,'\n').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,' ')).replace(/[ \t]+/g,' ').replace(/\n\s*\n/g,'\n').trim();
-  if(content.length<20)throw new Error('The page needs at least 20 characters of usable content.');
-  if(content.length>200000)throw new Error('Extracted content exceeds 200,000 characters.');
-  return {title,content};
+  const { title, content } = sourceFromZones(extractCopy(html, true), 'html', '');
+  return { title, content };
 }
 export function normalizePageUrl(value) {
   if (!value) return '';
@@ -54,15 +62,14 @@ export function normalizePageUrl(value) {
   return url.href;
 }
 export async function importSource(input) {
-  let url=input.url||'',parsed;
-  if(input.type==='url'){const response=await fetchPage(url);url=response.url;parsed=extractHtml(response.html);}
-  else if(input.type==='html')parsed=extractHtml(input.html);
+  let url=input.url||'',zones,title=input.title;
+  if(input.type==='url'){const response=await fetchPage(url);url=response.url;zones=extractCopy(response.html, true);}
+  else if(input.type==='html')zones=extractCopy(input.html, true);
   else if(input.type==='writer'){
     let result=input.writer;if(typeof result==='string'){try{result=JSON.parse(result);}catch{result={content:result};}}
     if(result?.success===false)throw new Error('The Writer result reports a failure.');
     const data=result?.data||result;if(typeof data?.content!=='string')throw new Error('Writer input must contain content or data.content.');
-    parsed=extractHtml(data.content);parsed.title=input.title||data.title||'SEO article';
+    zones=extractCopy(data.content, false);title ||= data.title || 'SEO article';
   }else throw new Error('Choose URL, HTML, or Writer content.');
-  url=normalizePageUrl(url);
-  return {...parsed,title:input.title||parsed.title,url,sourceType:input.type,sourceHash:hash({url,...parsed})};
+  return sourceFromZones(zones, input.type, normalizePageUrl(url), title || zones.title);
 }

@@ -38,12 +38,15 @@ The local Studio server owns the POST routes under `/api/universal-writer/`. The
 
 | Action | Behavior |
 | --- | --- |
+| `zones` | Analyze `content` locally with optional `url` and `config.brief`. Returns `{zones}`. No brand, title, provider call or saved page. |
 | `generate` | Draft from the saved brand, topic and brief. Returns Writer content, validation and optional editorial results. |
 | `audit` | Check the submitted copy without changing it. Returns an audit and validation. |
-| `save` | Save the supplied copy and brief as a local page revision. Returns `{page,validation}`. No model call. |
-| `video` | Save the supplied copy, pin it to the brand and queue planning for a fresh draft job. Returns `{page,validation,job,queued}`. A matching job is reused without automatic retries. |
+| `save` | Save the supplied copy and brief as a local page revision. Returns `{page,validation,zones}`. No model call. |
+| `video` | Save the supplied copy, pin it to the brand and queue planning for a fresh draft job. Returns `{page,validation,job,queued,zones}`. A matching job is reused without automatic retries. |
 
-Include `brandId`, `brandRevision`, `topic` and, except for generation, `content` (up to 60,000 characters). Use the following optional fields.
+All five routes return `zones` for the current copy. The object includes normalized `text`, `zone1`, `body`, `target`, `links` and `sections`. The audit adds `opening`, `relationships`, `reviewOrder`, `weightedFindings` and `unmapped`. Counts use Unicode code points. Offsets are UTF-16 indices for `String.slice(start,end)`. New page snapshots carry only `zoneMap: {end,sections}` alongside the existing extracted page fields. The derived map does not change video identity. Older snapshots can omit it.
+
+For actions other than `zones`, include `brandId`, `brandRevision` and `topic`. All actions except generation require `content` (up to 60,000 characters). Use the following optional fields.
 
 - `type` accepts `article`, `blog`, `technical` or `paa`.
 - `url` records an HTTP(S) destination without fetching it.

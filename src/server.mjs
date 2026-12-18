@@ -62,7 +62,7 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
         json(res, 200, { success: true, data });
         return;
       }
-      const writerRoute = route.match(/^\/api\/universal-writer\/(generate|audit|save|video)$/);
+      const writerRoute = route.match(/^\/api\/universal-writer\/(generate|audit|zones|save|video)$/);
       if (writerRoute && req.method === 'POST') {
         const data = await writer(writerRoute[1], await body(req, 1024 * 1024));
         json(res, 200, { success: true, data });

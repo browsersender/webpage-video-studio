@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { generate, auditContent } from '../writer/index.mjs';
+import { generate, auditContent, analyzeZones } from '../writer/index.mjs';
 import { normalizeBrief, validateContent } from '../writer/lib/content-audit.mjs';
-import { importSource, normalizePageUrl } from './intake.mjs';
+import { sourceFromZones, normalizePageUrl } from './intake.mjs';
 import { hash, id, now } from './store.mjs';
 import { DEFAULT_CODEX_MODEL } from './providers/codex.mjs';
 
@@ -51,6 +51,14 @@ async function runWriter(action, request, writeText) {
 
 export function createWriter({ store, queue, providers, settings, reserveLocal, jobForPage }) {
   return async (action, input) => {
+    if (action !== 'generate' && (typeof input?.content !== 'string' || !input.content.trim() || input.content.length > 60000)) {
+      throw new Error('Add page copy up to 60,000 characters.');
+    }
+    const url = normalizePageUrl(text(input?.url, 'Page URL', 2048));
+    if (action === 'zones') {
+      const brief = normalizeBrief(input.config?.brief);
+      return { zones: analyzeZones(input.content, { brief, pageUrl: url }) };
+    }
     if (!input || typeof input.brandId !== 'string') throw new Error('Choose a saved brand.');
     const brand = store.get('brands', input.brandId);
     if (!brand) throw new Error('Choose a saved brand.');
@@ -66,19 +74,13 @@ export function createWriter({ store, queue, providers, settings, reserveLocal, 
       return page;
     };
     checkVersions();
-    const url = normalizePageUrl(text(input.url, 'Page URL', 2048));
     const draft = writerInput(input);
-    if (action !== 'generate') {
-      if (typeof input.content !== 'string' || !input.content.trim() || input.content.length > 60000) {
-        throw new Error('Add page copy up to 60,000 characters.');
-      }
-      draft.content = input.content;
-    }
+    if (action !== 'generate') draft.content = input.content;
     if (action === 'generate' || action === 'audit') {
       const config = settings();
       const request = {
         ...draft, clientId: brand.id, model: config.codexModel || DEFAULT_CODEX_MODEL,
-        config: { ...draft.config, clientName: brand.name, cta: brand.cta },
+        config: { ...draft.config, pageUrl: url, clientName: brand.name, cta: brand.cta },
       };
       await reserveLocal(1024 * 1024);
       checkVersions();
@@ -90,10 +92,9 @@ export function createWriter({ store, queue, providers, settings, reserveLocal, 
 
     // Preserve markup for editing and link checks. Video receives only the
     // extracted source, the same way it does for a page imported from HTML.
-    const source = await importSource({
-      type: 'writer', title: draft.topic, url, writer: draft,
-    });
-    // importSource hashes the extracted video input. Raw markup and the brief
+    const zones = analyzeZones(draft.content, { brief: draft.config.brief, pageUrl: url });
+    const source = sourceFromZones(zones, 'writer', url, draft.topic);
+    // Only the extracted copy is shared. Raw markup and the brief
     // determine editorial revisions independently of video identity.
     const validation = validateContent(draft.content, draft.config.brief);
     const bytes = Buffer.byteLength(JSON.stringify({ ...source, writer: draft }));
@@ -112,11 +113,11 @@ export function createWriter({ store, queue, providers, settings, reserveLocal, 
         revision: (previous?.revision || 0) + 1, updatedAt: now(),
       });
     }
-    if (action === 'save') return { page, validation };
+    if (action === 'save') return { page, validation, zones };
     const job = jobForPage(page);
     // Returning to a saved page must not overwrite a reviewed script, retry
     // a failed or uncertain provider attempt, or start a second media job.
     const queued = job.status === 'draft' && !job.plan && !job.attempts;
-    return { page, validation, job: queued ? queue.enqueue(job, 'plan') : job, queued };
+    return { page, validation, zones, job: queued ? queue.enqueue(job, 'plan') : job, queued };
   };
 }

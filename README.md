@@ -56,6 +56,10 @@ npm start
 
 Open [Studio](http://127.0.0.1:3720/) and save a brand. Then open [Writer](http://127.0.0.1:3720/#writer), enter a topic and choose **Write & make video**. You can also import a URL, HTML or a saved draft in **Pages**.
 
+**Try Zone Analysis without a model call.** Paste the [Dallas roof estimate example](writer/docs/dallas-zone-example.md) into **Page copy** and choose **Check zones**. Read the exact opening, inspect the first anchor for each internal destination and see which passages could become scenes. No saved brand is required.
+
+For a script, choose **Build a scene from a page passage** in Studio. **Use passage** copies the sentence into the source field and starts the narration. Edit the spoken version and add visual direction. Studio keeps the original quote alongside its zone and section. [How the checks work](writer/README.md#zone-analysis).
+
 ## What happens between the page and the MP4?
 
 1. **Write and audit.** Bring a keyword, local sources, questions and required links. Check the draft, fix flagged passages and save the version you want to use.

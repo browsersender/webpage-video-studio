@@ -331,10 +331,13 @@
                   </label>
                 </div>
                 <div class="writer-tools">
+                  <button class="button button-secondary button-small" type="submit" value="zones" formnovalidate>Check zones</button>
                   <button class="button button-quiet button-small" type="submit" value="audit">Audit copy</button>
                   <button class="button button-quiet button-small" type="button" data-writer-download>Download copy</button>
                   <button class="button button-quiet button-small" type="button" data-writer-undo hidden>Restore previous copy</button>
                 </div>
+                <p class="field-help">Zone checks run locally. Audit copy asks ChatGPT to review the evidence.</p>
+                <section class="zone-panel" data-writer-zones aria-label="Zone analysis" hidden></section>
                 <div class="writer-report" data-writer-report aria-live="polite" hidden></div>
                 <div class="form-message" data-form-message="writer" role="alert" hidden></div>
                 <p class="field-help" role="status" data-writer-status></p>

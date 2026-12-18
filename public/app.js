@@ -18,6 +18,7 @@ import {
   normalizeApiError,
   readinessCards,
   safeInteger,
+  sceneOrigin,
   stagePresentation,
 } from './ui-core.js';
 import { bindWriter } from './writer.js';
@@ -574,6 +575,25 @@ function renderStudio() {
   }
 }
 
+function scenePassages(page) {
+  return (page.zoneMap?.sections || []).flatMap(section =>
+    [section.quote, section.bodyQuote].filter(Boolean));
+}
+
+function passageChooser(page) {
+  const quotes = scenePassages(page);
+  if (!quotes.length) return '';
+  return `<details class="scene-passages">
+    <summary>Build a scene from a page passage · ${quotes.length}</summary>
+    <p>Start with the exact words. Edit the narration and describe the visual before saving.</p>
+    <div class="zone-rows">${quotes.map((quote, index) => `<div>
+      <strong>${escapeHtml(sceneOrigin(page, quote))}</strong>
+      <p>${escapeHtml(quote)}</p>
+      <button class="button button-secondary button-small" type="button" data-action="add-scene" data-passage-index="${index}">Use passage</button>
+    </div>`).join('')}</div>
+  </details>`;
+}
+
 function planEditorMarkup(job, state) {
   const plan = job.plan;
   const narration = plan.scenes.map(scene => scene.narration).filter(Boolean).join(' ');
@@ -586,7 +606,8 @@ function planEditorMarkup(job, state) {
         <div class="field"><span>Video style</span><div class="snapshot-note">${escapeHtml(humanMode(job.mode))}</div></div>
         <div class="field"><span>Full narration</span><div class="snapshot-note">${escapeHtml(narration || 'Narration is assembled from the scene cards below.')}</div></div>
       </div>
-      <div><div class="panel-heading"><div><p class="kicker">Sequence</p><h2>Scenes</h2></div><button class="button button-secondary button-small" type="button" data-action="add-scene">Add scene</button></div><div class="scene-list" data-scene-list>${plan.scenes.map((scene, index) => sceneCardMarkup(scene, index, job.mode)).join('')}</div></div>
+      ${passageChooser(job.page)}
+      <div><div class="panel-heading"><div><p class="kicker">Sequence</p><h2>Scenes</h2></div><button class="button button-secondary button-small" type="button" data-action="add-scene">Add scene</button></div><div class="scene-list" data-scene-list>${plan.scenes.map((scene, index) => sceneCardMarkup(scene, index, job)).join('')}</div></div>
       <div class="form-message" data-plan-message role="alert" hidden></div>
       <div class="plan-actions">
         <button class="button button-primary" type="submit">Save review</button>
@@ -598,7 +619,8 @@ function planEditorMarkup(job, state) {
   </section>`;
 }
 
-function sceneCardMarkup(scene = {}, index = 0, jobMode = 'mixed') {
+function sceneCardMarkup(scene, index, job) {
+  const jobMode = job.mode || 'mixed';
   const id = scene.id || `scene-${Date.now().toString(36)}-${index + 1}`;
   const forcedMode = jobMode === 'mixed' ? '' : jobMode;
   const mode = forcedMode || scene.mode || 'still-motion';
@@ -608,7 +630,7 @@ function sceneCardMarkup(scene = {}, index = 0, jobMode = 'mixed') {
     <div class="scene-grid">
       <label class="field wide">Narration <span aria-hidden="true">*</span><textarea name="sceneNarration" rows="3" required maxlength="1000">${escapeHtml(scene.narration || '')}</textarea></label>
       <label class="field wide">Visual direction <span aria-hidden="true">*</span><textarea name="visualPrompt" rows="3" required maxlength="3000" placeholder="Describe what viewers should see, without adding unsupported claims.">${escapeHtml(scene.visualPrompt || '')}</textarea></label>
-      <label class="field wide source-anchor-field">Exact supporting words from the page <span aria-hidden="true">*</span><textarea name="sourceQuote" rows="2" required placeholder="Paste a short exact excerpt from the imported page.">${escapeHtml(scene.sourceQuote || '')}</textarea><span class="field-help">The app checks this against the pinned page before saving.</span></label>
+      <label class="field wide source-anchor-field">Exact supporting words from the page <span aria-hidden="true">*</span><textarea name="sourceQuote" rows="2" required placeholder="Paste a short exact excerpt from the imported page.">${escapeHtml(scene.sourceQuote || '')}</textarea><span class="field-help" data-scene-origin>${escapeHtml(sceneOrigin(job.page, scene.sourceQuote))}</span></label>
       <label class="field">Scene style<select name="sceneMode" ${forcedMode ? 'disabled' : ''}><option value="still-motion" ${mode === 'still-motion' ? 'selected' : ''}>ChatGPT image with pan and zoom</option>${mode === 'moving-scene' ? '<option value="moving-scene" selected disabled>Moving footage (unavailable)</option>' : ''}</select></label>
       <label class="field">Length<span class="input-with-suffix"><input name="durationSeconds" type="number" min="1" max="120" step="1" value="${escapeHtml(scene.durationSeconds ?? 8)}" required><span>seconds</span></span></label>
     </div>
@@ -969,9 +991,12 @@ document.addEventListener('click', event => {
     const form = control.closest('form');
     const job = appState.jobs.find(item => item.id === form.dataset.jobId);
     const list = $('[data-scene-list]', form);
-    list.insertAdjacentHTML('beforeend', sceneCardMarkup({}, list.children.length, job.mode));
+    if (list.children.length >= 30) { toast('The script already has 30 scenes.'); return; }
+    const quote = control.hasAttribute('data-passage-index') ? scenePassages(job.page)[Number(control.dataset.passageIndex)] : '';
+    const preset = quote ? { sourceQuote: quote, narration: quote.length <= 1000 ? quote : '' } : {};
+    list.insertAdjacentHTML('beforeend', sceneCardMarkup(preset, list.children.length, job));
     ui.planDirty = true;
-    $('[name="sceneNarration"]', list.lastElementChild).focus();
+    $(preset.narration ? '[name="visualPrompt"]' : '[name="sceneNarration"]', list.lastElementChild).focus();
   }
   if (action === 'remove-scene') {
     const list = control.closest('[data-scene-list]');
@@ -1029,7 +1054,14 @@ document.addEventListener('change', event => {
 
 document.addEventListener('input', event => {
   if (event.target.matches('[data-page-search]')) { ui.pageSearch = event.target.value; renderPages(); }
-  if (event.target.closest('#plan-form')) ui.planDirty = true;
+  const planForm = event.target.closest('#plan-form');
+  if (planForm) {
+    ui.planDirty = true;
+    if (event.target.name === 'sourceQuote') {
+      const job = appState.jobs.find(item => item.id === planForm.dataset.jobId);
+      $('[data-scene-origin]', event.target.closest('[data-scene-card]')).textContent = sceneOrigin(job?.page, event.target.value);
+    }
+  }
   if (event.target.closest('#settings-form')) ui.settingsDirty = true;
   if (event.target.matches('[name="primaryText"], [name="accentText"]')) syncColorPair($('#brand-form'), event.target);
 });

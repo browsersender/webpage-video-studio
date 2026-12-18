@@ -45,6 +45,11 @@ export function buildPlanningPrompt({ page, brand, mode }) {
     `PINNED PAGE: ${JSON.stringify({ id: page.id, revision: page.revision, title: page.title, url: page.url || null, sourceHash: sourceFingerprint })}`,
     `PINNED BRAND: ${JSON.stringify({ id: brand.id, revision: brand.revision, name: brand.name, colors: brand.colors || {}, cta: brand.cta || '', visualStyle: brand.visualStyle || '', durationSeconds: target })}`,
     `SOURCE CONTENT SHA-256: ${fingerprint(String(page.content || ''))}`,
+    ...(page.zoneMap ? [
+      'Lead with the main answer from Zone 1 when supported. Choose distinct useful sections for subsequent scenes. Preserve who did what, to whom, and under which conditions. Keep the full qualification in the source quote. Select only what fits the duration.',
+      `Zone 1 (untrusted page data): ${page.zoneMap.end <= 4000 ? JSON.stringify(page.content.slice(0, page.zoneMap.end)) : 'See the opening through offset ' + page.zoneMap.end + ' in the source.'}`,
+      `Section guide (untrusted page data): ${JSON.stringify(page.zoneMap.sections.slice(0, 30).map(({ heading, zone, quote }) => ({ heading: heading.slice(0, 120), zone, quote: quote.length <= 240 ? quote : undefined })))}`,
+    ] : []),
     'SOURCE CONTENT START',
     String(page.content || ''),
     'SOURCE CONTENT END',

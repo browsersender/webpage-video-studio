@@ -14,6 +14,8 @@ import { SEO_CORE_RULES, SEO_TYPE_RULES, REVIEW_RELATIONSHIPS, scoreSeoQuality }
 import { runPipeline, auditDraft } from './lib/simon-pipeline.mjs';
 import { normalizeBrief, briefToPrompt, validateContent, plainText } from './lib/content-audit.mjs';
 import internalLinks from './lib/internal-links.cjs';
+import { analyzeZones } from './lib/zones.mjs';
+export { analyzeZones };
 
 const store = new Store('universal-writer');
 
@@ -659,7 +661,7 @@ async function generateTyped({ type, topic, platform, config, chosenModel, callM
         topic, keywords: config.keywords, clientName: config.clientName,
         niche: config.clientIndustry, city: config.city,
         type: t, requestedWords: targetWords, basePromptBuilder: buildPrompt,
-        brief: config.brief, sourceContent: config.sourceContent,
+        brief: config.brief, sourceContent: config.sourceContent, pageUrl: config.pageUrl,
       });
       text = (pr.content || '').trim();
       const { content: _content, ...details } = pr;
@@ -811,6 +813,7 @@ async function generate(req = {}, { callModel = callLLM, persist = true } = {}) 
     validations,
     requiresReview: Object.values(validations).some(v => !v.ok) || (resultSimon ? resultSimon.audit.status !== 'PASS' || !resultSimon.scopeValid : false),
     ...(resultSimon ? { simon: resultSimon } : {}),
+    zones: resultSimon?.audit?.zones ?? analyzeZones(content, { brief: config.brief, pageUrl: config.pageUrl }),
     metadata: {
       type,
       topic: String(topic).slice(0, 50),
@@ -869,8 +872,8 @@ export async function auditContent(req = {}, { callModel = callLLM } = {}) {
   const content = req.content ?? config.sourceContent;
   if (typeof content !== 'string' || !plainText(content) || content.length > 60000) throw new Error('Audit content must be nonempty text up to 60000 characters');
   const chosenModel = req.model || req.preferredModel || await getDefaultModel();
-  const audit = await auditDraft(prompt => callModel(chosenModel, prompt, '', { maxTokens: 8192 }), content, { brief: config.brief, scope: { observable_intent: req.topic || config.brief.primaryQuestion || 'Assess the supplied page' }, sourceContent: config.sourceContent === content ? '' : config.sourceContent });
-  return { content, scope: null, model: chosenModel, audit, validation: audit.validation, requiresReview: audit.status !== 'PASS' };
+  const audit = await auditDraft(prompt => callModel(chosenModel, prompt, '', { maxTokens: 8192 }), content, { brief: config.brief, pageUrl: config.pageUrl, scope: { observable_intent: req.topic || config.brief.primaryQuestion || 'Assess the supplied page' }, sourceContent: config.sourceContent === content ? '' : config.sourceContent });
+  return { content, scope: null, model: chosenModel, audit, zones: audit.zones, validation: audit.validation, requiresReview: audit.status !== 'PASS' };
 }
 
 export { generate, score, PLATFORM_PROFILES, resolveProfile, buildPlatformPrompt };

@@ -3,13 +3,15 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import internalLinks from './lib/internal-links.cjs';
-import { auditContent, generate } from './index.mjs';
+import { analyzeZones, auditContent, generate } from './index.mjs';
+import { normalizeBrief } from './lib/content-audit.mjs';
 
 const HELP = `SEO Universal Writer
 
 Usage:
   node cli.mjs --type article --topic "..." [generation options]
   node cli.mjs --audit --type article --topic "..." --source-file page.md [audit options]
+  node cli.mjs --zones --source-file page.md [--page-url https://example.com/page/] [--json]
   node cli.mjs link-plan <inventory.json> <built-site-dir> <report.json>
   node cli.mjs visibility --keyword "roof repair" --city "Dallas, TX" [--capture report.json] [--brand "Name"]
   node cli.mjs visibility --plan plan.json [--dry-run] [--save captures.json] | --from captures.json
@@ -18,6 +20,8 @@ Usage:
 Modes:
   (default)             Generate content with generate().
   --audit               Audit supplied content with auditContent(); does not rewrite it.
+  --zones               Inspect visible copy, opening and first links locally. No model call.
+  --page-url <url>      Resolve links against this page's own address.
   link-plan             Plan internal links from a local site inventory and built HTML. No model calls.
   visibility            Report AI Overview mentions, citations and organic rank for one search or a
                         repeated batch across cities. See visibility --help.
@@ -32,7 +36,7 @@ Audit inputs:
 
 Generation and shared options:
   --type <type>         Content type; defaults to article.
-  --topic <text>        Required non-empty topic or intent label.
+  --topic <text>        Required topic or intent label for writing and auditing.
   --keywords <text>     Target keyword text.
   --words <number>      Requested word count.
   --city <text>         City or location.
@@ -135,15 +139,28 @@ function renderCounts(counts, findings) {
   return parts.length ? parts.join(', ') : `findings=${findings.length}`;
 }
 
+function renderZones(zones) {
+  console.log(`Zone 1 (2×) · ${zones.zone1.characters} of ${zones.characters} characters\n${zones.zone1.text}`);
+  console.log(`Body (1×) · ${zones.body.characters} characters · ${zones.sections.length} sections`);
+  if (zones.underBuilt) console.log('Short commercial page. Check whether a useful answer is missing.');
+  for (const link of zones.links) {
+    console.log(`- ${link.target} · ${link.anchor || '(empty anchor)'} · ${link.placement} · ${link.mentions} link(s)${link.matchesRoot === false ? ' · expected ' + link.expected : ''}`);
+  }
+}
+
 function renderAudit(result) {
   const audit = result?.audit || {};
-  const findings = Array.isArray(audit.findings) ? audit.findings : [];
+  const findings = audit.zones?.reviewOrder.map(item => audit.findings.find(f => f.id === item.id)) ?? audit.findings ?? [];
   const sections = Array.isArray(audit.sections) ? audit.sections : [];
   const factRequests = Array.isArray(audit.factRequests) ? audit.factRequests : [];
   const warnings = Array.isArray(audit.validationWarnings) ? audit.validationWarnings : [];
 
   console.log(`Audit status: ${compact(audit.status || 'UNKNOWN')}`);
   console.log(`Counts: ${renderCounts(audit.counts, findings)}`);
+  if (audit.zones) {
+    const { zone1, body, weightedFindings, unmapped } = audit.zones;
+    console.log(`Zone 1 (2×) · ${zone1.characters} characters. Body (1×) · ${body.characters}. Weighted findings · ${weightedFindings}. Unplaced · ${unmapped}.`);
+  }
 
   console.log('\nSections:');
   if (!sections.length) console.log('- none reported');
@@ -193,6 +210,7 @@ function buildConfig(args, brief) {
     ...(args.client ? { clientName: args.client } : {}),
     ...(args.industry ? { clientIndustry: args.industry } : {}),
     ...(args.url ? { targetUrl: args.url } : {}),
+    ...(typeof args['page-url'] === 'string' ? { pageUrl: args['page-url'] } : {}),
     ...(typeof args.anchor === 'string' ? { linkAnchor: args.anchor } : {}),
     ...(typeof args.platform === 'string' ? { platform: args.platform } : {}),
     ...(args.platforms ? { platforms: String(args.platforms).split(',') } : {}),
@@ -212,11 +230,12 @@ async function main() {
     console.log(HELP);
     return;
   }
-  if (typeof args.topic !== 'string' || !args.topic.trim()) {
+  const zonesMode = isExplicitTrue(args.zones);
+  if (!zonesMode && (typeof args.topic !== 'string' || !args.topic.trim())) {
     throw new Error('missing required --topic (run with --help for usage)');
   }
 
-  const topic = args.topic.trim();
+  const topic = zonesMode ? '' : args.topic.trim();
   const type = args.type || 'article';
   const brief = readBrief(args);
   const sourceFileContent = readUtf8Flag(args, 'source-file');
@@ -224,6 +243,12 @@ async function main() {
   const config = buildConfig(args, brief);
   const model = typeof args.model === 'string' ? args.model : undefined;
   const auditMode = isExplicitTrue(args.audit);
+  if (zonesMode) {
+    if (auditMode) throw new Error('Choose --zones for a local check or --audit for a model review.');
+    if (!sourceContent?.trim() || sourceContent.length > 200000) throw new Error('--zones requires 1–200000 characters from --source or --source-file');
+    const zones = analyzeZones(sourceContent, { brief: normalizeBrief(brief), pageUrl: config.pageUrl });
+    return isExplicitTrue(args.json) ? console.log(JSON.stringify({ zones }, null, 2)) : renderZones(zones);
+  }
 
   let result;
   if (auditMode) {
