@@ -2,6 +2,8 @@
 
 # Universal Writer · Field guide
 
+**[Install the Codex tools and writing skill](../docs/MCP.md)** to run these workflows in plain English. Try the Dallas demo before using a model or opening the editor.
+
 A page starts with a question, a set of sources and a job to do on the site. Universal Writer turns those into a brief, drafts the copy, checks what each section contributes and keeps a record of what still needs evidence. It shares a page library with [Webpage Video Studio](../README.md).
 
 **[Walk through a Dallas roofing page](../docs/writer-tour.html)** · [Example brief](docs/audit-brief.example.json) · [Sample article](docs/dallas-zone-example.md) · [Audit design](docs/AUDIT-DESIGN.md)

@@ -11,7 +11,7 @@ import { pendingWrites, reviewWrite } from './providers/writing.mjs';
 import pkg from '../package.json' with { type: 'json' };
 import { defaults,contained,qualifyStorage,directoryBytes } from './storage.mjs';
 import { createQueue } from './queue.mjs';
-import { invalidate,verifyPackage,bindPackage,fileEvidence } from './artifacts.mjs';
+import { invalidate,verifyPackage,bindPackage,fileEvidence,jobIdentity } from './artifacts.mjs';
 import { validateConfig,settingsSchema,brandSchema,safeError,unavailableVideoMessage } from './config.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
@@ -54,7 +54,25 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
       const url=new URL(req.url,`http://${host}`);const route=decodeURIComponent(url.pathname);
       if(req.headers.origin&&req.headers.origin!==`http://${host}`){json(res,403,{error:'Cross-origin requests are not accepted.'});return;}
       if(!['GET','HEAD'].includes(req.method)&&req.headers['x-studio-token']!==token){json(res,403,{error:'Refresh the app before making changes.'});return;}
-      if(route==='/api/health'&&req.method==='GET'){json(res,200,{product:pkg.name,version:pkg.version,pid:process.pid});return;}
+      if(route==='/api/health'&&req.method==='GET'){json(res,200,{product:pkg.name,version:pkg.version,pid:process.pid,installation:hash(root)});return;}
+      if(route==='/api/assistant'&&req.method==='GET'){
+        // Keep provider settings, publication receipts and full drafts out of the tool catalog.
+        const summary = {
+          brands: store.list('brands').map(({id,name,revision})=>({id,name,revision})),
+          pages: store.list('pages').map(({id,brandId,title,revision})=>({id,brandId,title,revision})),
+          jobs: store.list('jobs').map(({id,pageId,status,stage})=>({id,pageId,status,stage})),
+        };
+        json(res,200,{summary,csrfToken:token});return;
+      }
+      const pageRead = route.match(/^\/api\/assistant\/pages\/([\da-f-]{36})$/i);
+      if (pageRead && req.method==='GET') {
+        const page = store.get('pages',pageRead[1]);
+        if (!page) throw Error('Page not found.');
+        const {id,brandId,title,url,revision,writer} = page;
+        json(res,200,{id,brandId,title,url,revision,content:writer?.content ?? page.content,
+          type:writer?.type,config:writer?.config});
+        return;
+      }
       if(route==='/api/state'&&req.method==='GET'){json(res,200,{product:pkg.name,version:pkg.version,brands:store.list('brands'),pages:store.list('pages'),jobs:store.list('jobs'),settings:settings(),readiness:await readiness(),writerAttempts:queue.busy?[]:await pendingWrites(attemptsDir),csrfToken:token});return;}
       if (route === '/api/universal-writer/reconcile' && req.method === 'POST') {
         const input = await body(req, 1024);
@@ -160,6 +178,11 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
             if(!job.publication&&!job.siteReceipt){const current=store.get('brands',job.brandId);const destination=Object.fromEntries(Object.entries(current).filter(([k])=>['channelId','visibility','site','youtube'].includes(k)||/Env$/.test(k)));job=store.put('jobs',{...job,destination});}
           }
           if(action==='run'&&!job.plan)throw new Error('Create or save the script first.');
+          // Compare at the enqueue boundary, after any edits from the browser.
+          if(action==='run' && 'x-reviewed-plan' in req.headers &&
+             (job.status!=='planned' || req.headers['x-reviewed-plan']!==jobIdentity(job))){
+            throw new Error('This job is no longer awaiting review with that script. Inspect it again.');
+          }
           json(res,202,queue.enqueue(job,action));return;
         }
         if(action==='embed'&&req.method==='GET'){json(res,200,await publisher.buildEmbed({job,publication:job.publication}));return;}

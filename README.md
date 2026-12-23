@@ -8,9 +8,25 @@ Start with what a homeowner in *this* neighborhood needs to know. Find the recor
 
 Universal Writer is the SEO research and writing system inside **Webpage Video Studio**. You can stop at a finished article, produce cited neighborhood HTML, or turn a saved page into a branded video with narration, illustrations and captions.
 
-**[Take the six-example tour](docs/writer-tour.html)** · [Read a Dallas page](writer/docs/dallas-zone-example.md) · [Try Writer](#try-writer) · [Open the full toolkit](writer/README.md) · [See the storyboard](#from-a-sentence-to-a-scene)
+**[Get the Windows ZIP](https://github.com/browsersender/webpage-video-studio/archive/refs/heads/main.zip)** · [Take the offline tour](docs/writer-tour.html) · [Read a Dallas page](writer/docs/dallas-zone-example.md) · [Writer field guide](writer/README.md) · [See the storyboard](#from-a-sentence-to-a-scene)
 
-> **To play the tour**, open the first link and choose **Download raw file** on GitHub. Open the downloaded HTML in your browser. Everything runs offline. No installation, sign-in or search credits.
+## Use it from a chat
+
+1. Open [Codex](https://developers.openai.com/codex/app/) on Windows and sign in with ChatGPT. Download the ZIP above, choose **Extract All**, and keep the extracted folder in a permanent location.
+2. Double-click **Install Universal Writer.cmd**. Wait for **Universal Writer is connected to Codex**. Setup installs the local MCP tools and the skill that explains how to use them.
+3. Reopen Codex, start a new chat and paste this prompt.
+
+```text
+Use $universal-writer to show me the Dallas demo. What changes when the menu links first?
+```
+
+You should see *Dallas roofing* change to *Roofing Dallas* while the opening stays at 518 characters. This example uses no search credits or video generation.
+
+**Try your own project.** “Research The Enclave in Allen, Texas. Show me the city records you found. Draft a roofing guide for my saved brand, check its claims and suggest internal links. Prepare a video script for my review.”
+
+[Setup, examples and troubleshooting](docs/MCP.md) · [Run the browser editor](#try-writer)
+
+Prefer a preview first? Download [the six-example tour](docs/writer-tour.html) with **Download raw file** and open it in a browser. It works offline without installing anything.
 
 ## A fact can be wrong even when every keyword is right
 

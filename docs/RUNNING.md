@@ -1,5 +1,7 @@
 # Running Webpage Video Studio
 
+For installation through Codex on Windows, follow [Use Universal Writer from a chat](MCP.md). The steps below start the browser editor independently.
+
 Install Node.js 24 or later. From the repository root, run
 
 ```powershell

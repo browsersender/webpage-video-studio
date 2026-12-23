@@ -4,12 +4,23 @@
   "description": "Universal Writer researches neighborhoods from public records, writes and audits SEO pages, checks claims and citations, plans internal links and tracks AI Overview visibility. Webpage Video Studio turns those pages into narrated, branded videos with every scene tied to a source passage.",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "workspaces": ["writer"],
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "writer"
+  ],
   "scripts": {
     "start": "node src/server.mjs",
+    "mcp": "node src/mcp/server.mjs",
+    "mcp:check": "node scripts/check-mcp.mjs",
+    "mcp:install": "node scripts/install-mcp.mjs",
     "share": "node scripts/share.mjs",
     "writer": "node writer/cli.mjs",
     "test": "node --test \"test/*.test.mjs\" \"writer/test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
   }
 }

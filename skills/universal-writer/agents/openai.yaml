@@ -1,0 +1,4 @@
+interface:
+  display_name: "Universal Writer"
+  short_description: "Research, write and audit SEO pages, then plan video"
+  default_prompt: "Use $universal-writer to show me the Dallas demo and explain the first link."
