@@ -5,6 +5,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { createStore } from '../src/store.mjs';
 import { importSource,isPublicAddress } from '../src/intake.mjs';
+
+test('only the primary article supplies narration when sibling cards follow', async () => {
+  const articles = '<article><h1>Roof guide</h1><p>Compare the flashing in each bid.</p></article>' +
+    '<article><h2>Related post</h2><p>Unrelated card copy.</p></article>';
+  for (const html of [articles, '<main>' + articles + '</main>']) {
+    const page = await importSource({ type: 'html', html });
+    assert.equal(page.content, 'Roof guide\nCompare the flashing in each bid.');
+    assert.equal(page.zoneMap.sections.length, 1);
+  }
+});
 import { createApp } from '../src/server.mjs';
 import { createQueue,deliveryState } from '../src/queue.mjs';
 import { jobIdentity } from '../src/artifacts.mjs';

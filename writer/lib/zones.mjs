@@ -18,19 +18,20 @@ function excluded(tag, attrs) {
 }
 
 // Treat markup as data. No browser, script execution or resource loading.
-function articleBlocks(source, html) {
+export function articleBlocks(source, html = false) {
   const doc = parse(html ? source : marked.parse(source, { async: false, breaks: true }));
   const blocks = [], links = [];
-  let current = '', main, article, region, kind = 'p', title = '', anchor, pending = [];
+  let current = '', outsideLinks = '', main, article, mainArticle, region, kind = 'p', title = '', anchor, pending = [];
   function flush() {
     const text = current.trim();
     if (text) {
-      const b = { text, region, kind, cta: region === 'cta' || callToAction.test(text) };
+      const b = { text, outsideLinks, region, kind, cta: region === 'cta' || callToAction.test(text) };
       blocks.push(b);
       for (const link of pending) link.block = b;
     }
     pending = [];
     current = '';
+    outsideLinks = '';
   }
   function walk(node, depth = 0) {
     if (depth > 256) throw new Error('Simplify deeply nested page markup.');
@@ -42,6 +43,7 @@ function articleBlocks(source, html) {
         anchor.label += node.value;
       }
       current += value;
+      outsideLinks += anchor ? ' ' : value;
       return;
     }
     const tag = node.tagName || '';
@@ -58,9 +60,16 @@ function articleBlocks(source, html) {
     if (separate) flush();
     if (structural.test(tag)) kind = tag;
     if (ignored || typeof region === 'string') region = ignored || region;
-    else if (tag === 'main') region = main ??= node;
-    else if (tag === 'article' && !region) region = article ??= node;
-    else if (tag === 'header' && !region) region = 'header';
+    else if (tag === 'main') {
+      main ??= node;
+      region = node;
+    } else if (tag === 'article') {
+      // Keep the first article in the selected main (or the first standalone
+      // article). Other cards still participate in document-order link checks.
+      if (!region) article ??= node;
+      else if (region === main) mainArticle ??= node;
+      region = node;
+    } else if (tag === 'header' && !region) region = 'header';
     if (tag === 'a' && attrs.href) {
       anchor = { href: attrs.href, label: '', region };
       links.push(anchor);
@@ -75,7 +84,7 @@ function articleBlocks(source, html) {
   walk(doc);
   flush();
   const root = main || article;
-  const visible = blocks.filter(b => b.region === root && !b.cta);
+  const visible = blocks.filter(b => !b.cta && (b.region === root || (mainArticle && b.region === mainArticle)));
   title ||= visible.find(b => b.kind === 'h1')?.text || 'Untitled page';
   return { blocks: visible, title, links, excludedCtas: blocks.filter(b => b.cta).length };
 }

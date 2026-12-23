@@ -50,6 +50,18 @@ test('MUST STAY SILENT: markup/whitespace changes preserve complete text and rea
   assert.equal(validateContent(`<a href="https://example.com/elsewhere">${LINK}</a>`, linkBrief).ok, false);
 });
 
+test('navigation, hidden text, CTAs and sibling cards cannot supply missing article evidence', () => {
+  const copy = '<article><h1>Booking</h1><p>Arrange a visit.</p></article>';
+  const extra = '<h2>Other</h2><p>' + FACT + ' <a href="' + LINK + '">Request a time</a></p>';
+  for (const tag of ['nav', 'div hidden', 'div data-cta', 'article']) {
+    const html = copy + '<' + tag + '>' + extra + '</' + tag.split(' ')[0] + '>';
+    assert.deepEqual(sectionsOf(html), sectionsOf(copy));
+    assert.deepEqual(validateContent(html, BRIEF).checks.map(c => c.passed), [true, false, false, false]);
+    assert.notEqual(normalizeAudit(report(html), html, BRIEF, SCOPE).status, 'PASS');
+  }
+  assert.equal(validateContent('<p>Visit ' + LINK + '.</p>', normalizeBrief({ requiredLinks: [LINK] })).ok, true);
+});
+
 test('invalid excerpts, incomplete section plans and fabricated model totals cannot pass', () => {
   const raw = report(DRAFT, { findings: [{ ...ISSUE, excerpt: 'This sentence does not exist.' }] });
   raw.score = 100; raw.status = 'PUBLISH'; raw.counts = { total: 0 }; raw.sections = [];

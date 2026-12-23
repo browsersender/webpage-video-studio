@@ -1,5 +1,6 @@
 /** Deterministic boundaries around model judgments. No search/ranking predictions. */
 import { createHash } from 'node:crypto';
+import { articleBlocks } from './zones.mjs';
 
 const ROLES = ['article', 'hub', 'service', 'location'];
 const DISPOSITIONS = ['KEEP_IN_PLACE', 'MOVE', 'MERGE_INTO', 'CUT'];
@@ -95,35 +96,39 @@ export function plainText(text) {
 export function contentHash(text) { return createHash('sha256').update(String(text)).digest('hex'); }
 
 export function sectionsOf(content) {
-  const text = visibleMarkup(content);
-  const matches = [...text.matchAll(/^ {0,3}#{1,6}\s+([^\n]+)$|<h([1-6])\b[^>]*>([\s\S]*?)<\/h\2\s*>/gim)];
   const sections = [];
-  const add = (heading, body) => {
-    if (!plainText(body) && !heading) return;
-    sections.push({ id: `s${sections.length + 1}`, heading: plainText(heading || 'Introduction'), text: plainText(body), wordCount: plainText(body).split(/\s+/).filter(Boolean).length });
-  };
-  if (!matches.length) add('Body', text);
-  else {
-    add('', text.slice(0, matches[0].index));
-    matches.forEach((m, i) => add(m[1] || m[3], text.slice(m.index + m[0].length, matches[i + 1]?.index ?? text.length)));
+  const { blocks } = articleBlocks(content);
+  const hasHeading = blocks.some(b => /^h[1-6]$/.test(b.kind));
+  for (const block of blocks) {
+    const heading = /^h[1-6]$/.test(block.kind);
+    if (heading || !sections.length) {
+      sections.push({ id: 's' + (sections.length + 1), heading: heading ? block.text : hasHeading ? 'Introduction' : 'Body', text: '', wordCount: 0 });
+    }
+    if (!heading) {
+      const section = sections.at(-1);
+      section.text += (section.text ? ' ' : '') + block.text;
+      section.wordCount += block.text.split(/\s+/).length;
+    }
   }
   return sections;
 }
 
-function linksOf(content) {
-  const text = visibleMarkup(content);
-  const values = [...text.matchAll(/<a\b[^>]*?\s+href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]);
-  values.push(...[...text.matchAll(/(?<!!)\[[^\]]*\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/g)].map(m => m[1]));
-  // Images and link labels are not standalone URLs. A deceptive label pointing
-  // elsewhere must not satisfy a required destination.
-  const outsideLinks = text.replace(/<a\b[^>]*>[\s\S]*?<\/a\s*>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/!?\[[^\]]*\]\([^)]*\)/g, ' ');
-  values.push(...(outsideLinks.match(/https?:\/\/[^\s<>"')\]]+/g) || []).map(s => s.replace(/[.,;!?]+$/, '')));
-  return new Set(values.flatMap(value => { try { return [url(entities(value), 'link')]; } catch { return []; } }));
+function linksOf(blocks, anchors) {
+  const visible = new Set(blocks);
+  const values = anchors.filter(a => visible.has(a.block)).map(a => a.href);
+  // A URL printed as the label of a different link cannot satisfy the brief.
+  for (const { outsideLinks } of blocks) {
+    for (const value of outsideLinks.match(/https?:\/\/[^\s<>"')\]]+/g) || []) {
+      values.push(value.replace(/[.,;!?]+$/, ''));
+    }
+  }
+  return new Set(values.flatMap(value => { try { return [url(value, 'link')]; } catch { return []; } }));
 }
 
 export function validateContent(content, brief) {
-  const text = plainText(content);
-  const links = linksOf(content);
+  const { blocks, links: anchors } = articleBlocks(content);
+  const text = blocks.map(b => b.text).join(' ');
+  const links = linksOf(blocks, anchors);
   const checks = [
     { id: 'content', kind: 'nonempty', passed: text.length > 0, expected: 'Visible content' },
     ...brief.protectedText.map((value, i) => ({ id: `protected-${i + 1}`, kind: 'protected_text', passed: text.includes(plainText(value)), expected: value })),
