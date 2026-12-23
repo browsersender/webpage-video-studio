@@ -1,0 +1,28 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #0b3036; background: #fcf7ed; font: 18px/1.55 system-ui, sans-serif }
+header, footer { color: #fdf4df; background: #082b36; padding: 48px max(6%, (100% - 880px)/2) }
+header { background-image: radial-gradient(#f3c37830 1px, transparent 1px); background-size: 20px 20px; border-bottom: 5px solid #eca84e }
+header p { max-width: 585px; font-size: 1.13em; color: #ceebe3 }
+small, .number { font: bold .83em/1.5 Consolas, monospace; color: #ffc473; letter-spacing: .09em }
+h1, h2 { font-family: Georgia, serif; line-height: 1.07; margin: .32em 0; letter-spacing: -.03em }
+h1 { font-size: clamp(42px,8.6vw,86px) }
+h2 { font-size: clamp(28px,4vw,42px); margin-top: 0 }
+main { max-width: 920px; margin: auto; padding: 0 20px }
+section { padding: 48px 0; display: grid; grid-template-columns: 72px 1fr; border-bottom: 1px solid #d8c8ad }
+section > div { min-width: 0 }
+.number { font: italic 34px Georgia,serif; color: #a34624 }
+.row { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 13px 0; border-top: 1px dotted #b4a693 }
+.row b { color: #007367; font-size: .86em }
+fieldset { display: flex; flex-wrap: wrap; min-width: 0; gap: 8px; border: 0; margin: 0; padding: 0 }
+legend, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+label { padding: 8px 15px; color: #15585a; border: 1px solid #15585a; border-radius: 32px; cursor: pointer; font-size: .9em; font-weight: 600 }
+input:checked + label { color: white; background: #00665b }
+input:focus-visible + label { outline: 3px solid #c75b2a; outline-offset: 3px }
+.result, blockquote { border-left: 4px solid #d39437; background: white; padding: 22px; margin: .5em 0 0; overflow-wrap: anywhere }
+.result { order: 2; flex: 1 0 100%; min-width: 0; display: none }
+input:checked + label + .result { display: block }
+.result p { font-size: .93em; margin: .6em 0 0; color: #175d55 }
+strong, blockquote { font: 1.24em/1.5 Georgia,serif }
+blockquote { white-space: pre-line }
+footer { font-size: .9em }
+@media(max-width:620px) { body { font-size: 16px } section { display: block; padding: 30px 0 } .number { font-size: 24px } h2 { margin: 10px 0 } label { font-size: 14px; padding: 8px 10px } }

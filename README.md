@@ -1,82 +1,169 @@
-![Webpage Video Studio. A paper webpage curls into film around a sunlit house.](docs/assets/webpage-video-studio.jpg)
+![Universal Writer · Local SEO research, writing and review in Webpage Video Studio](docs/assets/universal-writer-cover.png)
 
-<h1 align="center">Every scene starts with a sentence.</h1>
+# Universal Writer
 
-<p align="center">Write an SEO page in <strong>Universal Writer</strong> or bring a page you already love.<br>
-Turn it into a branded video with original ChatGPT illustrations, narration and captions.</p>
+**How do you write a thousand neighborhood pages without writing the same page a thousand times?**
 
-<p align="center"><a href="#try-it">Try it locally</a> &nbsp; · &nbsp; <a href="docs/porchlight/README.md">See the storyboard</a> &nbsp; · &nbsp; <a href="docs/assets/share-card.jpg">Get the poster</a> &nbsp; · &nbsp; <a href="docs/RUNNING.md">Studio guide</a></p>
+Start with what a homeowner in *this* neighborhood needs to know. Find the record that supports the answer. Write the page, check every required detail, then connect the reader to the right service or guide.
 
-## “Where did we say that?”
+Universal Writer is the SEO research and writing system inside **Webpage Video Studio**. You can stop at a finished article, produce cited neighborhood HTML, or turn a saved page into a branded video with narration, illustrations and captions.
 
-A client pauses the video on a claim. Open the scene in Studio. Beside the narration is the **exact passage from the version of the page you used**, even if someone rewrote the page yesterday.
+**[Take the six-example tour](docs/writer-tour.html)** · [Read a Dallas page](writer/docs/dallas-zone-example.md) · [Try Writer](#try-writer) · [Open the full toolkit](writer/README.md) · [See the storyboard](#from-a-sentence-to-a-scene)
 
-Studio checks that the quote exists before it accepts the plan. You decide whether the script says what the passage means.
+> **To play the tour**, open the first link and choose **Download raw file** on GitHub. Open the downloaded HTML in your browser. Everything runs offline. No installation, sign-in or search credits.
 
-## The photo you take before it rains
+## A fact can be wrong even when every keyword is right
 
-For a three-sentence homeowner guide, we gave the first scene a small detail to carry through the story. **Look for the red bicycle.**
+![Illustrated test case. A 2018 subdivision plat cannot support a claim about when the roofs were installed. The audit points to the verb and the revision restores the supported claim.](docs/assets/claim-review.gif)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/porchlight/after.jpg">
-  <img src="public/porchlight/before.jpg" alt="A cut-paper bungalow and a red bicycle beneath an oak. Light mode shows a sunny afternoon. Dark mode shows the porch glowing after rain.">
-</picture>
-
-*This picture follows your color theme. Light brings the afternoon sun. Dark turns on the porch light.*
-
-<details>
-<summary><strong>Put both pictures on the table</strong></summary>
-
-![Two paper prints on a desk show the same house before and after rain.](public/porchlight/compare.jpg)
-
-The first picture became the reference for the second. Both became references for the third. Studio generated all three with ChatGPT.
-
-[See the three scenes and the art direction](docs/porchlight/README.md) · [Read the exact prompts](docs/porchlight/scene-plan.json)
-
-</details>
-
-| On the page | In the script |
+| What the editor sees | What it means |
 | --- | --- |
-| On a clear day, take a wide photo of your house from the sidewalk. | “The most useful storm photo might be the one you take on a sunny day.” |
+| **Source** · The Enclave, `Year_Plat = 2018` | The record dates a subdivision plat. |
+| **Draft** · “The roofs in The Enclave were installed in 2018.” | The place and year survived. The writer invented an installation history. |
+| **Revision** · “The subdivision record dates the plat for The Enclave to 2018.” | The statement now describes the event the record actually dates. |
 
-## Try it
+This is how Writer uses **semantic triples**. It asks who or what the sentence is about, what happened, and what the action applies to. It checks the verb, the attribution and the conditions around the claim. A change from *may inspect* to *will inspect* can turn a possibility into a promise.
 
-**Just browsing?** Open `public/porchlight/index.html` from a downloaded copy of the repo. Select a sentence, press **Play**, or drag **Compare skies** across the house. The 16-second storyboard is silent and works offline. No installation or account is needed to play it.
+The animation illustrates a [scripted regression test](writer/test/audit.test.mjs). In a live audit the model judges meaning against your evidence. The software checks the excerpts, required wording and links. You decide whether the evidence is trustworthy.
 
-**Sharing with a friend?** Run `npm run share` in the repository with Node.js 24 or later. Send the resulting **Webpage-Video-Studio.html**. It contains only the illustrated example. For a group chat, use the [phone poster](docs/assets/share-card.jpg).
+## How Writer builds a page
 
-**Making your own?** With repository access and Node.js 24 or later, run
+### 01 &nbsp; Decide which question belongs here
+
+Take **“How do I compare two Dallas roof repair estimates?”** A useful answer starts with the scope of the two bids. A homeowner comparing estimates has a different question from someone choosing a contractor or researching a neighborhood restriction.
+
+| Reader’s question | Where the answer belongs |
+| --- | --- |
+| Do both estimates cover the same work? | **This guide.** Match each charge to the same spot in a photo. |
+| Does the bid include cleanup? | **A follow-up.** Show what to ask when a line is blank. |
+| Who offers repairs in Dallas? | **A related service page.** Link there when the reader needs it. |
+| Does a particular roof material need approval on my lot? | **A local guide.** Find the relevant document and preserve its limits. |
+
+The [brief](writer/docs/audit-brief.example.json) distinguishes questions you supply, questions observed in a source and follow-ups the model infers. The audit tracks full, partial and missing answers. It can recommend a paragraph, an FAQ or a related page. A required question cannot quietly disappear from the report.
+
+### 02 &nbsp; Research the neighborhood
+
+The [local research tools](writer/README.md#local-neighborhood-guides-from-public-records) grew out of the Wildlife Roofing neighborhood pages. They gather public records for supported areas in **Dallas and Allen, Texas**. The research pack gives the writer something specific to say and gives the editor a way to check it.
+
+| From the records | Into the writing |
+| --- | --- |
+| City GIS boundaries, parcel descriptions, creeks, retention ponds, trails and alleys | Distinguish what falls inside the neighborhood from features nearby. A pond can justify an inspection question. It cannot establish that animals are present. |
+| Ordinances, plan drawings and HOA certificates | Cite the relevant document and page. A roof material drawn on one elevation doesn't grant blanket permission for every lot. |
+| Captured text, page references and document fingerprints | Follow a claim back to the source, check for changes and render a numbered external citation beside the relevant passage. |
+
+The validator looks for evidence from the wrong neighborhood, uncaptured URLs, unsupported service claims and invented jobs or reviews. [See the cases it rejects and the cautions it allows.](writer/test/local-evidence.test.mjs)
+
+### 03 &nbsp; Write, challenge and revise
+
+**What does the writing sound like?** Here’s how the [Dallas guide](writer/docs/dallas-zone-example.md) explains why two estimates can have the same heading and different prices.
+
+> Imagine two quotes for a stain beside the fireplace. One includes removing old metal and replacing it. The other allows for sealing a joint. Even if both quotes say “chimney repair,” the two crews are proposing different work.
+
+The word *imagine* tells the reader this is an example. *Replacing* and *sealing* explain the difference. The next section asks for two photos with the same reference number so the homeowner can check which job each estimate covers. Each sentence gives the next one something concrete to build on.
+
+Writer changes its instructions with the format. Give it the same material and the [writing playbook](writer/lib/seo-playbook.mjs) asks for different decisions.
+
+| Format | Editorial decision |
+| --- | --- |
+| People Also Ask | Give a self-contained answer that still makes sense away from the rest of the page. |
+| Technical guide | Explain unfamiliar terms. Keep exact units, tolerances and standards tied to the supplied evidence. |
+| Google Business Profile | Use the location, offer and next step the business actually supplied. |
+| Customer review | Without a real account, leave out first-person claims. The imagined fireplace belongs in a guide. |
+
+When shortening a draft, Writer asks the model to cut repetition first and preserve who said what, under which conditions and with what certainty. The editorial score flags issues such as repeated keywords and stock openings. Adding a number or a quotation earns no extra credit for accuracy.
+
+The optional **Plan, audit and revise** workflow gives the editor a second look at its own changes.
+
+1. **Scope.** Identify the page’s main question, urgent follow-ups, useful sections, missing facts and subjects another page already covers.
+2. **Write.** Apply the brand voice, page role, evidence and format-specific writing rules.
+3. **Audit.** Quote the problem passage, explain the issue and propose a specific edit. Decide which sections to keep, move, merge or cut before polishing sentences.
+4. **Revise.** Apply validated edits while preserving required facts, conditions, protected wording and actual link destinations.
+5. **Audit again.** Reject a revision that loses required material or introduces a new issue. Keep the original draft and its matching report available. Missing facts stay open for the operator.
+
+**Try to fool the editor.** A link can display the correct URL while pointing elsewhere. The check reads the destination. A model can declare a perfect score and supply an invented quote. Writer discards the unsupported finding, flags the incomplete review and computes the counts itself. [Inspect the audit rules](writer/docs/AUDIT-DESIGN.md) · [Read the tests](writer/test/audit.test.mjs)
+
+![A saved Dallas roof repair photo guide in the Universal Writer editor, showing the brief, source notes, page copy and review controls.](docs/assets/universal-writer.png)
+
+*An earlier [recorded Studio run](docs/WRITER-INTEGRATION.md) with a sample brand. The brief asks for a photo log. The draft distinguishes a visible stain from a diagnosis of its cause.*
+
+### 04 &nbsp; Read the opening the way a visitor does
+
+> Dallas homeowners comparing roof repair estimates can start by matching each charge to a specific spot on the roof.
+
+That is the first sentence of the [sample guide](writer/docs/dallas-zone-example.md). It names the audience, identifies the task and gives an action someone can take immediately.
+
+**Check zones** shows the actual opening. The Dallas example has **2,203** visible characters. One fifth gives a target of **441**. Finishing the sentence places the boundary at **518**. The remaining **1,685** characters develop the answer. Writer excludes the standalone call to action.
+
+[Zone Analysis](writer/README.md#zone-analysis) caps the target at 2,000 characters and treats shorter pages as one opening. Within the same severity, an opening finding carries twice the editorial weight of a body finding. **Audit copy** asks for quoted evidence of the entity, offering, audience and a statement that makes sense on its own.
+
+### 05 &nbsp; Connect the whole site
+
+One page can belong to several topic groups. The [internal link planner](writer/README.md#internal-linking) reads a site inventory and the built HTML. It connects related seed sets, guides, service pages and city pages. It preserves existing links, skips excluded destinations and groups additional links for readers without imposing a fixed quota.
+
+**Which anchor got there first?** If the navigation already links to a destination as *Roofing Dallas*, a later *Dallas Roofing* in the article cannot change that first occurrence. Writer shows where it landed and compares it with the intended root phrase. Link order and opening weights are editorial choices. They carry no promise about Google rankings.
+
+| [34-page example](writer/test/internal-links.test.mjs) | Original HTML | After rendering the plan |
+| --- | ---: | ---: |
+| Pages reachable from home | 2 | **34** |
+| Pages with a path back home | 34 | **34** |
+| Directed links between the two topic hubs | 0 | **2** |
+
+The [offline tour](docs/writer-tour.html) reproduces this topology in memory. The command-line planner only writes a report. A site builder can apply the links and run the verifier on the resulting HTML.
+
+### 06 &nbsp; Find out what search actually showed
+
+Did an AI Overview appear? Did it **name the business**? Did it **link to the domain**? Where did the site appear in **organic results**? Writer records each outcome separately. A business can be named while a different site gets the citation.
+
+The [visibility tools](writer/README.md#ai-overview-visibility) compare saved results or repeat searches across cities with and without a place name in the query. Related questions feed the next brief. Missing organic data stays unknown. Failed searches stay separate from searches that returned no overview.
+
+## Try Writer
+
+With Node.js 24 or later, run these commands from a terminal.
 
 ```powershell
 git clone https://github.com/browsersender/webpage-video-studio.git
 cd webpage-video-studio
 npm ci
+node writer/cli.mjs --zones --source-file writer/docs/dallas-zone-example.md
 npm start
 ```
 
-Open [Studio](http://127.0.0.1:3720/) and save a brand. Then open [Writer](http://127.0.0.1:3720/#writer), enter a topic and choose **Write & make video**. You can also import a URL, HTML or a saved draft in **Pages**.
+**Start locally.** Open [Writer](http://127.0.0.1:3720/#writer). Copy the raw Markdown from the [sample guide](writer/docs/dallas-zone-example.md), paste it into Writer and click **Check zones**. The example uses fictional link destinations. No saved brand or model call is needed.
 
-**Try Zone Analysis without a model call.** Paste the [Dallas roof estimate example](writer/docs/dallas-zone-example.md) into **Page copy** and choose **Check zones**. Read the exact opening, inspect the first anchor for each internal destination and see which passages could become scenes. No saved brand is required.
+**Change one thing.** Add this line at the top, leave a blank line before the heading and run **Check zones** again.
 
-For a script, choose **Build a scene from a page passage** in Studio. **Use passage** copies the sentence into the source field and starts the narration. Edit the spoken version and add visual direction. Studio keeps the original quote alongside its zone and section. [How the checks work](writer/README.md#zone-analysis).
+```html
+<nav><a href="/dallas-roofing/">Roofing Dallas</a></nav>
+```
 
-## What happens between the page and the MP4?
+The opening stays at 518 characters. The first link to `/dallas-roofing/` moves from *Dallas roofing* in the article to *Roofing Dallas* in navigation. That distinction matters when you review the finished site with its menus in place.
 
-1. **Write and audit.** Bring a keyword, local sources, questions and required links. Check the draft, fix flagged passages and save the version you want to use.
-2. **Direct the scenes.** Review the quotes, edit the narration and describe the shots. Include reference photos to guide the look. Studio keeps the brand and page versions together for each job.
-3. **Make the video.** ChatGPT generates still illustrations and narration. FFmpeg adds camera moves, your logo and captions. Download the 1080p MP4, thumbnail, subtitles and manifest. You control when to publish or embed it.
+| What you want to do | Where to start |
+| --- | --- |
+| Write a new page or audit existing copy | Save a [brand](http://127.0.0.1:3720/#brands), enter the topic and sources in Writer, then choose **Write draft** or **Audit copy**. Use **Download copy** to finish with text. |
+| Research a neighborhood or render cited HTML | [Local research commands](writer/README.md#local-neighborhood-guides-from-public-records) |
+| Plan a network of internal links | [Site inventory and link report](writer/README.md#internal-linking) |
+| Compare search captures and citations | [AI Overview visibility](writer/README.md#ai-overview-visibility) · [Batch plan](writer/docs/visibility-plan.example.json) |
+| Inspect the implementation | [Writing playbook](writer/lib/seo-playbook.mjs) · [Audit pipeline](writer/lib/simon-pipeline.mjs) · [API](CONTRACT.md) |
 
-<details>
-<summary><strong>Inside Universal Writer</strong> · A Dallas roof repair guide</summary>
+The editor uses your installed Codex connection for ChatGPT writing and audits. Public-record research, site-wide linking and search batches are command-line tools in this same repository. Live searches use SerpApi quota. [Full Writer guide](writer/README.md) · [Setup and troubleshooting](docs/RUNNING.md)
 
-![Writer in Studio showing a saved Dallas roof repair photo log](docs/assets/universal-writer.png)
+## From a sentence to a scene
 
-The [Writer toolkit](writer/README.md) also covers neighborhood research, citations, internal links, semantic triples and AI Overview visibility. The Writer, page library and video queue share one local app and one repository.
+You can send a saved page to Studio or import a public URL, HTML or Writer output. Studio pins the source revision to the job. Each scene keeps an exact supporting quote alongside the narration, even if the page changes later.
 
-</details>
+| From the guide | Spoken in the script |
+| --- | --- |
+| On a clear day, take a wide photo of your house from the sidewalk. | “The most useful storm photo might be the one you take on a sunny day.” |
 
-### What you need
+![Two illustrated views of the same bungalow and red bicycle in the Porchlight storyboard.](public/porchlight/compare.jpg)
 
-The app runs locally. Writing and media requests use ChatGPT through installed Codex. Production also needs Chrome for narration, FFmpeg, FFprobe and a Windows media drive labeled `SOLA_MEDIA`. You can write and plan without that drive.
+**[Explore Porchlight](docs/porchlight/README.md)** · [Read the script and image directions](docs/porchlight/scene-plan.json) · [Download the poster](docs/assets/share-card.jpg)
 
-[Setup and recovery](docs/RUNNING.md) · [What we tested](docs/WRITER-INTEGRATION.md) · [API](CONTRACT.md) · [Image generation](src/providers/README.md) · [Rendering](src/render/README.md) · [Publishing](src/publish/README.md)
+Open `public/porchlight/index.html` from a downloaded copy, press **Play**, then drag **Compare skies**. The 16-second storyboard is silent and works offline. Run `npm run share` to package the example as one HTML file.
+
+For your own video, choose **Make video** and review the script. **Build a scene from a page passage** lets you select the supporting sentence and edit the spoken version. ChatGPT generates narration and still illustrations. FFmpeg adds camera motion, branding and captions. Download the 1080p MP4, thumbnail, subtitles and manifest. You control publication.
+
+Media production requires Chrome for narration, FFmpeg, FFprobe and a Windows volume labeled `SOLA_MEDIA`. Writing and planning work without that volume.
+
+[Studio artwork](docs/assets/webpage-video-studio.jpg) · [Image generation](src/providers/README.md) · [Rendering](src/render/README.md) · [Publishing](src/publish/README.md)

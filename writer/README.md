@@ -1,20 +1,31 @@
-# SEO Universal Writer
+![Universal Writer · Local SEO research, writing and review](../docs/assets/universal-writer-cover.png)
 
-Universal Writer is built into [Webpage Video Studio](../README.md). Run `npm ci` and `npm start` from the repository root, then open [Writer](http://127.0.0.1:3720/#writer). The web editor shares Studio’s brands, ChatGPT connection, saved pages and video queue.
+# Universal Writer · Field guide
 
-The CLI examples below assume the working directory is `writer/`. From the repository root you can also use `npm run writer --` followed by the arguments, with input paths relative to the root.
+A page starts with a question, a set of sources and a job to do on the site. Universal Writer turns those into a brief, drafts the copy, checks what each section contributes and keeps a record of what still needs evidence. It shares a page library with [Webpage Video Studio](../README.md).
 
-Writer module 1.1.0. [Build evidence](docs/BUILD-STATUS.md) · [Audit design](docs/AUDIT-DESIGN.md).
+**[Walk through a Dallas roofing page](../docs/writer-tour.html)** · [Example brief](docs/audit-brief.example.json) · [Sample article](docs/dallas-zone-example.md) · [Audit design](docs/AUDIT-DESIGN.md)
+
+Download the tour HTML and open it locally to compare six sets of sample results offline. To regenerate the tour from the Writer modules, run `node scripts/writer-tour.mjs` from the repository root. Add `--check` to confirm that the checked-in examples match current behavior without writing a file.
+
+| Task | Starting point |
+| --- | --- |
+| Draft with a brief or check existing copy | [Generate](#generate) · [Audit](#audit-existing-content) · [Brief fields](#audit-brief) |
+| Check the opening and first anchors without a model | [Zone Analysis](#zone-analysis) |
+| Build a neighborhood guide with document-level citations | [Local research](#local-neighborhood-guides-from-public-records) |
+| Connect topic groups, city pages and services | [Internal linking](#internal-linking) |
+| Separate name mentions, linked citations and organic results | [AI Overview visibility](#ai-overview-visibility) · [Batch runs](#batch-visibility) |
+
+Run `npm ci` and `npm start` from the repository root, then open [Writer](http://127.0.0.1:3720/#writer). The web editor shares Studio’s brands, ChatGPT connection, saved pages and video queue. The CLI examples below assume you are in `writer/`. From the root you can also use `npm run writer --` followed by the arguments, with paths relative to the root.
+
+<details>
+<summary>Inside the audit workflow · Architecture by Ansel Sola</summary>
 
 ![SEO Writer audit workflow](docs/assets/audit-workflow.png)
 
-Architecture portrait by Ansel Sola; a source map, not measured SEO performance.
+[Original module build evidence](docs/BUILD-STATUS.md)
 
-Universal Writer researches, writes, and audits SEO content. It also reports search visibility.
-
-- Generate content with `generate()` and audit supplied copy with `auditContent()`.
-- Use `local dossier` to collect public records for neighborhood pages and `local render` to publish citations beside supported claims.
-- Use `visibility` to see which tracked names appear in an AI Overview and which URLs the overview cites.
+</details>
 
 ## Zone Analysis
 
@@ -162,11 +173,13 @@ Pass a JSON object with `--brief-file`. Omitted optional arrays default to empty
 | `primaryQuestion` | The question the page must answer |
 | `verifiedFacts` | `{id,text,source,required?}` records supplied by the operator |
 | `protectedText` | Normalized visible text that must survive; markup/whitespace may differ |
-| `requiredLinks` | HTTP(S) URLs that must remain as a real link target or plain-text URL |
+| `requiredLinks` | HTTP(S) URLs that must remain in the article as a real link target or plain-text URL |
 | `customerQuestions` | `{question,provenance,source?}` with `operator` or `observed` provenance |
 | `siblingPages` | `{topic,url,role}` records for hub/spoke overlap checks |
 
-Facts marked `required: true` and all protected text must survive as exact normalized visible text, including qualifiers; markup and whitespace differences alone do not fail them. Required URLs may survive as an href or a plain-text URL. The audit reports violations; it does not invent replacement facts or claim that supplied sources were independently checked.
+Facts marked `required: true` and all protected text must survive as exact normalized visible text, including qualifiers. Markup and whitespace may change. Required URLs may survive as an href or a plain-text URL. The audit reports missing details and leaves verification of supplied sources to the editor.
+
+The audit, opening analysis and video source use the same article extraction rules. Navigation, hidden blocks, standalone calls to action and other article cards cannot supply required evidence. The first-anchor report still inspects links across the document, including navigation.
 
 Every supplied fact—including optional facts—and every protected-text entry also requires a contextual `audit.claimChecks` record. Fact IDs are `fact-{fact.id}`; protected-text IDs are `protected-{1-based index}`. Each record is `{id,consistency,sectionId,excerpt,reason}`, where `consistency` is `consistent`, `contradicted`, or `not_used`. A used claim must quote an exact excerpt found in its named section. An unused optional fact may use `not_used` with `sectionId: null` and an empty excerpt. Missing checks make the audit `REVIEW_REQUIRED`; a contextual contradiction adds a critical `model_judgment` finding.
 

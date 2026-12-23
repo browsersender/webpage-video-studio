@@ -1,7 +1,7 @@
 {
   "name": "webpage-video-studio",
   "version": "0.2.0",
-  "description": "Write an SEO page with Universal Writer or bring your own. Turn it into a branded video with original ChatGPT illustrations, narration and captions. Trace every scene to the exact words on the page.",
+  "description": "Universal Writer researches neighborhoods from public records, writes and audits SEO pages, checks claims and citations, plans internal links and tracks AI Overview visibility. Webpage Video Studio turns those pages into narrated, branded videos with every scene tied to a source passage.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },

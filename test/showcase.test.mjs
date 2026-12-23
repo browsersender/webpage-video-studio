@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { buildStoryboard } from '../scripts/share.mjs';
 import { importSource } from '../src/intake.mjs';
 import { validatePlan } from '../src/providers/planning.mjs';
 
 const example = JSON.parse(await readFile(new URL('../docs/porchlight/scene-plan.json', import.meta.url), 'utf8'));
+
+test('the offline tour reproduces current Writer results without remote resources', async () => {
+  const script = fileURLToPath(new URL('../scripts/writer-tour.mjs', import.meta.url));
+  execFileSync(process.execPath, [script, '--check'], { windowsHide: true });
+  const html = await readFile(new URL('../docs/writer-tour.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /<(?:script|iframe|img|link)\b|@import|url\s*\(/i);
+});
 
 test('the Porchlight storyboard matches the scene plan and real Writer import', async () => {
   const page = await importSource({ type: 'writer', writer: example.page });
