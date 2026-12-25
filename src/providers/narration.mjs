@@ -7,6 +7,7 @@ import { DEFAULT_CODEX_MODEL, codexNarrationProtocolStatus, codexSubscriptionSta
 import { creditsDropped, evaluateQuota, readQuota } from './quota.mjs';
 import { importPriorStage, loadReceipt, mediaDirectory, newReceipt, receiptPath, refuseUnknown, saveReceipt, stageFingerprint, verifyReceiptAsset } from './receipts.mjs';
 import { assertDispatchFreeSpace, decodeWavPcm16, encodeWavPcm16, fileIdentity, fingerprint, jobBudget, sha256, sleep, trimPcm16, writeExclusive, writeJsonSyncDurable } from './util.mjs';
+import { synthesizeTtsScene, ttsReadiness } from './tts.mjs';
 
 export const READING_CUE = 'READ STORED PASSAGE NOW. Read only the passage in the preloaded reading-text block, exactly once from its first word to its last word, then stop. No preface.';
 const SAMPLE_RATE = 48000;
@@ -66,6 +67,11 @@ function isolatedThreadConfig(mcpServers, capabilityProfile) {
 }
 
 export async function narrationReadiness(settings = {}) {
+  const chosen = String(settings.narrationProvider || 'codex').trim().toLowerCase();
+  if (chosen && chosen !== 'codex') {
+    const status = ttsReadiness(settings);
+    return { ready: status.ready, issues: status.issues, version: null, protocol: status.provider, capabilityProfile: null, effective: { provider: status.provider, voice: status.voice, voiceContinuity: 'pinned' } };
+  }
   const status = await codexNarrationProtocolStatus(settings);
   const issues = [];
   if (!status.ready) issues.push(status.issue);
@@ -198,7 +204,14 @@ async function captureScene({ scene, settings, signal, onSessionStart }) {
 }
 
 async function narrationChunk({ job, scene, outputDir, settings, signal, onProgress }) {
-  const requestFingerprint = stageFingerprint({ job, stage: 'narration', scene, extra: { sampleRate: SAMPLE_RATE, primaryModel: settings.codexModel || DEFAULT_CODEX_MODEL } });
+  const chosenProvider = String(settings?.narrationProvider || 'codex').trim().toLowerCase();
+  const useTts = Boolean(chosenProvider && chosenProvider !== 'codex');
+  const requestFingerprint = stageFingerprint({
+    job, stage: 'narration', scene,
+    extra: useTts
+      ? { sampleRate: SAMPLE_RATE, provider: chosenProvider, voice: settings.ttsVoice || 'default' }
+      : { sampleRate: SAMPLE_RATE, primaryModel: settings.codexModel || DEFAULT_CODEX_MODEL },
+  });
   const file = receiptPath(outputDir, 'narration', scene.id);
   const destination = path.join(mediaDirectory(outputDir), 'narration', `${scene.id}.wav`);
   let receipt = await loadReceipt(file, requestFingerprint);
@@ -208,6 +221,38 @@ async function narrationChunk({ job, scene, outputDir, settings, signal, onProgr
     if (reused) return reused;
   }
   if (receipt?.state === 'unknown') refuseUnknown(receipt);
+
+  if (useTts) {
+    await jobBudget(outputDir, settings, { newBytes: 64 * 1024, label: 'TTS narration dispatch reserve' });
+    const systemCapacity = assertDispatchFreeSpace(MIN_NARRATION_SYSTEM_FREE_BYTES, 'TTS narration');
+    receipt ||= newReceipt({ id: scene.id, stage: 'narration', requestFingerprint, provider: chosenProvider, details: { externalStarted: false, systemCapacity } });
+    await saveReceipt(file, receipt);
+    onProgress?.({ stage: 'narration', sceneId: scene.id, state: 'starting' });
+    try {
+      const synthesized = await synthesizeTtsScene({ scene, settings, signal });
+      const trimmed = trimPcm16(synthesized.pcm, synthesized.sampleRate);
+      const wav = encodeWavPcm16(trimmed.pcm, synthesized.sampleRate);
+      await jobBudget(outputDir, settings, { destination, newBytes: wav.length, label: `Narration ${scene.id}` });
+      try { await writeExclusive(destination, wav); } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        const existing = await fileIdentity(destination);
+        if (existing.sha256 !== sha256(wav)) throw new ProviderError('INVALID_ASSET', `Existing narration chunk does not match: ${destination}`);
+      }
+      const identity = await fileIdentity(destination);
+      const durationSeconds = trimmed.pcm.length / 2 / synthesized.sampleRate;
+      const complete = await saveReceipt(file, receipt, {
+        state: 'complete',
+        asset: { kind: 'audio', ...identity, contentType: 'audio/wav', sampleRate: synthesized.sampleRate, samples: trimmed.pcm.length / 2, durationSeconds },
+        evidence: { provider: synthesized.provider, model: synthesized.model, requestedVoice: synthesized.voice, voiceContinuity: 'pinned' },
+      });
+      onProgress?.({ stage: 'narration', sceneId: scene.id, state: 'complete', durationSeconds });
+      return { asset: complete.asset, receipt: complete };
+    } catch (error) {
+      await saveReceipt(file, receipt, { state: 'failed', error: error.message });
+      throw error;
+    }
+  }
+
   const before = await readQuota(settings);
   const verdict = evaluateQuota(before, { reservePercent: settings.reservePercent ?? 10 });
   if (!verdict.allowed) throw new ProviderError('PROVIDER_UNAVAILABLE', verdict.reason, { quotaCode: verdict.code });
@@ -250,8 +295,15 @@ async function narrationChunk({ job, scene, outputDir, settings, signal, onProgr
   }
 }
 
-export async function generateNarration({ job, outputDir, settings, signal, onProgress }) {
-  const aggregateFingerprint = stageFingerprint({ job, stage: 'narration-all', extra: { sampleRate: SAMPLE_RATE, gapMs: GAP_MS, primaryModel: settings.codexModel || DEFAULT_CODEX_MODEL } });
+export async function generateNarration({ job, outputDir, settings = {}, signal, onProgress }) {
+  const chosenProvider = String(settings.narrationProvider || 'codex').trim().toLowerCase();
+  const useTts = Boolean(chosenProvider && chosenProvider !== 'codex');
+  const aggregateFingerprint = stageFingerprint({
+    job, stage: 'narration-all',
+    extra: useTts
+      ? { sampleRate: SAMPLE_RATE, gapMs: GAP_MS, provider: chosenProvider, voice: settings.ttsVoice || 'default' }
+      : { sampleRate: SAMPLE_RATE, gapMs: GAP_MS, primaryModel: settings.codexModel || DEFAULT_CODEX_MODEL },
+  });
   const aggregateFile = receiptPath(outputDir, 'narration', 'complete');
   const aggregate = await loadReceipt(aggregateFile, aggregateFingerprint);
   if (aggregate?.state === 'complete') {
@@ -288,13 +340,15 @@ export async function generateNarration({ job, outputDir, settings, signal, onPr
   }
   const identity = await fileIdentity(destination);
   const durationSeconds = sampleCursor / SAMPLE_RATE;
-  const receipt = await saveReceipt(aggregateFile, aggregate || newReceipt({ id: 'complete', stage: 'narration', requestFingerprint: aggregateFingerprint, provider: 'codex-live-chatgpt' }), {
+  const receipt = await saveReceipt(aggregateFile, aggregate || newReceipt({ id: 'complete', stage: 'narration', requestFingerprint: aggregateFingerprint, provider: useTts ? chosenProvider : 'codex-live-chatgpt' }), {
     state: 'complete',
     asset: { kind: 'audio', ...identity, contentType: 'audio/wav', sampleRate: SAMPLE_RATE, samples: sampleCursor, durationSeconds },
     cues,
     sceneWindows,
     chunkReceipts: chunks.map(chunk => ({ id: chunk.receipt.id, requestFingerprint: chunk.receipt.requestFingerprint, assetSha256: chunk.asset.sha256 })),
-    voice: { requested: null, continuity: 'unproven', note: 'Codex realtime selects the voice; this adapter does not pin one.' },
+    voice: useTts
+      ? { requested: settings.ttsVoice || 'default', continuity: 'pinned', provider: chosenProvider }
+      : { requested: null, continuity: 'unproven', note: 'Codex realtime selects the voice; this adapter does not pin one.' },
   });
   return { asset: receipt.asset, cues, sceneWindows, receipt, chunkReceipts: chunks.map(chunk => chunk.receipt) };
 }

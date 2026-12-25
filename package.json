@@ -15,6 +15,11 @@
     "mcp": "node src/mcp/server.mjs",
     "mcp:check": "node scripts/check-mcp.mjs",
     "mcp:install": "node scripts/install-mcp.mjs",
+    "mcp:install:antigravity": "node scripts/install-mcp.mjs --target antigravity",
+    "mcp:install:claude": "node scripts/install-mcp.mjs --target claude",
+    "mcp:install:codex": "node scripts/install-mcp.mjs --target codex",
+    "mcp:install:all": "node scripts/install-mcp.mjs --target all",
+    "mcp:status": "node scripts/install-mcp.mjs --status",
     "share": "node scripts/share.mjs",
     "writer": "node writer/cli.mjs",
     "test": "node --test \"test/*.test.mjs\" \"writer/test/*.test.mjs\""

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "universal-writer",
+  "displayName": "Universal Writer & Webpage Video Studio",
+  "version": "0.3.0",
+  "description": "Research neighborhoods from public records, write and audit evidence-based SEO pages with Site Memory, build grounded multi-channel Echo Packs, plan internal links, and produce interactive storyboards and cinema-grade branded videos.",
+  "suggestedPrompts": [
+    "Use /universal-writer to show me the Dallas demo. What changes when the menu links first?",
+    "Use /universal-writer to research The Enclave in Allen, Texas and prepare a grounded brief.",
+    "Use /universal-writer to check my page copy, review sibling overlap in Site Memory, and export an interactive storyboard."
+  ]
+}

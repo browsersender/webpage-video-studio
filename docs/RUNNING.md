@@ -1,6 +1,6 @@
 # Running Webpage Video Studio
 
-For installation through Codex on Windows, follow [Use Universal Writer from a chat](MCP.md). The steps below start the browser editor independently.
+For installation through **Antigravity Desktop**, **Claude Desktop/Code**, and **Codex Desktop**, follow [Use Universal Writer from a chat](MCP.md). The steps below start the browser editor independently.
 
 Install Node.js 24 or later. From the repository root, run
 
@@ -11,24 +11,24 @@ npm start
 
 Open [Studio](http://127.0.0.1:3720/). On Windows you can use `.\Start-Studio.ps1` and `.\Stop-Studio.ps1` instead of `npm start` to manage the app in the background. Studio binds to loopback and requires a per-process token for changes. Other programs running as the same OS user are inside its trust boundary.
 
-To explore without configuring an account, open `public/porchlight/index.html` in your browser. [Porchlight](porchlight/README.md) includes everything it needs. Run `npm run share` to package it as one offline HTML file.
+To explore without configuring an account, open `public/porchlight/index.html` in your browser. [Porchlight](porchlight/README.md) includes everything it needs. Run `npm run share` to package it as one offline HTML file. You can also export a Porchlight-style interactive storyboard for any planned job at `/api/jobs/:id/storyboard` or via the `export_storyboard` MCP tool.
 
 ## From a topic to a video
 
 1. In **Brands**, save a name, call to action and visual settings. Add your logo and reference photos when available.
 2. In **[Writer](http://127.0.0.1:3720/#writer)**, choose your brand and enter a topic. Add a keyword, source notes, location, customer questions or required links. **Write & make video** generates copy, saves it and starts a script. If Writer flags the draft for review, the shortcut pauses in the editor.
-3. For more control, choose **Write draft** or paste your copy. Edit the text and run **Audit copy**. The optional editorial workflow can plan, write, review and revise in up to five calls. **Download copy** exports the editor text. **Save page** stores a local revision. **Make video** uses the current copy, including edits.
+3. For more control, choose **Write draft** or paste your copy. Edit the text and run **Audit copy**. The optional editorial workflow can plan, write, review and revise in up to five calls (with optional cross-model adversarial auditing via `auditProvider` and surgical targeted repair via `surgicalRepair`). **Download copy** exports the editor text. **Save page** stores a local revision. **Make video** uses the current copy, including edits.
 4. Review the script in **Studio**. Compare each scene’s quote with the page, check the narration and visual direction, then start media generation. Track work in **Queue**. **Delivery** provides the MP4, thumbnail, captions and manifest. Publishing and embedding each require an explicit action.
 
 **Pages** lets you reopen saved drafts in Writer or select several pages for Studio. You can import a public URL, HTML or an older Writer result. Saved Writer pages retain the original markup and brief. A job records the extracted page text and brand as they were when you created it. Later edits leave earlier scripts and videos intact.
 
 ![Universal Writer displaying the Dallas roof repair photo log](assets/universal-writer.png)
 
-## ChatGPT and rendering
+## Providers, Storage and Rendering
 
-The browser uses the ChatGPT login in installed Codex for writing, auditing, planning, illustrations and narration. The browser requires no separate Writer API key. See [provider setup and limits](../src/providers/README.md). The app and library run locally. AI requests send their inputs to ChatGPT.
+By default, Studio uses the ChatGPT login in installed Codex for writing, auditing, planning, illustrations and narration (no separate API key needed). You can also configure pluggable providers in **Settings** (`textProvider`, `auditProvider`, `planningProvider` supporting `codex`, `gemini`, `anthropic`, `openai`, or local `ollama` via environment variables; `narrationProvider` supporting `codex`, `openai-tts`, or zero-key `windows-sapi` for pinned voice continuity; and `sceneContinuity: true` to anchor Scene 2..N visuals to Scene 1). See [provider setup and limits](../src/providers/README.md).
 
-Writing and planning work without a media drive. For production, check **Settings** for the installed Codex connection, Chrome for narration, FFmpeg, FFprobe and a qualified Windows volume labeled `SOLA_MEDIA`. The [renderer](../src/render/README.md) combines the stills, camera moves, overlays, narration and captions. The generation workflow supports illustrated scenes. Requests for generated moving footage or mixed generation stop before provider dispatch. Existing verified clips remain usable by the renderer. No AnimateDiff or local motion weights are needed.
+Writing and planning work without a media drive. For video production, check **Settings** for FFmpeg, FFprobe, and media storage—either a qualified Windows volume labeled `SOLA_MEDIA` (default) or `storageMode: "local"` pointing to an app-owned local folder (retaining symlink, free-space, and byte-ceiling checks). The [renderer](../src/render/README.md) supports **Cinema** (translucent brand pill, compact lower-third, smooth crossfades, intent-driven camera moves, and per-scene source-citation badges) and **Classic** styles across **16:9**, **9:16** (vertical Shorts/Reels), and **1:1** aspect ratios. Requests for generated moving footage or mixed generation stop before provider dispatch. Existing verified clips remain usable by the renderer. No AnimateDiff or local motion weights are needed.
 
 ## Universal Writer tools
 

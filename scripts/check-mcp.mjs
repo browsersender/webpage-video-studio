@@ -18,9 +18,13 @@ export async function verify(command,args) {
   try {
     const {tools} = await client.listTools();
     const names = tools.map(t=>t.name);
-    for (const name of ['operation_status','writer_demo','check_copy','research_neighborhood','read_webpage','plan_links','overview_report',
-      'studio_start','studio_library','studio_readiness','create_brand','read_page','write_page','audit_page','save_page',
-      'plan_video','video_status','render_video']) assert(names.includes(name),'Missing '+name);
+    for (const name of [
+      'operation_status','writer_demo','check_copy','prepare_brief','research_neighborhood','read_webpage',
+      'plan_links','overview_report','visibility_to_brief','cited_bundle','prepare_echo_pack','verify_echo_draft',
+      'studio_start','studio_library','studio_memory','studio_readiness','create_brand','read_page',
+      'write_page','audit_page','save_page','save_plan','plan_video','video_status','export_storyboard',
+      'render_preview_view','render_video',
+    ]) assert(names.includes(name),'Missing '+name);
     const reply = await client.callTool({name:'writer_demo',arguments:{}});
     assert(!reply.isError,'The Dallas example failed.');
     const data = JSON.parse(reply.content[0].text);

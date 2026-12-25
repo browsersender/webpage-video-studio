@@ -8,6 +8,9 @@ import { createStore,id,hash,now } from './store.mjs';
 import { importSource } from './intake.mjs';
 import { createWriter } from './writer.mjs';
 import { pendingWrites, reviewWrite } from './providers/writing.mjs';
+import { ASPECT_RATIOS, CAMERA_MOVES, RENDER_STYLES } from './providers/planning.mjs';
+import { buildInteractiveStoryboard } from './render/storyboard.mjs';
+import { summarizeSiteMemory } from '../writer/lib/site-memory.mjs';
 import pkg from '../package.json' with { type: 'json' };
 import { defaults,contained,qualifyStorage,directoryBytes } from './storage.mjs';
 import { createQueue } from './queue.mjs';
@@ -63,6 +66,15 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
           jobs: store.list('jobs').map(({id,pageId,status,stage})=>({id,pageId,status,stage})),
         };
         json(res,200,{summary,csrfToken:token});return;
+      }
+      const memoryRead = route.match(/^\/api\/assistant\/memory\/([\da-f-]{36})$/i);
+      if (memoryRead && req.method==='GET') {
+        const brand = store.get('brands', memoryRead[1]);
+        if (!brand) throw Error('Brand not found.');
+        const excludePageId = url.searchParams.get('excludePageId') || null;
+        const brandPages = store.list('pages').filter(p => p.brandId === brand.id);
+        json(res, 200, { brandId: brand.id, brandName: brand.name, ...summarizeSiteMemory(brandPages, { excludePageId }), pages: brandPages.map(p => ({ id: p.id, title: p.title, url: p.url, content: p.writer?.content ?? p.content })) });
+        return;
       }
       const pageRead = route.match(/^\/api\/assistant\/pages\/([\da-f-]{36})$/i);
       if (pageRead && req.method==='GET') {
@@ -163,11 +175,24 @@ export async function createApp({dataRoot=process.env.STUDIO_DATA_ROOT||path.joi
             required(scene.visualPrompt,'Scene visual',3000);
             if(!scene.sourceQuote||!job.page.content.includes(scene.sourceQuote))throw new Error('Each scene needs an exact supporting quote from the imported page.');
             if(!Number.isFinite(Number(scene.durationSeconds))||scene.durationSeconds<=0||scene.durationSeconds>120)throw new Error('Scene duration must be 1–120 seconds.');
+            if(scene.cameraMove!==undefined&&scene.cameraMove!==''&&!CAMERA_MOVES.has(String(scene.cameraMove).toLowerCase()))throw new Error('Unsupported scene cameraMove.');
+            if(scene.sourceCitation!==undefined&&String(scene.sourceCitation).length>180)throw new Error('Scene sourceCitation must be 180 characters or fewer.');
+            if(scene.headline!==undefined&&String(scene.headline).length>120)throw new Error('Scene headline must be 120 characters or fewer.');
           }
+          if(plan.style!==undefined&&plan.style!==''&&!RENDER_STYLES.has(String(plan.style).toLowerCase()))throw new Error('Unsupported render style.');
+          if(plan.aspectRatio!==undefined&&plan.aspectRatio!==''&&!ASPECT_RATIOS.has(String(plan.aspectRatio)))throw new Error('Unsupported aspect ratio.');
           if(plan.scenes.some(s=>s.mode!=='still-motion'))throw new Error(unavailableVideoMessage);
           const unique=new Set(plan.scenes.map(s=>s.id));if(unique.size!==plan.scenes.length||plan.scenes.some(s=>!/^[-\w]{1,80}$/.test(s.id)))throw new Error('Scene IDs must be unique simple names.');
           if(hash(job.plan||{})===hash({...plan,narration})){json(res,200,job);return;}
           const revised={...invalidate(job,{...plan,narration}),updatedAt:now()};await reserveLocal(Buffer.byteLength(JSON.stringify(revised)));job=store.put('jobs',revised);json(res,200,job);return;
+        }
+        if(action==='storyboard'&&req.method==='GET'){
+          if(!job.plan?.scenes?.length)throw new Error('Create or save a script plan before exporting a storyboard.');
+          const images={};
+          for(const s of job.artifacts?.scenes||[]){if(s.kind==='image'&&s.path&&job.outputDir&&contained(job.outputDir,s.path))images[s.id]=s.path;}
+          const html=await buildInteractiveStoryboard({job,images});
+          res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+          res.end(html);return;
         }
         if(['plan','run','publish','embed','cancel'].includes(action)&&req.method==='POST'){
           if(action==='cancel'){json(res,200,queue.cancel(job));return;}

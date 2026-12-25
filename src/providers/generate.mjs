@@ -19,10 +19,12 @@ export async function generateMediaImpl({ job, outputDir, settings = {}, signal,
   const windows = new Map(narration.sceneWindows.map(window => [window.id, window]));
   const scenes = [];
   const receipts = [narration.receipt, ...narration.chunkReceipts];
+  let continuityReference = null;
   for (const scene of job.plan.scenes) {
     const window = windows.get(scene.id);
     if (!window || !Number.isFinite(window.durationSeconds) || window.durationSeconds <= 0) throw new ProviderError('INVALID_AUDIO', `Measured narration has no edit window for scene ${scene.id}.`);
-    const image = await generateSceneImage({ job, scene, outputDir: root, settings, signal, onProgress });
+    const image = await generateSceneImage({ job, scene, outputDir: root, settings, signal, onProgress, continuityReference });
+    if (!continuityReference && image?.asset?.path) continuityReference = { path: image.asset.path, sha256: image.asset.sha256 };
     receipts.push(image.receipt);
     scenes.push({ id: scene.id, kind: 'image', path: image.asset.path, durationSeconds: window.durationSeconds, sha256: image.asset.sha256 });
   }

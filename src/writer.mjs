@@ -1,9 +1,11 @@
 import path from 'node:path';
 import { generate, auditContent, analyzeZones } from '../writer/index.mjs';
 import { normalizeBrief, validateContent } from '../writer/lib/content-audit.mjs';
+import { checkSiblingOverlap } from '../writer/lib/site-memory.mjs';
 import { sourceFromZones, normalizePageUrl } from './intake.mjs';
 import { hash, id, now } from './store.mjs';
 import { DEFAULT_CODEX_MODEL } from './providers/codex.mjs';
+import { modelForProvider, resolveRoleProvider } from './providers/text-router.mjs';
 
 function text(value = '', label, limit = 1000) {
   if (typeof value !== 'string' || value.length > limit) throw new Error(`${label} must be text up to ${limit} characters.`);
@@ -31,21 +33,23 @@ function writerInput(input) {
   };
 }
 
-async function runWriter(action, request, writeText) {
+async function runWriter(action, request, writeText, { providerLabel = 'chatgpt', auditWriteText = null, surgicalRepair = false } = {}) {
   // The CLI can recover from a failed optional edit. The app must never start
   // a later provider call after a quota hold or an uncertain external attempt.
   let failure;
-  const callModel = async (_model, prompt, system) => {
+  const wrap = fn => async (_model, prompt, system) => {
     if (failure) throw failure;
-    try { return await writeText([system, prompt].filter(Boolean).join('\n\n')); }
+    try { return await fn([system, prompt].filter(Boolean).join('\n\n')); }
     catch (error) { failure = error; throw error; }
   };
+  const callModel = wrap(writeText);
+  const auditCallModel = typeof auditWriteText === 'function' ? wrap(auditWriteText) : null;
   try {
     const run = action === 'generate' ? generate : auditContent;
-    const result = await run(request, { callModel, persist: false });
+    const result = await run(request, { callModel, auditCallModel, surgicalRepair, persist: false });
     if (failure) throw failure;
     if (result.content.length > 60000) throw new Error('The page exceeds the 60,000 character editor limit. Reduce the target length.');
-    return { ...result, provider: 'chatgpt' };
+    return { ...result, provider: providerLabel };
   } catch (error) { throw failure ?? error; }
 }
 
@@ -78,16 +82,39 @@ export function createWriter({ store, queue, providers, settings, reserveLocal, 
     if (action !== 'generate') draft.content = input.content;
     if (action === 'generate' || action === 'audit') {
       const config = settings();
+      const writeProvider = resolveRoleProvider(config, action === 'audit' ? 'audit' : 'write');
+      const auditProvider = resolveRoleProvider(config, 'audit');
+      const model = writeProvider === 'codex' ? (config.codexModel || DEFAULT_CODEX_MODEL) : modelForProvider(writeProvider, config);
+      const providerLabel = writeProvider === 'codex' ? 'chatgpt' : writeProvider;
       const request = {
-        ...draft, clientId: brand.id, model: config.codexModel || DEFAULT_CODEX_MODEL,
+        ...draft, clientId: brand.id, model,
         config: { ...draft.config, pageUrl: url, clientName: brand.name, cta: brand.cta },
       };
       await reserveLocal(1024 * 1024);
       checkVersions();
-      return queue.withWriter(signal => runWriter(action, request, prompt => providers.writeText({
-        prompt, signal, settings: config, outputDir: path.join(store.root, 'writer-attempts'),
-        topic: draft.topic, action,
-      })));
+      const siblings = store.list('pages').filter(p => p.brandId === brand.id && p.id !== input.pageId);
+      const result = await queue.withWriter(signal => runWriter(
+        action,
+        request,
+        prompt => providers.writeText({
+          prompt, signal, settings: config, outputDir: path.join(store.root, 'writer-attempts'),
+          topic: draft.topic, action, role: action === 'audit' ? 'audit' : 'write',
+        }),
+        {
+          providerLabel,
+          surgicalRepair: config.surgicalRepair === true,
+          auditWriteText: action === 'generate' && auditProvider !== writeProvider
+            ? prompt => providers.writeText({
+                prompt, signal, settings: config, outputDir: path.join(store.root, 'writer-attempts'),
+                topic: draft.topic, action: 'audit', role: 'audit',
+              })
+            : null,
+        },
+      ));
+      if (siblings.length) {
+        result.siteMemory = checkSiblingOverlap(result.content, siblings, { pageUrl: url, excludePageId: input.pageId });
+      }
+      return result;
     }
 
     // Preserve markup for editing and link checks. Video receives only the

@@ -8,6 +8,7 @@ import { safeError } from '../config.mjs';
 import { fetchPage } from '../intake.mjs';
 import { analyzeZones } from '../../writer/lib/zones.mjs';
 import { normalizeBrief } from '../../writer/lib/content-audit.mjs';
+import { checkSiblingOverlap } from '../../writer/lib/site-memory.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const port = Number(process.env.WRITER_STUDIO_PORT || 3720);
@@ -22,11 +23,12 @@ export async function readWebpage({url,brief}, load=fetchPage) {
 }
 
 // Never accept a host, request path, environment or command from the assistant.
-async function request(route, payload, headers = {}, timeout = 10000) {
+async function request(route, payload, headers = {}, timeout = 10000, methodOverride = null) {
+  const method = methodOverride || (payload ? 'POST' : 'GET');
   let response;
   try {
     response = await fetch(base + '/api/' + route, {
-      method: payload ? 'POST' : 'GET', redirect: 'error',
+      method, redirect: 'error',
       signal: AbortSignal.timeout(timeout),
       headers: { 'content-type': 'application/json', ...headers },
       body: payload ? JSON.stringify(payload) : undefined,
@@ -96,11 +98,16 @@ export async function readiness() {
   return {url:base, planning:r.providers.dispatch?.planning === true,
     images:r.providers.dispatch?.images === true, narration:r.providers.dispatch?.narration === true,
     storage:r.storage.ready === true, renderer:r.renderer.ready === true,
+    providers:r.providers.providers,
     issues:Object.values(r).flatMap(item => item.issues || []).map(safeError)};
 }
 async function post(route, payload, headers = {}) {
   const {csrfToken} = await session();
-  return request(route, payload, {'x-studio-token':csrfToken,...headers}, 15*60*1000);
+  return request(route, payload, {'x-studio-token':csrfToken,...headers}, 15*60*1000, 'POST');
+}
+async function put(route, payload, headers = {}) {
+  const {csrfToken} = await session();
+  return request(route, payload, {'x-studio-token':csrfToken,...headers}, 60*1000, 'PUT');
 }
 export async function createBrand(input) {
   const {id,name,revision} = await post('brands',input);
@@ -113,18 +120,49 @@ export async function readPage({pageId}) {
   return JSON.parse(JSON.stringify({pageId:id,topic:title,...page,...fields},
     (_,value)=>value === null || value === '' ? undefined : value));
 }
+export async function memory({brandId, excludePageId, candidateContent, pageUrl}) {
+  await health();
+  const qs = excludePageId ? `?excludePageId=${encodeURIComponent(excludePageId)}` : '';
+  const data = await request('assistant/memory/' + brandId + qs);
+  const { pages = [], ...summary } = data;
+  const overlap = candidateContent
+    ? checkSiblingOverlap(candidateContent, pages, { pageUrl: pageUrl || '', excludePageId })
+    : undefined;
+  return { ...summary, ...(overlap ? { overlap } : {}) };
+}
 function jobInfo(job) {
   const {id,pageId,status,stage,code,plan} = job;
   return {id,pageId,status,stage,code,error:job.error ? safeError(job.error) : undefined,
-    title: plan?.title, scenes:plan?.scenes?.map(({id,narration,sourceQuote,visualPrompt,durationSeconds}) =>
-      ({id,narration,sourceQuote,visualPrompt,durationSeconds})),
+    title: plan?.title, style: plan?.style, aspectRatio: plan?.aspectRatio,
+    scenes:plan?.scenes?.map(({id,narration,sourceQuote,visualPrompt,durationSeconds,cameraMove,sourceCitation,headline}) =>
+      ({id,narration,sourceQuote,visualPrompt,durationSeconds,...(cameraMove?{cameraMove}:{}),...(sourceCitation?{sourceCitation}:{}),...(headline?{headline}:{})})),
     reviewId: status === 'planned' && plan ? jobIdentity(job) : undefined,
+    storyboardUrl: plan?.scenes?.length ? `${base}/api/jobs/${id}/storyboard` : undefined,
     downloads:job.package ? Object.fromEntries(['video','captions','thumbnail'].map(k=>
       [k,base+'/api/jobs/'+id+'/files/'+k])) : undefined};
 }
 export async function inspect({jobId}) {
   await health();
   return jobInfo(await request('jobs/'+jobId));
+}
+export async function savePlan({pageId, plan}) {
+  const created = await post('jobs', { pageIds: [pageId], mode: 'still-motion' });
+  const job = created.jobs?.[0];
+  if (!job?.id) throw Error('Could not create or find a Studio job for this page.');
+  const updated = await put(`jobs/${job.id}/plan`, { plan: { ...plan, mode: 'still-motion' } });
+  return jobInfo(updated);
+}
+export async function storyboard({jobId}) {
+  await health();
+  const response = await fetch(`${base}/api/jobs/${jobId}/storyboard`, {
+    method: 'GET', redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw Error(safeError(err.error || 'Could not export storyboard.'));
+  }
+  const html = await response.text();
+  return { jobId, url: `${base}/api/jobs/${jobId}/storyboard`, bytes: Buffer.byteLength(html, 'utf8'), html };
 }
 export async function render({jobId,reviewId}, client) {
   const job = await inspect({jobId});
@@ -134,7 +172,7 @@ export async function render({jobId,reviewId}, client) {
   }
   const reply = await client.elicitInput({
     mode:'form',
-    message:'Render the reviewed video in Studio? This uses ChatGPT images, narration and local media storage. No publishing. Job '+jobId+', '+job.scenes.length+' scenes, review '+reviewId.slice(0,12)+'.',
+    message:'Render the reviewed video in Studio? This uses media generation and local storage. No publishing. Job '+jobId+', '+job.scenes.length+' scenes, review '+reviewId.slice(0,12)+'.',
     requestedSchema:{type:'object',properties:{render:{type:'boolean',title:'Render this version',default:false}},required:['render']},
   });
   if (reply.action!=='accept' || reply.content?.render!==true) throw Error('Render declined. Nothing queued.');
@@ -148,6 +186,7 @@ export async function writer(action, {brandId,brandRevision,pageId,revision,topi
     queued:data.queued,job:job && jobInfo(job)};
   const audit = data.audit || data.simon?.audit;
   return {content:data.content,quality:data.quality,validation,requiresReview,
+    ...(data.siteMemory ? { siteMemory: data.siteMemory } : {}),
     audit:audit && {status:audit.status,findings:audit.findings,claimChecks:audit.claimChecks,
       questions:audit.questionCoverage,missingFacts:audit.factRequests,warnings:audit.validationWarnings}};
 }

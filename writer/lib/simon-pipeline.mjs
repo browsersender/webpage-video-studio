@@ -115,8 +115,20 @@ export async function auditDraft(generate, content, { scope = null, brief = norm
   return audit;
 }
 
+export function buildSurgicalRepairPrompt(article, rejectedAudit, novelFindings, brief = normalizeBrief(), sourceContent = '') {
+  brief = normalizeBrief(brief);
+  return `You are performing a surgical targeted repair on an already-improved article. Fix ONLY the specific residual or newly introduced findings listed below. Preserve every other sentence, structure, fact, link, and condition exactly as written. Do not invent facts or answer unresolved fact requests. Output ONLY the repaired article.
+${briefToPrompt(brief)}
+TARGET FINDINGS TO REPAIR: ${JSON.stringify(novelFindings)}
+SOURCE MATERIAL (supplied context): ${sourceContent || 'None supplied'}
+UNRESOLVED FACT REQUESTS (leave unresolved): ${JSON.stringify(rejectedAudit.factRequests || [])}
+ARTICLE TO REPAIR:
+${article}`;
+}
+
 export async function runPipeline(generate, p) {
   const brief = normalizeBrief(p.brief);
+  const auditor = typeof p.auditGenerate === 'function' ? p.auditGenerate : generate;
   const stages = [];
   let scope = null;
   try {
@@ -128,12 +140,26 @@ export async function runPipeline(generate, p) {
   stages.push('write:ok');
   const auditScope = scope || { observable_intent: p.topic || brief.primaryQuestion || 'Assess the supplied content' };
   const options = { scope: auditScope, brief, sourceContent: p.sourceContent, pageUrl: p.pageUrl };
-  let audit = await auditDraft(generate, content, options);
+  let audit = await auditDraft(auditor, content, options);
   if (!scope) { audit.validationWarnings.push('Scope unavailable; only the supplied topic/brief was assessed.'); audit.status = 'REVIEW_REQUIRED'; }
   const initialAudit = audit;
   stages.push(`audit:${audit.status}`);
   let revised = false;
   let revision = { attempted: false, accepted: false, reason: 'No validated edits required' };
+
+  const evaluateCandidate = (candidateAudit, baseline) => {
+    const newFactRequests = candidateAudit.factRequests.some(f => !baseline.factRequests.some(old => old.question === f.question));
+    const novelFindings = candidateAudit.findings.filter(f => !baseline.findings.some(old => old.criterion === f.criterion && old.severity === f.severity && plainText(old.excerpt) === plainText(f.excerpt)));
+    const acceptable = !candidateAudit.validationWarnings.length &&
+      candidateAudit.validation.ok &&
+      candidateAudit.counts.critical === 0 &&
+      candidateAudit.counts.major <= baseline.counts.major &&
+      candidateAudit.counts.minor <= baseline.counts.minor &&
+      !newFactRequests &&
+      novelFindings.length === 0;
+    return { acceptable, newFactRequests, novelFindings };
+  };
+
   if (audit.findings.length && !audit.validationWarnings.length) {
     revision = { attempted: true, accepted: false, reason: '' };
     try {
@@ -145,22 +171,52 @@ export async function runPipeline(generate, p) {
       } else if (contentHash(fixed) === contentHash(content)) {
         revision.reason = 'No change'; stages.push('revise:unchanged');
       } else {
-        const finalAudit = await auditDraft(generate, fixed, options);
-        const newFactRequests = finalAudit.factRequests.some(f => !audit.factRequests.some(old => old.question === f.question));
-        const novelFindings = finalAudit.findings.some(f => !audit.findings.some(old => old.criterion === f.criterion && old.severity === f.severity && plainText(old.excerpt) === plainText(f.excerpt)));
-        if (finalAudit.validationWarnings.length || !finalAudit.validation.ok || finalAudit.counts.critical > 0 || finalAudit.counts.major > audit.counts.major || finalAudit.counts.minor > audit.counts.minor || newFactRequests || novelFindings) {
-          revision.reason = 'Rejected: final audit was invalid or introduced critical issues'; revision.rejectedAudit = finalAudit;
-          stages.push('revise:rejected(final audit)');
-        } else {
+        const finalAudit = await auditDraft(auditor, fixed, options);
+        const check = evaluateCandidate(finalAudit, audit);
+        if (check.acceptable) {
           // Revision cannot establish new business facts. Keep unanswered requests
           // until an operator supplies evidence in a subsequent brief.
           for (const request of audit.factRequests) if (!finalAudit.factRequests.some(f => f.question === request.question)) finalAudit.factRequests.push(request);
           if (finalAudit.factRequests.length) finalAudit.status = 'REVIEW_REQUIRED';
           content = fixed; audit = finalAudit; revised = true; revision.accepted = true; revision.reason = 'Revised content re-audited';
           stages.push('revise:ok', `final-audit:${audit.status}`);
+        } else if (
+          p.surgicalRepair === true &&
+          !finalAudit.validationWarnings.length &&
+          finalAudit.validation.ok &&
+          finalAudit.counts.critical === 0 &&
+          !check.newFactRequests &&
+          check.novelFindings.length > 0
+        ) {
+          stages.push('revise:surgical-repair');
+          const repaired = String(await generate(buildSurgicalRepairPrompt(fixed, finalAudit, check.novelFindings, brief, p.sourceContent)) || '').trim();
+          const repairedValidation = validateContent(repaired, brief);
+          if (repairedValidation.ok && contentHash(repaired) !== contentHash(fixed)) {
+            const repairedAudit = await auditDraft(auditor, repaired, options);
+            const repairCheck = evaluateCandidate(repairedAudit, audit);
+            if (repairCheck.acceptable) {
+              for (const request of audit.factRequests) if (!repairedAudit.factRequests.some(f => f.question === request.question)) repairedAudit.factRequests.push(request);
+              if (repairedAudit.factRequests.length) repairedAudit.status = 'REVIEW_REQUIRED';
+              content = repaired; audit = repairedAudit; revised = true; revision.accepted = true;
+              revision.surgicalRepair = true;
+              revision.reason = 'Revised and surgically repaired';
+              stages.push('repair:ok', `final-audit:${audit.status}`);
+            } else {
+              revision.reason = 'Rejected: surgical repair still did not satisfy audit checks';
+              revision.rejectedAudit = repairedAudit;
+              stages.push('repair:rejected');
+            }
+          } else {
+            revision.reason = 'Rejected: surgical repair lost required content or made no change';
+            revision.rejectedAudit = finalAudit;
+            stages.push('repair:rejected');
+          }
+        } else {
+          revision.reason = 'Rejected: final audit was invalid or introduced critical issues'; revision.rejectedAudit = finalAudit;
+          stages.push('revise:rejected(final audit)');
         }
       }
     } catch (e) { revision.reason = `Revision failed: ${e.message || e}`; stages.push('revise:error'); }
   } else if (audit.validationWarnings.length) revision.reason = 'Invalid audit; no automatic revision';
-  return { content, scope, audit, initialAudit, revised, revision, validation: validateContent(content, brief), stages, scopeValid: !!scope };
+  return { content, scope, audit, initialAudit, revised, revision, validation: validateContent(content, brief), stages, scopeValid: !!scope, adversarialAudit: auditor !== generate };
 }

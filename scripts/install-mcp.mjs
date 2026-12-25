@@ -1,88 +1,147 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { resolveCodex } from '../src/providers/codex.mjs';
+import {
+  clientStatus, detectClients, installAntigravity, installClaudeCode, installClaudeDesktop, installCodex,
+  parseTargetSpec,
+} from './install-clients.mjs';
 
-const root = path.resolve(import.meta.dirname,'..');
-const name = 'universal-writer';
-const src = path.join(root,'skills',name);
-const files = ['SKILL.md','agents/openai.yaml'];
-const message = 'Use $universal-writer to show me the Dallas demo. What changes when the menu links first?';
+const root = path.resolve(import.meta.dirname, '..');
+const entry = path.join(root, 'src', 'mcp', 'server.mjs');
+const DEMO_PROMPT = 'Use Universal Writer to show me the Dallas demo. What changes when the menu links first?';
 
 function installPackages() {
   // Avoid removing a working project's dependencies on a repeat install.
-  if (existsSync(path.join(root,'node_modules','@modelcontextprotocol','sdk','package.json')) &&
-      existsSync(path.join(root,'node_modules','zod','package.json'))) return;
-  const npm = path.join(path.dirname(process.execPath),'node_modules','npm','bin','npm-cli.js');
+  if (existsSync(path.join(root, 'node_modules', '@modelcontextprotocol', 'sdk', 'package.json')) &&
+      existsSync(path.join(root, 'node_modules', 'zod', 'package.json'))) return;
+  const npm = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
   const bundled = existsSync(npm);
-  const args = [existsSync(path.join(root,'node_modules')) ? 'install' : 'ci','--ignore-scripts','--no-audit','--no-fund'];
-  if (!bundled && process.platform==='win32') throw Error('Install Node.js 24 LTS with npm, then run setup again.');
+  const args = [existsSync(path.join(root, 'node_modules')) ? 'install' : 'ci', '--ignore-scripts', '--no-audit', '--no-fund'];
+  if (!bundled && process.platform === 'win32') throw new Error('Install Node.js 24 LTS with npm, then run setup again.');
   console.log('Installing locked dependencies. This can take a minute.');
-  const result = spawnSync(bundled ? process.execPath : 'npm',bundled ? [npm,...args] : args,
-    {cwd:root,stdio:'inherit',windowsHide:true});
-  if (result.status!==0) throw Error('Dependency installation failed. Check npm connectivity. Your Codex settings were left alone.');
+  const result = spawnSync(bundled ? process.execPath : 'npm', bundled ? [npm, ...args] : args,
+    { cwd: root, stdio: 'inherit', windowsHide: true });
+  if (result.status !== 0) throw new Error('Dependency installation failed. Check npm connectivity. Your AI client settings were left alone.');
 }
+
+function parseCliArgs(argv) {
+  const opts = { target: 'auto', remove: false, dryRun: false, status: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--remove' || arg === '--uninstall') opts.remove = true;
+    else if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--status') opts.status = true;
+    else if (arg === '--target' && argv[i + 1]) opts.target = argv[++i];
+    else if (arg.startsWith('--target=')) opts.target = arg.slice('--target='.length);
+    else if (arg === '--antigravity') opts.target = 'antigravity';
+    else if (arg === '--claude') opts.target = 'claude';
+    else if (arg === '--codex') opts.target = 'codex';
+    else if (arg === '--all') opts.target = 'all';
+    else if (arg === '--help' || arg === '-h') opts.help = true;
+    else throw new Error(`Unknown option: ${arg}`);
+  }
+  return opts;
+}
+
+function printHelp() {
+  console.log([
+    'Usage: node scripts/install-mcp.mjs [options]',
+    '',
+    'Connects Universal Writer & Webpage Video Studio MCP server and skill to',
+    'Antigravity Desktop/CLI, Claude Desktop/Code, and/or Codex Desktop.',
+    '',
+    'Options:',
+    '  --target <spec>   auto (default), all, antigravity, claude, claude-desktop, claude-code, codex',
+    '                    Comma-separated lists are supported (e.g. --target antigravity,claude,codex)',
+    '  --remove          Disconnect this installation from the selected target(s)',
+    '  --dry-run         Preview changes without writing files',
+    '  --status          Show detected clients and current registration state',
+  ].join('\n'));
+}
+
 async function main() {
-  if (+process.versions.node.split('.')[0]<24) throw Error('Use Node.js 24 or newer.');
-  const runtime = resolveCodex();
-  if (!runtime || runtime.launcher.command.toLowerCase()==='cmd.exe') {
-    throw Error('Install and open Codex first, then run this installer again. https://developers.openai.com/codex/app/');
-  }
-  const dest = path.join(runtime.home,'skills',name);
-  const entry = path.join(root,'src','mcp','server.mjs');
-  const remove = process.argv.includes('--remove');
-  function codex(...args) {
-    const result = spawnSync(runtime.launcher.command,[...runtime.launcher.args,'mcp',...args],{
-      cwd:root,encoding:'utf8',timeout:30000,windowsHide:true,maxBuffer:8*1024*1024,
-    });
-    if (result.status!==0) throw Error('Codex MCP '+args[0]+' did not complete. Check Codex settings before retrying.');
-    return result.stdout;
-  }
-  const read = () => JSON.parse(codex('list','--json')).find(item=>item.name===name);
-  const ours = row => row?.transport?.type==='stdio' && row.transport.command===process.execPath &&
-    row.transport.args?.length===1 && row.transport.args[0]===entry;
-  const existing = read();
-  if (existing && !ours(existing)) throw Error('A different universal-writer server already exists. Remove it from its original installation first. No changes made.');
-  if (existing && !existing.enabled && !remove) throw Error('The existing server is disabled. Review it in Codex settings.');
-  const skillExists = existsSync(dest);
-  if (skillExists) {
-    for (const file of ['.', 'agents', ...files]) {
-      const p = path.join(dest,file);
-      if (!existsSync(p) || lstatSync(p).isSymbolicLink() ||
-          (files.includes(file) && !readFileSync(p).equals(readFileSync(path.join(src,file))))) {
-        throw Error('An existing universal-writer skill differs. Preserve your changes and review it in '+dest);
-      }
-    }
-  }
-  if (remove) {
-    if (!existing) throw Error('No matching server registration. Left any existing skill untouched.');
-    codex('remove',name);
-    if (read()) throw Error('Codex still lists the server. Skill preserved.');
-    if (skillExists && existsSync(path.join(dest,'.writer-installed')) &&
-        readFileSync(path.join(dest,'.writer-installed'),'utf8')===entry) {
-      for (const file of [...files,'.writer-installed']) unlinkSync(path.join(dest,file));
-      for (const dir of [path.join(dest,'agents'),dest]) {
-        try { rmdirSync(dir); } catch(error) { if(error.code!=='ENOTEMPTY') throw error; }
-      }
-    }
-    console.log('Disconnected this installation. Your Studio library and media are unchanged.');
+  const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.help) {
+    printHelp();
     return;
   }
-  installPackages();
-  const {verify} = await import('./check-mcp.mjs');
-  await verify();
-  if (!skillExists) {
-    mkdirSync(path.dirname(dest),{recursive:true});
-    mkdirSync(dest);
-    mkdirSync(path.join(dest,'agents'));
-    for (const file of files) writeFileSync(path.join(dest,file),readFileSync(path.join(src,file)),{flag:'wx'});
-    writeFileSync(path.join(dest,'.writer-installed'),entry,{flag:'wx'});
+  if (opts.status) {
+    console.log(JSON.stringify(clientStatus({ command: process.execPath, entry }), null, 2));
+    return;
   }
-  if (!existing) codex('add',name,'--',process.execPath,entry);
-  const installed = read();
-  if (!ours(installed) || !installed.enabled) throw Error('Could not confirm the registration. Check Codex MCP settings.');
-  await verify(installed.transport.command, installed.transport.args);
-  console.log('\nUniversal Writer is connected to Codex. Keep this folder in place.');
-  console.log('Reopen Codex, start a new chat and paste:\n\n'+message+'\n');
+  if (+process.versions.node.split('.')[0] < 24) throw new Error('Use Node.js 24 or newer.');
+
+  const detected = detectClients();
+  const targets = parseTargetSpec(opts.target, detected);
+  if (!targets.length) {
+    throw new Error(
+      'No supported AI client was detected automatically. Open Antigravity, Claude, or Codex once, ' +
+      'or specify a target explicitly (for example: node scripts/install-mcp.mjs --target antigravity).',
+    );
+  }
+
+  if (!opts.remove && !opts.dryRun) {
+    installPackages();
+    const { verify } = await import('./check-mcp.mjs');
+    await verify();
+  }
+
+  const runners = {
+    antigravity: () => installAntigravity({ root, entry, command: process.execPath, remove: opts.remove, dryRun: opts.dryRun }),
+    'claude-desktop': () => installClaudeDesktop({ entry, command: process.execPath, remove: opts.remove, dryRun: opts.dryRun }),
+    'claude-code': () => installClaudeCode({ root, entry, command: process.execPath, remove: opts.remove, dryRun: opts.dryRun }),
+    codex: () => installCodex({ root, entry, command: process.execPath, remove: opts.remove, dryRun: opts.dryRun, runtime: detected.codex.runtime }),
+  };
+
+  const results = [];
+  const errors = [];
+  for (const target of targets) {
+    try {
+      const outcome = runners[target]();
+      results.push({ key: target, ...outcome });
+    } catch (error) {
+      errors.push({ target, message: error.message });
+    }
+  }
+
+  if (errors.length && !results.length) {
+    throw new Error(errors.map(e => `${e.target}: ${e.message}`).join('\n'));
+  }
+
+  if (!opts.remove && !opts.dryRun) {
+    const { verify } = await import('./check-mcp.mjs');
+    const verifiedCommands = new Set();
+    for (const item of results) {
+      if (!item.command || !item.args) continue;
+      const sig = JSON.stringify([item.command, item.args]);
+      if (verifiedCommands.has(sig)) continue;
+      verifiedCommands.add(sig);
+      await verify(item.command, item.args);
+    }
+  }
+
+  console.log('');
+  for (const item of results) {
+    const detail = item.configPath ? ` (${item.configPath})` : item.skillDir ? ` (${item.skillDir})` : '';
+    console.log(`- ${item.target}: ${item.status}${detail}${item.reason ? ` — ${item.reason}` : ''}`);
+  }
+  for (const err of errors) {
+    console.error(`- ${err.target}: skipped — ${err.message}`);
+  }
+
+  if (opts.remove) {
+    console.log('\nDisconnected this installation from the listed client(s). Your Studio library and media are unchanged.');
+  } else if (opts.dryRun) {
+    console.log('\nDry run complete. No files were changed.');
+  } else {
+    console.log('\nUniversal Writer is connected. Keep this folder in place.');
+    console.log('Reopen your client(s), start a new chat and try:\n');
+    if (results.some(r => r.key === 'antigravity')) console.log('  Antigravity: /universal-writer Show me the Dallas demo. What changes when the menu links first?');
+    if (results.some(r => r.key === 'codex')) console.log('  Codex:       Use $universal-writer to show me the Dallas demo. What changes when the menu links first?');
+    if (results.some(r => r.key === 'claude-desktop' || r.key === 'claude-code')) console.log(`  Claude:      ${DEMO_PROMPT}`);
+    console.log('');
+  }
+  if (errors.length) process.exitCode = 1;
 }
-main().catch(error=>{console.error('Setup stopped. '+error.message); process.exitCode=1;});
+
+main().catch(error => { console.error('Setup stopped. ' + error.message); process.exitCode = 1; });

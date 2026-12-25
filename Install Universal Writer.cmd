@@ -1,8 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
-echo Universal Writer for Codex
-echo This installs the local tools and writing skill for your account.
+echo Universal Writer for Antigravity, Claude and Codex
+echo This installs the local MCP tools and writing skill for your detected desktop clients.
+echo Pass --target antigravity, --target claude, --target codex, or --target all to choose explicitly.
 echo It does not publish, run a paid search, or generate media.
 set "WRITER_NODE="
 for /f "delims=" %%I in ('where.exe node.exe 2^>nul') do if not defined WRITER_NODE set "WRITER_NODE=%%I"
@@ -19,7 +20,7 @@ powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop
 if errorlevel 1 goto failed
 :run
 for %%I in ("%WRITER_NODE%") do set "PATH=%%~dpI;%PATH%"
-"%WRITER_NODE%" scripts\install-mcp.mjs
+"%WRITER_NODE%" scripts\install-mcp.mjs %*
 if errorlevel 1 goto failed
 if not defined WRITER_SETUP_TEST pause
 exit /b 0

@@ -28,7 +28,7 @@ function threadInventory(home, threadId) {
   }
 }
 
-export async function imageRequestContext({ job, scene, settings = {} }) {
+export async function imageRequestContext({ job, scene, settings = {}, continuityReference = null }) {
   const configured = job.brand.referenceAssets == null ? [] : job.brand.referenceAssets;
   if (!Array.isArray(configured) || configured.length > 5) throw new ProviderError('INVALID_INPUT', 'Use at most five photographic visual references per brand.');
   const references = [];
@@ -40,6 +40,15 @@ export async function imageRequestContext({ job, scene, settings = {} }) {
     const identity = await fileIdentity(value.path);
     if (identity.sha256 !== value.sha256) throw new ProviderError('INVALID_ASSET', `Visual reference bytes changed: ${value.path}`);
     references.push({ role: 'visual-reference', path: identity.path, sha256: identity.sha256, bytes: identity.bytes });
+  }
+  if (settings.sceneContinuity === true && continuityReference?.path && references.length < 5) {
+    const stat = await fsp.lstat(continuityReference.path).catch(() => null);
+    if (stat?.isFile() && !stat.isSymbolicLink()) {
+      const identity = await fileIdentity(continuityReference.path);
+      if (!continuityReference.sha256 || identity.sha256 === continuityReference.sha256) {
+        references.push({ role: 'continuity-anchor', path: identity.path, sha256: identity.sha256, bytes: identity.bytes });
+      }
+    }
   }
   const requestFingerprint = stageFingerprint({
     job,
@@ -56,7 +65,7 @@ export async function imageRequestContext({ job, scene, settings = {} }) {
   return { requestFingerprint, references };
 }
 
-export function buildImagePrompt({ scene, brand }) {
+export function buildImagePrompt({ scene, brand, hasContinuityAnchor = false }) {
   const requirement = `landscape format, ${SIZE.width} pixels wide by ${SIZE.height} pixels tall, PNG`;
   return [
     'You are the non-interactive native image renderer inside standalone Webpage Video Studio. Do exactly this and nothing else.',
@@ -64,6 +73,7 @@ export function buildImagePrompt({ scene, brand }) {
     'Do not use a shell, create text files, browse, modify project files, or call any other provider. Generated image bytes must remain where image_gen saves them. Stop without retrying if the image tool fails.',
     'Do not draw words, logos, phone numbers, URLs, signs, captions, watermarks, user interfaces, or letter-like marks. Branding is added deterministically later.',
     'When photographic visual-reference images are attached, use them only for consistent real-world appearance, materials, palette, and atmosphere. Never copy or generate a logo, signature, sign, or text from a reference.',
+    ...(hasContinuityAnchor ? ['An earlier scene frame is attached as a visual continuity anchor. Match its lighting temperature, color grading, lens character, and architectural/art style so consecutive scenes feel like one cohesive production.'] : []),
     'If the tool succeeds, reply with one JSON line: {"calls":1,"model":"reported image model or UNKNOWN"}. If the tool fails, return its short diagnostic and do not retry. The saved PNG is the authoritative result.',
     `BRAND VISUAL CONTEXT: ${JSON.stringify({ name: brand.name, colors: brand.colors || {}, visualStyle: brand.visualStyle || '' })}`,
     'PROMPT START',
@@ -161,8 +171,9 @@ async function assertImageCustodyReady(outputDir) {
   }
 }
 
-export async function generateSceneImage({ job, scene, outputDir, settings = {}, signal, onProgress }) {
-  const { requestFingerprint, references } = await imageRequestContext({ job, scene, settings });
+export async function generateSceneImage({ job, scene, outputDir, settings = {}, signal, onProgress, continuityReference = null }) {
+  const { requestFingerprint, references } = await imageRequestContext({ job, scene, settings, continuityReference });
+  const hasContinuityAnchor = references.some(ref => ref.role === 'continuity-anchor');
   const file = receiptPath(outputDir, 'image', scene.id);
   const destination = path.join(mediaDirectory(outputDir), 'images', `${scene.id}.png`);
   let receipt = await loadReceipt(file, requestFingerprint);
@@ -193,7 +204,7 @@ export async function generateSceneImage({ job, scene, outputDir, settings = {},
   try {
     const run = await runCodexExec({
       settings,
-      prompt: buildImagePrompt({ scene, brand: job.brand }),
+      prompt: buildImagePrompt({ scene, brand: job.brand, hasContinuityAnchor }),
       cwd,
       signal,
       capability: 'image',

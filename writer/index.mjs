@@ -643,7 +643,7 @@ Write the content now. Output ONLY the content, no metadata or instructions.`;
 // Generate one piece via the SEO writer. Single-shot by default; premium Simon
 // pipeline when config.pipeline is truthy. Length-condenses longform overshoots.
 // Never throws — returns null on failure. Returns { text, quality, simon, condensed }.
-async function generateTyped({ type, topic, platform, config, chosenModel, callModel }) {
+async function generateTyped({ type, topic, platform, config, chosenModel, callModel, auditCallModel, surgicalRepair = false }) {
   const t = String(type || 'article').toLowerCase();
   const targetWords = Number(config.wordCount) || (LONGFORM_TYPES.includes(t) ? TYPE_WORD_TARGETS[t] : null) || null;
   // No system message — every prompt (write, and the pipeline's scope/audit/revise)
@@ -651,6 +651,9 @@ async function generateTyped({ type, topic, platform, config, chosenModel, callM
   // A content-writer system message would fight the scope/audit prompts that must
   // return JSON, so we match the Ponmelli writer and pass the prompt alone.
   const genFn = (promptText) => callModel(chosenModel, promptText, '', { maxTokens: 8192 });
+  const auditFn = typeof auditCallModel === 'function'
+    ? (promptText) => auditCallModel(chosenModel, promptText, '', { maxTokens: 8192 })
+    : undefined;
   const buildPrompt = (scopeBlock = '') => buildSeoPrompt({ t, topic, config, platform, scopeBlock, targetWords });
 
   let text = '', simon = null;
@@ -662,6 +665,8 @@ async function generateTyped({ type, topic, platform, config, chosenModel, callM
         niche: config.clientIndustry, city: config.city,
         type: t, requestedWords: targetWords, basePromptBuilder: buildPrompt,
         brief: config.brief, sourceContent: config.sourceContent, pageUrl: config.pageUrl,
+        auditGenerate: auditFn,
+        surgicalRepair: surgicalRepair === true || config.surgicalRepair === true,
       });
       text = (pr.content || '').trim();
       const { content: _content, ...details } = pr;
@@ -703,7 +708,7 @@ async function generateTyped({ type, topic, platform, config, chosenModel, callM
 //     { variants:{ [platform]: text }, content, model, format, score, metadata }
 // ─────────────────────────────────────────────────────────────────────────────
 // Host options are deliberately separate from user-controlled request data.
-async function generate(req = {}, { callModel = callLLM, persist = true } = {}) {
+async function generate(req = {}, { callModel = callLLM, auditCallModel = null, surgicalRepair = false, persist = true } = {}) {
   const {
     type = 'social',
     topic = '',
@@ -770,7 +775,7 @@ async function generate(req = {}, { callModel = callLLM, persist = true } = {}) 
     const platform = req.platform || config.platform || asList(config.platforms)[0] || 'general';
     let out;
     try {
-      out = await generateTyped({ type, topic, platform, config, chosenModel, callModel });
+      out = await generateTyped({ type, topic, platform, config, chosenModel, callModel, auditCallModel, surgicalRepair });
     } catch (e) {
       failures.push({ target: String(type), error: e && e.message ? e.message : 'generation failed' });
       out = null;

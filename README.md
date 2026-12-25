@@ -10,19 +10,26 @@ Universal Writer is the SEO research and writing system inside **Webpage Video S
 
 **[Get the Windows ZIP](https://github.com/browsersender/webpage-video-studio/archive/refs/heads/main.zip)** · [Take the offline tour](docs/writer-tour.html) · [Read a Dallas page](writer/docs/dallas-zone-example.md) · [Writer field guide](writer/README.md) · [See the storyboard](#from-a-sentence-to-a-scene)
 
-## Use it from a chat
+## Use it from a chat (Antigravity, Claude, or Codex)
 
-1. Open [Codex](https://developers.openai.com/codex/app/) on Windows and sign in with ChatGPT. Download the ZIP above, choose **Extract All**, and keep the extracted folder in a permanent location.
-2. Double-click **Install Universal Writer.cmd**. Wait for **Universal Writer is connected to Codex**. Setup installs the local MCP tools and the skill that explains how to use them.
-3. Reopen Codex, start a new chat and paste this prompt.
+1. Open **Antigravity Desktop**, **Claude Desktop / Claude Code**, and/or **Codex** on Windows (or macOS/Linux). Download the ZIP above, choose **Extract All**, and keep the extracted folder in a permanent location.
+2. Double-click **Install Universal Writer.cmd** (or run `npm run mcp:install` / `npm run mcp:install:antigravity` / `npm run mcp:install:claude` / `npm run mcp:install:codex`). Setup connects the local MCP server and skill to all detected clients side-by-side.
+3. Reopen your client, start a new chat, and try the offline Dallas demo:
 
 ```text
-Use $universal-writer to show me the Dallas demo. What changes when the menu links first?
+Antigravity: /universal-writer Show me the Dallas demo. What changes when the menu links first?
+Codex:       Use $universal-writer to show me the Dallas demo. What changes when the menu links first?
+Claude:      Use Universal Writer to show me the Dallas demo. What changes when the menu links first?
 ```
 
 You should see *Dallas roofing* change to *Roofing Dallas* while the opening stays at 518 characters. This example uses no search credits or video generation.
 
-**Try your own project.** “Research The Enclave in Allen, Texas. Show me the city records you found. Draft a roofing guide for my saved brand, check its claims and suggest internal links. Prepare a video script for my review.”
+**What’s new in the upgraded studio:**
+- **Tri-agent & Host-Native:** Use Antigravity, Claude, or Codex directly with `prepare_brief`, `check_copy`, `studio_memory`, and `save_plan`—zero double-LLM wrapper tax—or configure Studio’s backend to use Codex, Gemini, Claude, OpenAI, or Ollama with **cross-model adversarial audits** (`auditProvider`) and **surgical revision**.
+- **Site Memory & Echo Packs:** Track sibling openings, H2 templates, and record marks across a brand’s pages (`studio_memory`), emit **cited HTML + Schema.org JSON-LD** (`cited_bundle`), convert AI Overview captures into gap briefs (`visibility_to_brief`), and spawn truth-locked multi-channel posts across all 15 platform profiles (`prepare_echo_pack` + `verify_echo_draft`).
+- **Interactive Storyboards & Cinema Multi-Aspect Video:** Export a Porchlight-grade offline interactive HTML storyboard for *any* planned page (`export_storyboard`), and render **Cinema-mode** MP4s with intent-driven camera moves, smooth crossfades, per-scene source-citation badges, **16:9 / 9:16 / 1:1** aspect ratios, Scene-1 visual continuity, pinned-voice TTS options (`openai-tts` / `windows-sapi`), and optional local folder media storage (`storageMode: "local"`).
+
+**Try your own project.** “Use Universal Writer to research The Enclave in Allen, Texas. Check Site Memory so the opening doesn’t repeat our other Allen pages, draft a grounded guide with cited HTML and JSON-LD, build a verified GBP + LinkedIn Echo Pack, and save a 9:16 Cinema storyboard for my review.”
 
 [Setup, examples and troubleshooting](docs/MCP.md) · [Run the browser editor](#try-writer)
 
