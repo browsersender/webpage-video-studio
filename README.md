@@ -1,20 +1,52 @@
 ![Universal Writer · Local SEO research, writing and review in Webpage Video Studio](docs/assets/universal-writer-cover.png)
 
-# Universal Writer
+<div align="center">
 
-**How do you write a thousand neighborhood pages without writing the same page a thousand times?**
+# Universal Writer & Webpage Video Studio
 
-Start with what a homeowner in *this* neighborhood needs to know. Find the record that supports the answer. Write the page, check every required detail, then connect the reader to the right service or guide.
+**Evidence-backed local SEO research, writing, multi-channel Echo Packs, interactive storyboards, and cinema-grade branded videos—running locally with Antigravity, Claude, and Codex.**
 
-Universal Writer is the SEO research and writing system inside **Webpage Video Studio**. You can stop at a finished article, produce cited neighborhood HTML, or turn a saved page into a branded video with narration, illustrations and captions.
+[![Works with Antigravity, Claude & Codex](https://img.shields.io/badge/Clients-Antigravity%20%7C%20Claude%20%7C%20Codex-10373b?style=flat-square)](docs/MCP.md)
+[![MCP Tools](https://img.shields.io/badge/MCP%20Tools-27%20Local%20Tools-d88b28?style=flat-square)](#complete-mcp-tool-reference)
+[![Automated Tests](https://img.shields.io/badge/Tests-174%20Passing-1f7a5c?style=flat-square)](#safety-privacy-and-verification)
+[![Runtime](https://img.shields.io/badge/Node.js-24%2B%20ESM-336791?style=flat-square)](#try-the-browser-editor--cli)
+[![Local-First](https://img.shields.io/badge/Architecture-Local--First%20%C2%B7%20No%20Silent%20Publishing-4b5563?style=flat-square)](#safety-privacy-and-verification)
 
-**[Get the Windows ZIP](https://github.com/browsersender/webpage-video-studio/archive/refs/heads/main.zip)** · [Take the offline tour](docs/writer-tour.html) · [Read a Dallas page](writer/docs/dallas-zone-example.md) · [Writer field guide](writer/README.md) · [See the storyboard](#from-a-sentence-to-a-scene)
+**[Download Windows ZIP](https://github.com/browsersender/webpage-video-studio/archive/refs/heads/main.zip)** · [Quick Start](#quick-start-2-minutes) · [How Everything Connects](#how-everything-connects) · [7-Stage Pipeline](#how-writer-builds-and-multiplies-a-page) · [Storyboards & Cinema Video](#from-a-sentence-to-a-scene) · [27 MCP Tools](#complete-mcp-tool-reference) · [Offline Tour](docs/writer-tour.html)
 
-## Use it from a chat (Antigravity, Claude, or Codex)
+</div>
 
-1. Open **Antigravity Desktop**, **Claude Desktop / Claude Code**, and/or **Codex** on Windows (or macOS/Linux). Download the ZIP above, choose **Extract All**, and keep the extracted folder in a permanent location.
-2. Double-click **Install Universal Writer.cmd** (or run `npm run mcp:install` / `npm run mcp:install:antigravity` / `npm run mcp:install:claude` / `npm run mcp:install:codex`). Setup connects the local MCP server and skill to all detected clients side-by-side.
-3. Reopen your client, start a new chat, and try the offline Dallas demo:
+---
+
+## What is this?
+
+**How do you write a thousand neighborhood pages—and turn them into posts and videos—without writing the same generic page a thousand times or inventing a single fact?**
+
+Start with what a homeowner in *this* neighborhood actually needs to know. Pull the public record that supports the answer. Check every sentence against the evidence, verify it doesn’t clone your other pages, emit cited HTML and JSON-LD, spawn truth-locked social/GBP posts, and turn the verified page into an interactive storyboard or a branded 16:9 / 9:16 video where every scene keeps its exact supporting quote.
+
+Universal Writer and Webpage Video Studio run **entirely on your own machine**—as a local browser editor (`http://127.0.0.1:3720`), a CLI, and a 27-tool **Model Context Protocol (MCP)** server + skill that plugs directly into **Antigravity Desktop**, **Claude Desktop / Claude Code**, and **Codex Desktop** side-by-side.
+
+> **Prefer to explore before installing anything?** Download [the six-example offline tour](docs/writer-tour.html) (*Download raw file*) or open [`public/porchlight/index.html`](public/porchlight/index.html) in any browser—both work completely offline.
+
+---
+
+## Quick Start (2 Minutes)
+
+### Option A · Connect to Antigravity, Claude, or Codex (Recommended)
+
+1. Open the desktop client(s) you use (**Antigravity Desktop**, **Claude Desktop / Claude Code**, and/or **Codex**) at least once.
+2. **[Download the ZIP](https://github.com/browsersender/webpage-video-studio/archive/refs/heads/main.zip)** (or `git clone`), choose **Extract All**, and keep the folder in a permanent location (such as `Documents`).
+3. **On Windows:** Double-click **`Install Universal Writer.cmd`**. It verifies Node 24+ (or downloads a checksum-verified portable build into `.runtime`), installs locked dependencies, auto-detects Antigravity, Claude, and Codex, registers the MCP server + skill for all of them without clobbering existing settings, and runs a live end-to-end verification check.
+   - **On macOS / Linux (or to target one client):**
+     ```bash
+     npm run mcp:install               # auto-detects installed clients
+     npm run mcp:install:antigravity   # Antigravity Desktop / CLI only
+     npm run mcp:install:claude        # Claude Desktop & Claude Code
+     npm run mcp:install:codex         # Codex Desktop only
+     npm run mcp:status                # inspect detected clients & registrations
+     ```
+   - Opening this repo in **Antigravity** also automatically discovers [`.agents/skills/universal-writer/SKILL.md`](.agents/skills/universal-writer/SKILL.md) and [`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json).
+4. Reopen your client, start a new chat, and paste the **offline Dallas demo** (uses zero API credits, search quota, or media storage):
 
 ```text
 Antigravity: /universal-writer Show me the Dallas demo. What changes when the menu links first?
@@ -22,20 +54,45 @@ Codex:       Use $universal-writer to show me the Dallas demo. What changes when
 Claude:      Use Universal Writer to show me the Dallas demo. What changes when the menu links first?
 ```
 
-You should see *Dallas roofing* change to *Roofing Dallas* while the opening stays at 518 characters. This example uses no search credits or video generation.
+You should see *Dallas roofing* change to *Roofing Dallas* when a navigation menu is added—while the Zone 1 opening stays locked at **518 characters**.
 
-**What’s new in the upgraded studio:**
-- **Tri-agent & Host-Native:** Use Antigravity, Claude, or Codex directly with `prepare_brief`, `check_copy`, `studio_memory`, and `save_plan`—zero double-LLM wrapper tax—or configure Studio’s backend to use Codex, Gemini, Claude, OpenAI, or Ollama with **cross-model adversarial audits** (`auditProvider`) and **surgical revision**.
-- **Site Memory & Echo Packs:** Track sibling openings, H2 templates, and record marks across a brand’s pages (`studio_memory`), emit **cited HTML + Schema.org JSON-LD** (`cited_bundle`), convert AI Overview captures into gap briefs (`visibility_to_brief`), and spawn truth-locked multi-channel posts across all 15 platform profiles (`prepare_echo_pack` + `verify_echo_draft`).
-- **Interactive Storyboards & Cinema Multi-Aspect Video:** Export a Porchlight-grade offline interactive HTML storyboard for *any* planned page (`export_storyboard`), and render **Cinema-mode** MP4s with intent-driven camera moves, smooth crossfades, per-scene source-citation badges, **16:9 / 9:16 / 1:1** aspect ratios, Scene-1 visual continuity, pinned-voice TTS options (`openai-tts` / `windows-sapi`), and optional local folder media storage (`storageMode: "local"`).
+### Try a full end-to-end prompt
 
-**Try your own project.** “Use Universal Writer to research The Enclave in Allen, Texas. Check Site Memory so the opening doesn’t repeat our other Allen pages, draft a grounded guide with cited HTML and JSON-LD, build a verified GBP + LinkedIn Echo Pack, and save a 9:16 Cinema storyboard for my review.”
+> “Use Universal Writer to research **The Enclave in Allen, Texas**. Check Site Memory so the opening doesn’t repeat our other Allen pages, draft a grounded roofing guide with cited HTML and Schema.org JSON-LD, build a verified GBP + LinkedIn Echo Pack, and save a **9:16 Cinema storyboard** for my review.”
 
-[Setup, examples and troubleshooting](docs/MCP.md) · [Run the browser editor](#try-writer)
+### Host-Native Mode vs. Studio Backend Mode
 
-Prefer a preview first? Download [the six-example tour](docs/writer-tour.html) with **Download raw file** and open it in a browser. It works offline without installing anything.
+| Mode | How it works | Best for |
+| --- | --- | --- |
+| **Host-Native Mode** *(recommended in chat)* | Your active assistant (**Antigravity**, **Claude**, or **Codex**) calls `prepare_brief`, `studio_memory`, `check_copy`, `save_page`, and `save_plan`—using **its own reasoning directly** while Studio enforces every deterministic guardrail. Zero double-LLM wrapper tax. | Day-to-day writing, auditing, Echo Packs, and storyboarding directly inside chat. |
+| **Studio Backend Mode** | Studio’s browser editor (`http://127.0.0.1:3720`) and backend MCP tools (`write_page`, `audit_page`, `plan_video`) call your configured provider: **Codex** (default), **Gemini**, **Claude (Anthropic)**, **OpenAI**, or local **Ollama**. Supports **Writer ≠ Auditor** cross-model adversarial audits and **surgical targeted revision**. | Browser-based editing, multi-model adversarial review, and queued batch media rendering. |
 
-## A fact can be wrong even when every keyword is right
+Full setup, client paths, and troubleshooting live in **[docs/MCP.md](docs/MCP.md)**.
+
+---
+
+## How Everything Connects
+
+Every output echoes from **one verified truth source** instead of re-prompting from scratch:
+
+```mermaid
+flowchart LR
+    A["Public Records & GIS<br/>(Allen, Dallas, PDFs, HOAs)"] --> C["Verified Brief &<br/>Site Memory"]
+    B["AI Overview & SERP Captures<br/>(visibility_to_brief)"] --> C
+    C --> D["Draft & Semantic-Triple Audit<br/>(Host-Native or Cross-Model)"]
+    D --> E["One Locked Master Page<br/>(SQLite Revision + SHA-256)"]
+    E --> F["Cited HTML + JSON-LD<br/>(Article, FAQPage, VideoObject)"]
+    E --> G["Internal Link Topology<br/>(First-Anchor Verified)"]
+    E --> H["15-Platform Echo Packs<br/>(GBP, LinkedIn, Reddit, X…)"]
+    E --> I["Interactive Storyboard<br/>(Offline Porchlight HTML)"]
+    E --> J["Cinema Video Package<br/>(16:9 · 9:16 · 1:1 MP4)"]
+    F --> B
+    J --> B
+```
+
+---
+
+## A Fact Can Be Wrong Even When Every Keyword Is Right
 
 ![Illustrated test case. A 2018 subdivision plat cannot support a claim about when the roofs were installed. The audit points to the verb and the revision restores the supported claim.](docs/assets/claim-review.gif)
 
@@ -45,85 +102,60 @@ Prefer a preview first? Download [the six-example tour](docs/writer-tour.html) w
 | **Draft** · “The roofs in The Enclave were installed in 2018.” | The place and year survived. The writer invented an installation history. |
 | **Revision** · “The subdivision record dates the plat for The Enclave to 2018.” | The statement now describes the event the record actually dates. |
 
-This is how Writer uses **semantic triples**. It asks who or what the sentence is about, what happened, and what the action applies to. It checks the verb, the attribution and the conditions around the claim. A change from *may inspect* to *will inspect* can turn a possibility into a promise.
+Universal Writer audits claims as **semantic triples**—who or what the sentence is about, the exact verb, the object, plus attribution and limits. Changing *may inspect* to *will inspect* turns a possibility into a promise; moving a date from a plat filing to a roof installation fabricates history.
 
-The animation illustrates a [scripted regression test](writer/test/audit.test.mjs). In a live audit the model judges meaning against your evidence. The software checks the excerpts, required wording and links. You decide whether the evidence is trustworthy.
+The animation above comes from a [scripted regression test](writer/test/audit.test.mjs). Deterministic code verifies exact quotes, protected qualifiers, required URLs, and link destinations—a model cannot self-grade a fake pass or invent an excerpt.
 
-## How Writer builds a page
+---
 
-### 01 &nbsp; Decide which question belongs here
+## How Writer Builds and Multiplies a Page
 
-Take **“How do I compare two Dallas roof repair estimates?”** A useful answer starts with the scope of the two bids. A homeowner comparing estimates has a different question from someone choosing a contractor or researching a neighborhood restriction.
+### 01 · Scope the Question
+
+Take **“How do I compare two Dallas roof repair estimates?”** A useful answer starts with the scope of the two bids—not generic fluff.
 
 | Reader’s question | Where the answer belongs |
 | --- | --- |
 | Do both estimates cover the same work? | **This guide.** Match each charge to the same spot in a photo. |
 | Does the bid include cleanup? | **A follow-up.** Show what to ask when a line is blank. |
 | Who offers repairs in Dallas? | **A related service page.** Link there when the reader needs it. |
-| Does a particular roof material need approval on my lot? | **A local guide.** Find the relevant document and preserve its limits. |
+| Does a roof material need approval on my lot? | **A local guide.** Cite the relevant document and preserve its limits. |
 
-The [brief](writer/docs/audit-brief.example.json) distinguishes questions you supply, questions observed in a source and follow-ups the model infers. The audit tracks full, partial and missing answers. It can recommend a paragraph, an FAQ or a related page. A required question cannot quietly disappear from the report.
+The [structured brief](writer/docs/audit-brief.example.json) separates operator questions, observed search questions, and inferred follow-ups. Required questions cannot quietly disappear from an audit.
 
-### 02 &nbsp; Research the neighborhood
+### 02 · Research Public Records & Emit Cited HTML + JSON-LD
 
-The [local research tools](writer/README.md#local-neighborhood-guides-from-public-records) grew out of the Wildlife Roofing neighborhood pages. They gather public records for supported areas in **Dallas and Allen, Texas**. The research pack gives the writer something specific to say and gives the editor a way to check it.
+The [local research tools](writer/README.md#local-neighborhood-guides-from-public-records) gather public GIS records for **Dallas and Allen, Texas** (subdivision boundaries, plats, zoning ordinances, floodplains, creeks, ponds, parks, trails, alleys, and HOA certificates) and fingerprint every captured document with SHA-256.
 
 | From the records | Into the writing |
 | --- | --- |
-| City GIS boundaries, parcel descriptions, creeks, retention ponds, trails and alleys | Distinguish what falls inside the neighborhood from features nearby. A pond can justify an inspection question. It cannot establish that animals are present. |
-| Ordinances, plan drawings and HOA certificates | Cite the relevant document and page. A roof material drawn on one elevation doesn't grant blanket permission for every lot. |
-| Captured text, page references and document fingerprints | Follow a claim back to the source, check for changes and render a numbered external citation beside the relevant passage. |
+| City GIS boundaries, creeks, ponds, trails, and alleys | Distinguish what sits inside the neighborhood from nearby features. A pond justifies an inspection question; it never proves wildlife is present. |
+| Ordinances, plats, and HOA certificates | Cite the exact document and PDF page (`#page=N`). One elevation drawing does not grant blanket lot approval. |
+| Captured text + SHA-256 ledger (`cited_bundle`) | Render numbered external citations next to every claim plus ready-to-embed **Schema.org JSON-LD** (`Article`, `FAQPage`, and `VideoObject`). |
 
-The validator looks for evidence from the wrong neighborhood, uncaptured URLs, unsupported service claims and invented jobs or reviews. [See the cases it rejects and the cautions it allows.](writer/test/local-evidence.test.mjs)
+[See the claims the validator rejects vs. allows](writer/test/local-evidence.test.mjs).
 
-### 03 &nbsp; Write, challenge and revise
-
-**What does the writing sound like?** Here’s how the [Dallas guide](writer/docs/dallas-zone-example.md) explains why two estimates can have the same heading and different prices.
+### 03 · Write, Adversarially Challenge, and Surgically Revise
 
 > Imagine two quotes for a stain beside the fireplace. One includes removing old metal and replacing it. The other allows for sealing a joint. Even if both quotes say “chimney repair,” the two crews are proposing different work.
+> — from the [Dallas sample guide](writer/docs/dallas-zone-example.md)
 
-The word *imagine* tells the reader this is an example. *Replacing* and *sealing* explain the difference. The next section asks for two photos with the same reference number so the homeowner can check which job each estimate covers. Each sentence gives the next one something concrete to build on.
+The [writing playbook](writer/lib/seo-playbook.mjs) adapts editorial rules by format (`article`, `blog`, `technical`, `paa`, `gbp`, `review`, `social`, `pbn`), bans AI-tell filler phrases, and never awards bonus points for unverified numbers or quotes.
 
-Writer changes its instructions with the format. Give it the same material and the [writing playbook](writer/lib/seo-playbook.mjs) asks for different decisions.
-
-| Format | Editorial decision |
-| --- | --- |
-| People Also Ask | Give a self-contained answer that still makes sense away from the rest of the page. |
-| Technical guide | Explain unfamiliar terms. Keep exact units, tolerances and standards tied to the supplied evidence. |
-| Google Business Profile | Use the location, offer and next step the business actually supplied. |
-| Customer review | Without a real account, leave out first-person claims. The imagined fireplace belongs in a guide. |
-
-When shortening a draft, Writer asks the model to cut repetition first and preserve who said what, under which conditions and with what certainty. The editorial score flags issues such as repeated keywords and stock openings. Adding a number or a quotation earns no extra credit for accuracy.
-
-The optional **Plan, audit and revise** workflow gives the editor a second look at its own changes.
-
-1. **Scope.** Identify the page’s main question, urgent follow-ups, useful sections, missing facts and subjects another page already covers.
-2. **Write.** Apply the brand voice, page role, evidence and format-specific writing rules.
-3. **Audit.** Quote the problem passage, explain the issue and propose a specific edit. Decide which sections to keep, move, merge or cut before polishing sentences.
-4. **Revise.** Apply validated edits while preserving required facts, conditions, protected wording and actual link destinations.
-5. **Audit again.** Reject a revision that loses required material or introduces a new issue. Keep the original draft and its matching report available. Missing facts stay open for the operator.
-
-**Try to fool the editor.** A link can display the correct URL while pointing elsewhere. The check reads the destination. A model can declare a perfect score and supply an invented quote. Writer discards the unsupported finding, flags the incomplete review and computes the counts itself. [Inspect the audit rules](writer/docs/AUDIT-DESIGN.md) · [Read the tests](writer/test/audit.test.mjs)
+In the **Plan → Write → Audit → Revise → Re-Audit** pipeline ([simon-pipeline.mjs](writer/lib/simon-pipeline.mjs)):
+- **Cross-model adversarial auditing:** Optionally configure a *different* `auditProvider` from `textProvider` (for example, Claude writes while Gemini or Codex audits claims against the source ledger).
+- **Surgical targeted repair:** When a revision fixes major/critical issues but introduces a single minor nit, optional `surgicalRepair` performs one bounded surgical pass on just that finding instead of discarding the entire improved draft—while still rejecting any edit that drops required facts, protected qualifiers, or links.
 
 ![A saved Dallas roof repair photo guide in the Universal Writer editor, showing the brief, source notes, page copy and review controls.](docs/assets/universal-writer.png)
 
-*An earlier [recorded Studio run](docs/WRITER-INTEGRATION.md) with a sample brand. The brief asks for a photo log. The draft distinguishes a visible stain from a diagnosis of its cause.*
+### 04 · Read Zone 1 Like a Visitor — and Guard Against Sibling Clones with Site Memory
 
-### 04 &nbsp; Read the opening the way a visitor does
+- **Zone Analysis** ([zones.mjs](writer/lib/zones.mjs)): Measures the real opening (first 20% of visible copy, capped at 2,000 characters, finishing on a complete sentence—**518 characters** on the Dallas example—excluding menus and standalone CTAs). Opening findings carry **2× editorial weight**.
+- **Site Memory** ([site-memory.mjs](writer/lib/site-memory.mjs)): Tracks every saved page for a brand—comparing Zone 1 4-gram overlap, repeated H2 templates, and unique record numbers/dates (`PD-104`, `2018-7741`, ordinance IDs) so neighborhood page #47 never reads like a cloned template of pages #1–#46.
 
-> Dallas homeowners comparing roof repair estimates can start by matching each charge to a specific spot on the roof.
+### 05 · Connect the Whole Site (Internal Link Topology)
 
-That is the first sentence of the [sample guide](writer/docs/dallas-zone-example.md). It names the audience, identifies the task and gives an action someone can take immediately.
-
-**Check zones** shows the actual opening. The Dallas example has **2,203** visible characters. One fifth gives a target of **441**. Finishing the sentence places the boundary at **518**. The remaining **1,685** characters develop the answer. Writer excludes the standalone call to action.
-
-[Zone Analysis](writer/README.md#zone-analysis) caps the target at 2,000 characters and treats shorter pages as one opening. Within the same severity, an opening finding carries twice the editorial weight of a body finding. **Audit copy** asks for quoted evidence of the entity, offering, audience and a statement that makes sense on its own.
-
-### 05 &nbsp; Connect the whole site
-
-One page can belong to several topic groups. The [internal link planner](writer/README.md#internal-linking) reads a site inventory and the built HTML. It connects related seed sets, guides, service pages and city pages. It preserves existing links, skips excluded destinations and groups additional links for readers without imposing a fixed quota.
-
-**Which anchor got there first?** If the navigation already links to a destination as *Roofing Dallas*, a later *Dallas Roofing* in the article cannot change that first occurrence. Writer shows where it landed and compares it with the intended root phrase. Link order and opening weights are editorial choices. They carry no promise about Google rankings.
+The [internal link planner](writer/README.md#internal-linking) reads real site HTML—including `<nav>` menus—so you see which anchor text actually reaches each destination **first**.
 
 | [34-page example](writer/test/internal-links.test.mjs) | Original HTML | After rendering the plan |
 | --- | ---: | ---: |
@@ -131,49 +163,21 @@ One page can belong to several topic groups. The [internal link planner](writer/
 | Pages with a path back home | 34 | **34** |
 | Directed links between the two topic hubs | 0 | **2** |
 
-The [offline tour](docs/writer-tour.html) reproduces this topology in memory. The command-line planner only writes a report. A site builder can apply the links and run the verifier on the resulting HTML.
+### 06 · Close the Search Loop (AI Overview Visibility → Next Brief)
 
-### 06 &nbsp; Find out what search actually showed
+The [visibility tools](writer/README.md#ai-overview-visibility) separately track whether an AI Overview appeared, whether it **named** your brand, whether it **cited** your domain, and your **organic position**. Calling **`visibility_to_brief`** converts any saved capture directly into a gap-targeted brief—pre-loading observed People Also Ask follow-ups (`provenance: "observed"`) and identifying which competitor domains got cited instead of you.
 
-Did an AI Overview appear? Did it **name the business**? Did it **link to the domain**? Where did the site appear in **organic results**? Writer records each outcome separately. A business can be named while a different site gets the citation.
+### 07 · Multiply One Verified Page into 15-Platform Grounded Echo Packs
 
-The [visibility tools](writer/README.md#ai-overview-visibility) compare saved results or repeat searches across cities with and without a place name in the query. Related questions feed the next brief. Missing organic data stays unknown. Failed searches stay separate from searches that returned no overview.
+Once a master page passes review, **`prepare_echo_pack`** + **`verify_echo_draft`** ([echo-pack.mjs](writer/lib/echo-pack.mjs)) turn that single verified page into channel-native derivatives across all **15 built-in platform profiles** (`gbp`, `linkedin`, `reddit`, `quora`, `twitter`, `facebook`, `pinterest`, `wordpress`, `substack`, `medium`, `blogger`, `tumblr`, `google_sites`, `google_doc`, `pbn`):
+- Enforces hard platform rules (e.g., Twitter ≤ 280 chars, GBP ≤ 1,500 chars, no links in line 1 on GBP/Quora, destination URL on Pinterest).
+- **Numeric grounding guard:** Automatically flags any year, percentage, dollar figure, or number in a derivative post that did not appear in the verified master page or brief—plus banned unsupported claim patterns (`own-work`, `reviews`, `credentials`, `roof-condition`, `wildlife-presence`, `hoa-duty`, `permission`).
 
-## Try Writer
+---
 
-With Node.js 24 or later, run these commands from a terminal.
+## From a Sentence to a Scene
 
-```powershell
-git clone https://github.com/browsersender/webpage-video-studio.git
-cd webpage-video-studio
-npm ci
-node writer/cli.mjs --zones --source-file writer/docs/dallas-zone-example.md
-npm start
-```
-
-**Start locally.** Open [Writer](http://127.0.0.1:3720/#writer). Copy the raw Markdown from the [sample guide](writer/docs/dallas-zone-example.md), paste it into Writer and click **Check zones**. The example uses fictional link destinations. No saved brand or model call is needed.
-
-**Change one thing.** Add this line at the top, leave a blank line before the heading and run **Check zones** again.
-
-```html
-<nav><a href="/dallas-roofing/">Roofing Dallas</a></nav>
-```
-
-The opening stays at 518 characters. The first link to `/dallas-roofing/` moves from *Dallas roofing* in the article to *Roofing Dallas* in navigation. That distinction matters when you review the finished site with its menus in place.
-
-| What you want to do | Where to start |
-| --- | --- |
-| Write a new page or audit existing copy | Save a [brand](http://127.0.0.1:3720/#brands), enter the topic and sources in Writer, then choose **Write draft** or **Audit copy**. Use **Download copy** to finish with text. |
-| Research a neighborhood or render cited HTML | [Local research commands](writer/README.md#local-neighborhood-guides-from-public-records) |
-| Plan a network of internal links | [Site inventory and link report](writer/README.md#internal-linking) |
-| Compare search captures and citations | [AI Overview visibility](writer/README.md#ai-overview-visibility) · [Batch plan](writer/docs/visibility-plan.example.json) |
-| Inspect the implementation | [Writing playbook](writer/lib/seo-playbook.mjs) · [Audit pipeline](writer/lib/simon-pipeline.mjs) · [API](CONTRACT.md) |
-
-The editor uses your installed Codex connection for ChatGPT writing and audits. Public-record research, site-wide linking and search batches are command-line tools in this same repository. Live searches use SerpApi quota. [Full Writer guide](writer/README.md) · [Setup and troubleshooting](docs/RUNNING.md)
-
-## From a sentence to a scene
-
-You can send a saved page to Studio or import a public URL, HTML or Writer output. Studio pins the source revision to the job. Each scene keeps an exact supporting quote alongside the narration, even if the page changes later.
+Every saved page in Studio can produce **two rich visual outputs**, with every scene anchored to an exact verbatim quote from the pinned page revision:
 
 | From the guide | Spoken in the script |
 | --- | --- |
@@ -181,12 +185,68 @@ You can send a saved page to Studio or import a public URL, HTML or Writer outpu
 
 ![Two illustrated views of the same bungalow and red bicycle in the Porchlight storyboard.](public/porchlight/compare.jpg)
 
-**[Explore Porchlight](docs/porchlight/README.md)** · [Read the script and image directions](docs/porchlight/scene-plan.json) · [Download the poster](docs/assets/share-card.jpg)
+**[Explore Porchlight](docs/porchlight/README.md)** · [Read the scene plan](docs/porchlight/scene-plan.json) · [Download the poster](docs/assets/share-card.jpg)
 
-Open `public/porchlight/index.html` from a downloaded copy, press **Play**, then drag **Compare skies**. The 16-second storyboard is silent and works offline. Run `npm run share` to package the example as one HTML file.
+### 1. Universal Offline Interactive Storyboard (Any Planned Page)
+Run **`export_storyboard`** (or open `/api/jobs/:id/storyboard` in Studio) to generate a **single self-contained Porchlight-style HTML file** for *any* planned page—even before generating raster images (scenes without rendered images get clean brand-colored illustrated SVG cards). Includes clickable source quotes synced to scenes, playback timeline, keyboard navigation, source-citation badges, and a before/after scene slider—zero external files or video hosting required.
 
-For your own video, choose **Make video** and review the script. **Build a scene from a page passage** lets you select the supporting sentence and edit the spoken version. ChatGPT generates narration and still illustrations. FFmpeg adds camera motion, branding and captions. Download the 1080p MP4, thumbnail, subtitles and manifest. You control publication.
+### 2. Cinema-Grade Multi-Aspect Video (`16:9`, `9:16`, `1:1`)
+Studio’s upgraded FFmpeg compositor ([src/render/index.mjs](src/render/index.mjs)) renders verified H.264 MP4 packages with embedded `mov_text` captions, `.srt` sidecar, thumbnail, and SHA-256 `manifest.json`:
 
-Media production requires Chrome for narration, FFmpeg, FFprobe and a Windows volume labeled `SOLA_MEDIA`. Writing and planning work without that volume.
+| Capability | Details |
+| --- | --- |
+| **Cinema Visual Layout** | Translucent top-left brand pill with accent bar, crisp logo card, compact lower-third card (replacing full-width bars), and optional **per-scene on-screen source-citation badges** (`Source: City of Allen Plat · 2018`). `classic` layout remains available. |
+| **Camera Choreography & Transitions** | Per-scene `cameraMove` (`push-in`, `pull-back`, `pan-left`, `pan-right`, `tilt-up`, `tilt-down`, `hold`) plus frame-exact `xfade` dissolves and gentle audio fade-in/out. |
+| **Multi-Aspect Output** | `16:9` (1920×1080 YouTube/web), `9:16` (1080×1920 Shorts/Reels/TikTok with mobile safe zones), and `1:1` (1080×1080 square). |
+| **Visual Continuity** | Opt-in `sceneContinuity: true` attaches Scene 1’s verified frame as a continuity anchor when generating Scenes 2..N. |
+| **Consistent-Voice Narration** | Choose Codex realtime narration (default), **`openai-tts`** (`OPENAI_API_KEY` + `ttsVoice`), or zero-key **`windows-sapi`** for pinned single-voice continuity across every scene. |
+| **Flexible Media Storage** | Keep strict `SOLA_MEDIA` Windows volume verification (default) or set `storageMode: "local"` for any verified app-owned folder on Windows, macOS, or Linux (with full symlink, free-space, and byte-ceiling checks). |
 
-[Studio artwork](docs/assets/webpage-video-studio.jpg) · [Image generation](src/providers/README.md) · [Rendering](src/render/README.md) · [Publishing](src/publish/README.md)
+---
+
+## Complete MCP Tool Reference
+
+All **27 local stdio tools** are read/write scoped with zero publishing, live site-editing, secret-management, or shell-execution tools:
+
+| Category | Tools |
+| --- | --- |
+| **Demo & Offline Copy Checks** | `writer_demo`, `check_copy`, `render_preview_view` |
+| **Host-Native Writing & Site Memory** | `prepare_brief`, `studio_memory` |
+| **Public Research, Evidence & JSON-LD** | `read_webpage`, `research_neighborhood`, `cited_bundle` |
+| **Multi-Channel Echo Packs (15 Platforms)** | `prepare_echo_pack`, `verify_echo_draft` |
+| **Internal Linking & AI Overview Loop** | `plan_links`, `overview_report`, `visibility_to_brief` |
+| **Local Studio Library & Backend Writer** | `studio_start`, `studio_library`, `studio_readiness`, `create_brand`, `read_page`, `write_page`, `audit_page`, `save_page`, `operation_status` |
+| **Storyboards & Video Production** | `save_plan`, `plan_video`, `video_status`, `export_storyboard`, `render_video` |
+
+---
+
+## Try the Browser Editor & CLI
+
+With Node.js 24 or later:
+
+```bash
+git clone https://github.com/browsersender/webpage-video-studio.git
+cd webpage-video-studio
+npm ci
+node writer/cli.mjs --zones --source-file writer/docs/dallas-zone-example.md
+npm start
+```
+
+Open **[http://127.0.0.1:3720/#writer](http://127.0.0.1:3720/#writer)** to use the browser editor directly. On Windows you can also run `.\Start-Studio.ps1` and `.\Stop-Studio.ps1`.
+
+| What you want to do | Where to look |
+| --- | --- |
+| Connect Antigravity, Claude, or Codex | [MCP & Multi-Client Setup Guide](docs/MCP.md) |
+| Run Studio, configure providers, TTS, or local storage | [Running & Configuration Guide](docs/RUNNING.md) |
+| Deep-dive on local GIS research, linking, and visibility CLI | [Writer Field Guide](writer/README.md) |
+| Inspect prompts, audit rules, and HTTP API contract | [Playbook](writer/lib/seo-playbook.mjs) · [Audit Design](writer/docs/AUDIT-DESIGN.md) · [API Contract](CONTRACT.md) |
+| Inspect provider, renderer, and publishing adapters | [Providers](src/providers/README.md) · [Renderer](src/render/README.md) · [Publishing](src/publish/README.md) |
+
+---
+
+## Safety, Privacy, and Verification
+
+- **Local-first & loopback-only:** Studio binds exclusively to `127.0.0.1`, requires per-process CSRF tokens for mutations, and rejects cross-origin requests.
+- **No secrets in JSON:** Settings store only environment variable names (e.g., `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`)—never raw tokens or keys.
+- **No silent publishing or runaway spend:** MCP tools never publish to YouTube or edit live websites. Rendering requires explicit script approval, durable SHA-256 stage receipts, symlink rejection, and strict disk/job byte ceilings.
+- **174 automated tests passing:** Run `npm test` and `npm run mcp:check` anytime—tests verify offline zones, semantic-triple auditing, adversarial cross-model review, Site Memory, Echo Packs, Cited HTML/JSON-LD, Visibility-to-Brief, multi-client installers (Antigravity, Claude, Codex), interactive storyboards, real FFmpeg 16:9 and 9:16 Cinema renders, and crash-safe package recovery without making paid API calls.
